@@ -6,7 +6,7 @@ Deze module is voorbereid in de ontwikkelbranch en nog niet op DEV uitgerold. De
 
 ## Mijn overzicht
 
-Onder **Mijn werkplek → BESC Bucks en XP** vind je je XP, level, beschikbare Bucks en gereserveerde Bucks. XP is niet besteedbaar. Gereserveerde Bucks horen bij beloningsaanvragen die nog op een beslissing wachten.
+Onder **Relaties & community → BESC Bucks en XP** vind je je XP, level, beschikbare Bucks en gereserveerde Bucks. XP is niet besteedbaar. Gereserveerde Bucks horen bij beloningsaanvragen die nog op een beslissing wachten.
 
 Alleen actieve leden met een actuele Discordkoppeling kunnen verdienen en beloningen aanvragen. Een gedeeld ticket openen zonder gekoppeld account geeft geen toegang tot deze module.
 
