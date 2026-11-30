@@ -6,7 +6,7 @@ import {
   Archive, BarChart3, Bell, BookOpen, Bot, Boxes, CalendarDays, CheckCircle2,
   ChevronDown, CircleDollarSign, CircleUserRound, Clapperboard, CloudCog,
   FolderKanban, Handshake, Inbox, ListChecks, Landmark, LayoutDashboard, LogOut,
-  Coins, Mail, Megaphone, Menu, CircleHelp, Plus, ShieldCheck, ShoppingBag, Sparkles, Ticket, UserRoundSearch, Users,
+  Coins, Mail, Menu, CircleHelp, Plus, ShieldCheck, ShoppingBag, Sparkles, Ticket, UserRoundSearch, Users,
 } from "lucide-react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
@@ -62,9 +62,7 @@ const navigationGroups: NavigationGroup[] = [
     label: "Werkplan",
     icon: FolderKanban,
     items: [
-      { label: "Projecten", href: "/app/projecten", icon: FolderKanban, roles: ["admin", "board", "member"] },
-      { label: "Events", href: "/app/events", icon: CalendarDays, roles: ["admin", "board", "member"] },
-      { label: "Campagnes", href: "/app/campagnes", icon: Megaphone, roles: ["admin", "board", "member"] },
+      { label: "Initiatieven", href: "/app/initiatieven", icon: FolderKanban, roles: ["admin", "board", "member"], aliases: ["Projecten", "Events", "Campagnes"], paths: ["/app/projecten", "/app/events", "/app/campagnes"] },
       { label: "Content & social", href: "/app/content", icon: Clapperboard, roles: ["admin", "board", "member"], aliases: ["Content", "Social planning"], paths: ["/app/social"] },
       { label: "Shop & merchandise", href: "/app/shop", icon: ShoppingBag, roles: ["admin", "board", "member"] },
     ],
@@ -117,6 +115,12 @@ const navigationGroups: NavigationGroup[] = [
  * so existing links in Discord, Drive and e-mail keep working.
  */
 const sectionTabSets: { label: string; tabs: SectionTab[] }[] = [
+  { label: "Initiatieven", tabs: [
+    { label: "Overzicht", href: "/app/initiatieven", matches: ["Initiatieven"], roles: ["admin", "board", "member"] },
+    { label: "Projecten", href: "/app/projecten", matches: ["Projecten"], roles: ["admin", "board", "member"] },
+    { label: "Events", href: "/app/events", matches: ["Events"], roles: ["admin", "board", "member"] },
+    { label: "Campagnes", href: "/app/campagnes", matches: ["Campagnes"], roles: ["admin", "board", "member"] },
+  ] },
   { label: "Mijn werk", tabs: [
     { label: "Taken", href: "/app/taken", matches: ["Mijn werk"] },
     { label: "Goedkeuringen", href: "/app/goedkeuringen", matches: ["Goedkeuringen"], roles: ["admin", "board", "member"] },
@@ -177,6 +181,7 @@ const helpSearchByActive: Record<string, string> = {
   Inbox: "Inbox",
   Kalender: "Calendar",
   Goedkeuringen: "Goedkeuringen",
+  Initiatieven: "Projecten",
   Projecten: "Projecten",
   Events: "Events",
   Campagnes: "Campagnes",
