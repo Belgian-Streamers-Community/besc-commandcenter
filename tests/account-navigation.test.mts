@@ -12,36 +12,33 @@ const themeCss = readFileSync("src/app/globals.css", "utf8");
 
 test("zijnavigatie volgt herkenbare werkstromen", () => {
   for (const group of [
-    "Mijn werkplek",
-    "Planning & uitvoering",
-    "Relaties & communicatie",
-    "Content & publicatie",
+    "Mijn werk",
+    "Werkplan",
+    "Relaties & community",
     "Organisatie",
     "Inzichten",
     "Beheer",
   ]) {
-    assert.match(shell, new RegExp(`label: "${group.replace("&", "\\&")}"`));
+    assert.match(shell, new RegExp(`label: "${group.replace("&", "\\&")}",\\n    icon:`));
   }
   for (const [before, after] of [
     ['href="/app/meldingen"', 'href="/app"'],
     ['label: "Projecten"', 'label: "Campagnes"'],
-    ['label: "Campagnes"', 'label: "Social planning"'],
-    ['label: "Shop & merchandise"', 'label: "Nieuwsbrieven"'],
-    ['label: "Nieuwsbrieven"', 'label: "AI Hub"'],
+    ['label: "Campagnes"', 'label: "Content & social"'],
+    ['label: "Content & social"', 'label: "Shop & merchandise"'],
+    ['label: "Community & vrijwilligers"', 'label: "Sponsors & CRM"'],
+    ['label: "Sponsors & CRM"', 'label: "E-mail & nieuwsbrieven"'],
     ['label: "Vergaderingen & besluiten"', 'label: "VZW-administratie"'],
     ['label: "Financiën"', 'label: "Materialen & resources"'],
-    ['label: "Materialen & resources"', 'label: "Kennisbank"'],
-    ['label: "Rapportage & KPI"', 'label: "Social inzichten"'],
-    ['label: "Social inzichten"', 'label: "Management overzicht"'],
-    ['label: "Management overzicht"', 'label: "Sponsorrapportage"'],
-    ['label: "Sponsorrapportage"', 'label: "Streamerrapportage"'],
-    ['label: "Streamerrapportage"', 'label: "Beheer"'],
-    ['label: "Integraties"', 'label: "Rechtencontrole"'],
+    ['label: "Materialen & resources"', 'label: "Kennis & documenten"'],
+    ['label: "Rapportage"', 'label: "AI Hub"'],
+    ['label: "Integraties & systeemstatus"', 'label: "Gebruikers & rechten"'],
+    ['label: "Gebruikers & rechten"', 'label: "Instellingen & import"'],
+    ['label: "Instellingen & import"', 'label: "Historiek & archief"'],
     ['label: "Archief"', 'label: "Historiek"'],
     ['label: "Historiek"', 'label: "Activiteit"'],
-    ['label: "Activiteit"', 'label: "Gebruikers & toegang"'],
   ]) {
-    assert.ok(shell.indexOf(before) < shell.indexOf(after), `${before} moet voor ${after} staan`);
+    assert.ok(shell.indexOf(before) >= 0 && shell.indexOf(before) < shell.indexOf(after), `${before} moet voor ${after} staan`);
   }
   assert.doesNotMatch(shell, /href: "\/app\/financien\/rapportage"/);
   assert.match(shell, /href="\/app\/account"/);
@@ -49,10 +46,10 @@ test("zijnavigatie volgt herkenbare werkstromen", () => {
   assert.match(shell, /Help bij deze pagina/);
   assert.match(shell, /context-help-link/);
   assert.doesNotMatch(shell, /Productieacceptatie/);
-  assert.match(shell, /\{ label: "Sponsorrapportage", href: "\/app\/rapportage\/sponsors", icon: Handshake, roles: \["admin", "board", "member"\] \}/);
-  assert.match(shell, /\{ label: "Streamerrapportage", href: "\/app\/rapportage\/creators", icon: UserRoundSearch, roles: \["admin", "board", "member"\] \}/);
+  assert.match(shell, /\{ label: "Sponsors", href: "\/app\/rapportage\/sponsors", matches: \["Sponsorrapportage"\], roles: \["admin", "board", "member"\] \}/);
+  assert.match(shell, /\{ label: "Streamers", href: "\/app\/rapportage\/creators", matches: \["Streamerrapportage"\], roles: \["admin", "board", "member"\] \}/);
   assert.match(shell, /\{ label: "Materialen & resources", href: "\/app\/materialen", icon: Boxes, roles: \["admin", "board", "member"\] \}/);
-  assert.match(shell, /\{ label: "Gebruikers & toegang", href: "\/app\/beheer\/gebruikers", icon: Users, roles: \["admin"\] \}/);
+  assert.match(shell, /\{ label: "Gebruikers & toegang", href: "\/app\/beheer\/gebruikers", matches: \["Gebruikers & toegang"\], roles: \["admin"\] \}/);
   assert.ok(shell.indexOf("<Navigation active={active}") < shell.indexOf("<GlobalSearchTrigger active={active"), "Zoeken moet onder de gegroepeerde navigatie staan");
 });
 

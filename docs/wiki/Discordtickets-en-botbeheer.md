@@ -4,7 +4,7 @@
 
 ## Tickets behandelen
 
-**Mijn werkplek → Discordtickets** staat onder Goedkeuringen. De telling toont open tickets (`open`) in de eigen organisatie, uitsluitend voor medewerkers met ticketrechten. Het is geen persoonlijke ongelezen-teller; de telling vernieuwt met de bestaande navigatie-/laadcyclus, niet via een live abonnement. Nul wordt verborgen en grote aantallen tonen 99+.
+**Relaties & community → Discordtickets** staat onder E-mail & nieuwsbrieven. De telling toont open tickets (`open`) in de eigen organisatie, uitsluitend voor medewerkers met ticketrechten. Het is geen persoonlijke ongelezen-teller; de telling vernieuwt met de bestaande navigatie-/laadcyclus, niet via een live abonnement. Nul wordt verborgen en grote aantallen tonen 99+.
 
 Open een ticket voor antwoorden, interne notities, toewijzing en status. **Versturen naar Discord** maakt een extern antwoord en verzendopdracht; een interne notitie blijft uitsluitend in CC. Toewijzing geeft geen extra leesrecht. Admin/Bestuur en expliciet bevoegde actieve ticketmedewerkers gebruiken dezelfde `manageTickets`-controle in pagina, acties en datalaag.
 

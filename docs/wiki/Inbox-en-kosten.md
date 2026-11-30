@@ -8,7 +8,7 @@ Een inboxitem verzamelt een idee, verzoek of ingezonden kost vóór verdere verw
 
 ## Kost indienen
 
-**Mijn werkplek → Kost indienen** opent een ingebed formulier op de pagina, zonder pop-up of dossiertabs. Vul omschrijving, positief bedrag met maximaal twee decimalen, kostdatum en indiener/begunstigde in. Leverancier, factuur-/bonnummer en toelichting kunnen worden toegevoegd. Een optioneel bewijsstuk is één PDF, JPG, PNG of WebP van maximaal 5 MB; de server controleert ook het bestandsformaat.
+**+ Nieuw → Kost indienen** (in de zijbalk) opent een ingebed formulier op de pagina, zonder pop-up of dossiertabs. Vul omschrijving, positief bedrag met maximaal twee decimalen, kostdatum en indiener/begunstigde in. Leverancier, factuur-/bonnummer en toelichting kunnen worden toegevoegd. Een optioneel bewijsstuk is één PDF, JPG, PNG of WebP van maximaal 5 MB; de server controleert ook het bestandsformaat.
 
 Indienen maakt eerst een inboxinzending, geen rechtstreeks boekhouditem en geen goedkeuring of betaling. De bijlage wordt afgeschermd bewaard en via een gecontroleerde route geopend; plaats geen publieke opslaglink in de chat.
 
