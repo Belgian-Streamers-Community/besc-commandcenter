@@ -1,0 +1,15 @@
+/* Relaties: personen en organisaties in één overzicht. */
+.relation-create{position:relative}
+.relation-create>summary{display:inline-flex;align-items:center;gap:7px;list-style:none;cursor:pointer}
+.relation-create>summary::-webkit-details-marker{display:none}
+.relation-create>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;min-width:180px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--theme-surface,#fff);box-shadow:0 10px 30px rgb(0 0 0 / 18%)}
+.relation-create>div a{padding:9px 11px;border-radius:7px;color:var(--ink);font-size:12px;text-decoration:none}
+.relation-create>div a:hover{background:var(--theme-surface-soft,#f1efe9)}
+.relation-view-switch{margin:0 0 14px}
+.relation-duplicate-note{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border:1px solid rgb(255 121 0 / 45%);border-radius:10px;background:rgb(255 121 0 / 8%);font-size:12px}
+.relation-duplicate-note a{margin-left:auto;font-weight:700;color:inherit}
+.relation-duplicate{color:#c25a00}
+.relations-table .operations-head,.relations-table article{grid-template-columns:minmax(200px,1.4fr) minmax(120px,1fr) minmax(150px,1.2fr) 120px 72px}
+.relations-table article[data-source="contact"]{background:color-mix(in srgb,var(--besc-orange,#ff7900) 5%,transparent)}
+.relations-table article>span a{color:inherit}
+.relations-table .badge{justify-self:start}

@@ -71,8 +71,7 @@ const navigationGroups: NavigationGroup[] = [
     label: "Relaties & community",
     icon: Handshake,
     items: [
-      { label: "Community & vrijwilligers", href: "/app/community", icon: UserRoundSearch, roles: ["admin", "board", "member"] },
-      { label: "Sponsors & CRM", href: "/app/sponsors", icon: Handshake, roles: ["admin", "board", "member"] },
+      { label: "Relaties", href: "/app/relaties", icon: UserRoundSearch, roles: ["admin", "board", "member"], aliases: ["Community & vrijwilligers", "Sponsors & CRM"], paths: ["/app/community", "/app/sponsors"] },
       { label: "E-mail & nieuwsbrieven", href: "/app/communicatie", icon: Mail, roles: ["admin", "board", "member"], aliases: ["Communicatie", "Nieuwsbrieven"], paths: ["/app/nieuwsbrieven"] },
       { label: "Discordtickets", href: "/app/tickets", icon: Ticket, tickets: true, counter: "tickets" },
       { label: "BESC Bucks en XP", href: "/app/bucks", icon: Coins },
@@ -125,6 +124,11 @@ const sectionTabSets: { label: string; tabs: SectionTab[] }[] = [
     { label: "Taken", href: "/app/taken", matches: ["Mijn werk"] },
     { label: "Goedkeuringen", href: "/app/goedkeuringen", matches: ["Goedkeuringen"], roles: ["admin", "board", "member"] },
     { label: "Meldingen", href: "/app/meldingen", matches: ["Meldingen"] },
+  ] },
+  { label: "Relaties", tabs: [
+    { label: "Overzicht", href: "/app/relaties", matches: ["Relaties"], roles: ["admin", "board", "member"] },
+    { label: "Community & vrijwilligers", href: "/app/community", matches: ["Community & vrijwilligers"], roles: ["admin", "board", "member"] },
+    { label: "Sponsors & CRM", href: "/app/sponsors", matches: ["Sponsors & CRM"], roles: ["admin", "board", "member"] },
   ] },
   { label: "Content & social", tabs: [
     { label: "Content", href: "/app/content", matches: ["Content"] },
@@ -186,6 +190,7 @@ const helpSearchByActive: Record<string, string> = {
   Events: "Events",
   Campagnes: "Campagnes",
   "Social planning": "Social planning",
+  Relaties: "Community",
   "Community & vrijwilligers": "Community",
   "Sponsors & CRM": "Sponsors",
   Communicatie: "E-mail",
