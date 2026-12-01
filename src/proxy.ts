@@ -5,6 +5,7 @@ import { canViewInternalPath, requiredCapabilityForQuery } from "@/lib/route-per
 import { isSupabaseConfigured } from "@/lib/supabase/configured";
 import { getSupabaseServerUrl } from "@/lib/supabase/url";
 import { resolveAuthenticatedHome } from "@/lib/auth-destination";
+import { ticketReturnPath } from "@/lib/web-tickets";
 
 function redirectWithCookies(url: URL, response: NextResponse) {
   const redirectResponse = NextResponse.redirect(url);
@@ -20,7 +21,7 @@ export async function proxy(request: NextRequest) {
   const supabase = createServerClient(getSupabaseServerUrl(), process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { cookies: { getAll: () => request.cookies.getAll(), setAll: items => { items.forEach(({name,value}) => request.cookies.set(name,value)); response = NextResponse.next({request}); items.forEach(({name,value,options}) => response.cookies.set(name,value,options)); } } });
   const { data: { user } } = await supabase.auth.getUser();
   if (!user && request.nextUrl.pathname.startsWith("/app")) return redirectWithCookies(new URL("/login", request.url), response);
-  if (user && request.nextUrl.pathname === "/login") return redirectWithCookies(new URL(await resolveAuthenticatedHome(supabase, user.id), request.url), response);
+  if (user && request.nextUrl.pathname === "/login") return redirectWithCookies(new URL(ticketReturnPath(request.nextUrl.searchParams.get("volgende")) ?? await resolveAuthenticatedHome(supabase, user.id), request.url), response);
 
   const shouldCheckAppAccess = Boolean(user && request.nextUrl.pathname.startsWith("/app"));
   const capability = shouldCheckAppAccess

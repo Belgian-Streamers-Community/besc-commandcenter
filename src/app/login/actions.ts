@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { resolveAuthenticatedHome } from "@/lib/auth-destination";
+import { ticketReturnPath } from "@/lib/web-tickets";
 
 async function getSiteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) {
@@ -37,7 +38,7 @@ export async function signInWithPassword(formData: FormData) {
     redirect("/login?error=inloggegevens");
   }
 
-  redirect(await resolveAuthenticatedHome(supabase, data.user.id));
+  redirect(ticketReturnPath(formData.get("volgende")) ?? await resolveAuthenticatedHome(supabase, data.user.id));
 }
 
 export async function registerWithPassword(formData: FormData) {
@@ -73,10 +74,11 @@ export async function sendMagicLink(formData: FormData) {
   redirect(error ? "/login?error=magic-link" : "/login?sent=1");
 }
 
-export async function signInWithDiscord() {
+export async function signInWithDiscord(formData?: FormData) {
   const supabase = await createClient();
   const siteUrl = await getSiteUrl();
-  const { data, error } = await supabase.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: `${siteUrl}/auth/callback?next=/app` } });
+  const next = ticketReturnPath(formData?.get("volgende")) ?? "/app";
+  const { data, error } = await supabase.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(next)}` } });
   if (error || !data.url) redirect("/login?error=discord");
   redirect(data.url);
 }
