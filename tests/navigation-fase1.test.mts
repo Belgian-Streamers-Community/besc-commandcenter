@@ -51,10 +51,10 @@ async function render(pathname: string, membershipRole: Role = "admin", financeR
   return result;
 }
 
-test("menu heeft zes werkstromen en maximaal 25 items", async () => {
+test("menu heeft zes werkstromen en maximaal 23 items", async () => {
   const view = await render("/app");
   assert.deepEqual(view.groups, ["Mijn werk", "Werkplan", "Relaties & community", "Organisatie", "Inzichten", "Beheer"]);
-  assert.equal(view.items.length, 23, "admin zonder ticket- of botrechten ziet 23 items");
+  assert.equal(view.items.length, 21, "admin zonder ticket- of botrechten ziet 21 items");
   assert.equal(new Set(view.items.map(item => item.href)).size, view.items.length, "geen dubbele menulinks");
   assert.ok(!view.items.some(item => item.label === "Kost indienen"), "Kost indienen is een snelle actie, geen pagina");
 });
@@ -62,6 +62,9 @@ test("menu heeft zes werkstromen en maximaal 25 items", async () => {
 test("samengevoegde pagina's markeren het juiste menu-item en tabblad", async () => {
   const cases: [string, string, string][] = [
     ["/app/goedkeuringen", "Mijn werk", "Goedkeuringen"],
+    ["/app/initiatieven", "Initiatieven", "Overzicht"],
+    ["/app/events/abc", "Initiatieven", "Events"],
+    ["/app/campagnes", "Initiatieven", "Campagnes"],
     ["/app/taken", "Mijn werk", "Taken"],
     ["/app/social", "Content & social", "Social planning"],
     ["/app/nieuwsbrieven", "E-mail & nieuwsbrieven", "Nieuwsbrieven"],

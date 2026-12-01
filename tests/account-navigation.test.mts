@@ -23,8 +23,8 @@ test("zijnavigatie volgt herkenbare werkstromen", () => {
   }
   for (const [before, after] of [
     ['href="/app/meldingen"', 'href="/app"'],
-    ['label: "Projecten"', 'label: "Campagnes"'],
-    ['label: "Campagnes"', 'label: "Content & social"'],
+    ['label: "Initiatieven", href: "/app/initiatieven"', 'label: "Content & social"'],
+    ['label: "Projecten", href: "/app/projecten"', 'label: "Campagnes", href: "/app/campagnes"'],
     ['label: "Content & social"', 'label: "Shop & merchandise"'],
     ['label: "Community & vrijwilligers"', 'label: "Sponsors & CRM"'],
     ['label: "Sponsors & CRM"', 'label: "E-mail & nieuwsbrieven"'],
