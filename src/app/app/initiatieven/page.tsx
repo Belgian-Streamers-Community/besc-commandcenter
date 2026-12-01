@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { CalendarDays, FolderKanban, Megaphone, Plus, Search, X } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import "./initiatives.css";
@@ -6,7 +7,7 @@ import { requireActiveMembership } from "@/lib/auth-context";
 import { formatDate } from "@/lib/format";
 import { hasPermission } from "@/lib/permissions";
 import {
-  countByKind, filterInitiatives, fromCampaign, fromEvent, fromProject, groupByProject, initiativeKinds,
+  countByKind, filterInitiatives, statusDiffersFromPhase, fromCampaign, fromEvent, fromProject, groupByProject, initiativeKinds,
   initiativePhases, parseInitiativeFilters, sortInitiatives,
   type CampaignRow, type EventRow, type Initiative, type InitiativeKind, type ProjectRow,
 } from "@/lib/initiatives";
@@ -15,6 +16,12 @@ import {
 const ROW_LIMIT = 500;
 
 const kindIcons: Record<InitiativeKind, typeof FolderKanban> = { project: FolderKanban, event: CalendarDays, campaign: Megaphone };
+
+function groupSummary(items: Initiative[]) {
+  const children = items.filter(item => item.kind !== "project").length;
+  if (items.some(item => item.kind === "project")) return children ? `${children} gekoppeld` : "nog niets gekoppeld";
+  return `${items.length} ${items.length === 1 ? "dossier" : "dossiers"}`;
+}
 
 function period(item: Initiative) {
   if (!item.start && !item.end) return "Niet gepland";
@@ -135,30 +142,30 @@ export default async function InitiativesPage({ searchParams }: { searchParams: 
           <Link className={grouped ? "active" : ""} aria-current={grouped ? "page" : undefined} href={viewHref("project")}>Per project</Link>
         </nav>
 
-        {groups.map(group => (
-          <section className="initiative-group" key={group.key} aria-label={group.title || "Initiatieven"}>
-            {showGroupTitles && (
-              <h2>
-                {group.projectHref ? <Link href={group.projectHref}>{group.title}</Link> : group.title}
-                <span>{group.items.length}</span>
-              </h2>
-            )}
-            <div className="operations-table initiatives-table">
-              <div className="operations-head">
-                <span>Titel</span><span>Soort</span><span>Fase</span><span>Periode</span><span>Eigenaar</span><span />
-              </div>
+        <div className={`operations-table initiatives-table${showGroupTitles ? " grouped" : ""}`}>
+          <div className="operations-head">
+            <span>Titel</span><span>Soort</span><span>Fase</span><span>Periode</span><span>Eigenaar</span><span />
+          </div>
+          {groups.map(group => (
+            <Fragment key={group.key}>
+              {showGroupTitles && (
+                <h2 className="initiative-group-row">
+                  {group.projectHref ? <Link href={group.projectHref}>{group.title}</Link> : group.title}
+                  <span>{groupSummary(group.items)}</span>
+                </h2>
+              )}
               {group.items.map(item => {
                 const Icon = kindIcons[item.kind];
                 return (
                   <article key={`${item.kind}:${item.id}`} data-kind={item.kind}>
                     <div>
                       <strong>{item.title}</strong>
-                      <p>{item.kind === "project" ? "Overkoepelend project" : item.projectTitle ? `Onder ${item.projectTitle}` : "Geen overkoepelend project"}</p>
+                      {!showGroupTitles && <p>{item.kind === "project" ? "Overkoepelend project" : item.projectTitle ? `Onder ${item.projectTitle}` : "Geen overkoepelend project"}</p>}
                     </div>
                     <span className="initiative-kind"><Icon size={14} />{initiativeKinds[item.kind].label}</span>
                     <span className="initiative-phase">
                       <b className={`badge phase-${item.phase}${item.blocked ? " blocked" : ""}`}>{initiativePhases[item.phase]}</b>
-                      <small>{item.statusLabel}</small>
+                      {statusDiffersFromPhase(item) && <small>{item.statusLabel}</small>}
                     </span>
                     <span>{period(item)}</span>
                     <span>{item.ownerId ? owners.get(item.ownerId) ?? "Teamlid" : "Niet toegewezen"}</span>
@@ -166,14 +173,14 @@ export default async function InitiativesPage({ searchParams }: { searchParams: 
                   </article>
                 );
               })}
-              {!group.items.length && (
-                <div className="empty">
-                  {hasFilters ? "Geen initiatieven gevonden met deze filters." : "Nog geen lopende initiatieven. Kies Alle fasen om afgeronde dossiers te zien."}
-                </div>
-              )}
+            </Fragment>
+          ))}
+          {!visible.length && (
+            <div className="empty">
+              {hasFilters ? "Geen initiatieven gevonden met deze filters." : "Nog geen lopende initiatieven. Kies Alle fasen om afgeronde dossiers te zien."}
             </div>
-          </section>
-        ))}
+          )}
+        </div>
       </div>
     </AppShell>
   );

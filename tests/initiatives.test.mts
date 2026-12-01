@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   brusselsDay, countByKind, filterInitiatives, fromCampaign, fromEvent, fromProject, groupByProject,
-  parseInitiativeFilters, phaseFor, sortInitiatives, statusesForKind, type Initiative,
+  parseInitiativeFilters, phaseFor, sortInitiatives, statusDiffersFromPhase, statusesForKind, type Initiative,
 } from "../src/lib/initiatives.ts";
 
 const P = "11111111-1111-4111-8111-111111111111";
@@ -75,4 +75,11 @@ test("groeperen per project: project eerst, zonder project achteraan", () => {
   assert.equal(groups[0].projectHref, `/app/projecten/${P}`);
   assert.equal(groups[1].projectHref, null);
   assert.deepEqual(countByKind(all), { project: 1, event: 2, campaign: 2 });
+});
+
+test("status onder de fase alleen als ze iets toevoegt", () => {
+  assert.equal(statusDiffersFromPhase(event), false, "Nazorg = Nazorg");
+  assert.equal(statusDiffersFromPhase(project), true, "Actief onder Uitvoering");
+  assert.equal(statusDiffersFromPhase(done), false);
+  assert.equal(statusDiffersFromPhase(campaign), true, "Rapportage onder Nazorg");
 });
