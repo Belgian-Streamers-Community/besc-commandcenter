@@ -64,6 +64,11 @@ export function phaseFor(kind: InitiativeKind, status: string): { phase: Initiat
   return statusMap[kind][status] ?? { phase: "idee", label: status || "Onbekend" };
 }
 
+/** Toon de oorspronkelijke status alleen als ze iets toevoegt aan de fase. */
+export function statusDiffersFromPhase(item: Pick<Initiative, "statusLabel" | "phase">) {
+  return item.statusLabel.toLocaleLowerCase("nl-BE") !== initiativePhases[item.phase].toLocaleLowerCase("nl-BE");
+}
+
 export function statusesForKind(kind: InitiativeKind) {
   return statusMap[kind];
 }
