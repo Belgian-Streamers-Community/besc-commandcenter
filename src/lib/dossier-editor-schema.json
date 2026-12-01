@@ -554,7 +554,16 @@
         "type": "text",
         "required": false,
         "default": "social",
-        "options": [],
+        "options": [
+          "social",
+          "partner",
+          "sponsor",
+          "giveaway",
+          "crowdfunding",
+          "event_promo",
+          "stream",
+          "blog"
+        ],
         "reference": null
       },
       {
@@ -562,7 +571,18 @@
         "type": "text",
         "required": false,
         "default": "idea",
-        "options": [],
+        "options": [
+          "idea",
+          "review",
+          "approved",
+          "production",
+          "scheduled",
+          "live",
+          "reporting",
+          "completed",
+          "cancelled",
+          "archived"
+        ],
         "reference": null
       },
       {
@@ -2265,7 +2285,16 @@
         "type": "text",
         "required": false,
         "default": "social",
-        "options": [],
+        "options": [
+          "social",
+          "partner",
+          "sponsor",
+          "giveaway",
+          "crowdfunding",
+          "event_promo",
+          "stream",
+          "blog"
+        ],
         "reference": null
       },
       {
@@ -2273,7 +2302,18 @@
         "type": "text",
         "required": false,
         "default": "idea",
-        "options": [],
+        "options": [
+          "idea",
+          "review",
+          "approved",
+          "production",
+          "scheduled",
+          "live",
+          "reporting",
+          "completed",
+          "cancelled",
+          "archived"
+        ],
         "reference": null
       },
       {
@@ -2366,7 +2406,13 @@
         "type": "text",
         "required": false,
         "default": "not_required",
-        "options": [],
+        "options": [
+          "not_required",
+          "todo",
+          "draft",
+          "sent",
+          "approved"
+        ],
         "reference": null
       },
       {
@@ -2481,7 +2527,7 @@
         "name": "content_type",
         "type": "text",
         "required": false,
-        "default": "social_post",
+        "default": "idea",
         "options": [
           "idea",
           "blog",
@@ -2615,7 +2661,18 @@
         "type": "text",
         "required": false,
         "default": "publication",
-        "options": [],
+        "options": [
+          "teaser",
+          "publication",
+          "reminder",
+          "follow_up",
+          "recap",
+          "clip",
+          "story",
+          "carousel",
+          "community",
+          "partner"
+        ],
         "reference": null
       },
       {
@@ -2645,7 +2702,17 @@
         "type": "text",
         "required": false,
         "default": "idea",
-        "options": [],
+        "options": [
+          "idea",
+          "copy_needed",
+          "visual_needed",
+          "review",
+          "approved",
+          "scheduled",
+          "published",
+          "repurpose",
+          "archived"
+        ],
         "reference": null
       },
       {
@@ -3184,7 +3251,16 @@
         "type": "text",
         "required": false,
         "default": "partner",
-        "options": [],
+        "options": [
+          "sponsor",
+          "partner",
+          "supplier",
+          "event_partner",
+          "media",
+          "community",
+          "studio",
+          "venue"
+        ],
         "reference": null
       },
       {
@@ -3192,7 +3268,17 @@
         "type": "text",
         "required": false,
         "default": "prospect",
-        "options": [],
+        "options": [
+          "prospect",
+          "contact",
+          "waiting",
+          "conversation",
+          "proposal",
+          "active",
+          "inactive",
+          "rejected",
+          "archived"
+        ],
         "reference": null
       },
       {
@@ -3621,7 +3707,16 @@
         "type": "text",
         "required": false,
         "default": "active",
-        "options": [],
+        "options": [
+          "candidate",
+          "onboarding",
+          "tryout",
+          "active",
+          "paused",
+          "inactive",
+          "rejected",
+          "archived"
+        ],
         "reference": null
       },
       {
@@ -3685,7 +3780,12 @@
         "type": "text",
         "required": false,
         "default": "not_started",
-        "options": [],
+        "options": [
+          "not_started",
+          "in_progress",
+          "completed",
+          "not_required"
+        ],
         "reference": null
       },
       {
@@ -4090,7 +4190,18 @@
         "type": "text",
         "required": false,
         "default": "publication",
-        "options": [],
+        "options": [
+          "teaser",
+          "publication",
+          "reminder",
+          "follow_up",
+          "recap",
+          "clip",
+          "story",
+          "carousel",
+          "community",
+          "partner"
+        ],
         "reference": null
       },
       {
@@ -4098,7 +4209,17 @@
         "type": "text",
         "required": false,
         "default": "idea",
-        "options": [],
+        "options": [
+          "idea",
+          "copy_needed",
+          "visual_needed",
+          "review",
+          "approved",
+          "scheduled",
+          "published",
+          "repurpose",
+          "archived"
+        ],
         "reference": null
       },
       {
@@ -4489,7 +4610,7 @@
         "name": "content_type",
         "type": "text",
         "required": false,
-        "default": "social_post",
+        "default": "idea",
         "options": [
           "idea",
           "blog",

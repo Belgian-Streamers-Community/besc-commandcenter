@@ -23,7 +23,7 @@ export function ContentForm({ action, content = {}, projects = [], campaigns = [
     <label>Titel<input name="title" defaultValue={content.title ?? ""}/></label>
     <MarkdownField label="Beschrijving" name="description" rows={6} defaultValue={content.description}/>
     <div className="form-row">
-      <label>Contenttype<select name="content_type" defaultValue={content.content_type ?? "social_post"}>{Object.entries(contentTypes).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+      <label>Contenttype<select name="content_type" defaultValue={content.content_type ?? "idea"}>{Object.entries(contentTypes).filter(([value]) => value !== "social_post" || content.content_type === "social_post").map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
       <label>Status<select name="status" defaultValue={content.status ?? "idea"}>{Object.entries(contentStatuses).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
       <label>Prioriteit<select name="priority" defaultValue={content.priority ?? "normal"}><option value="low">Laag</option><option value="normal">Normaal</option><option value="high">Hoog</option><option value="urgent">Urgent</option></select></label>
       <label>Project<select name="project_id" defaultValue={content.project_id ?? ""}><option value="">Geen project</option>{projects.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label>
