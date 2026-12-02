@@ -1,0 +1,19 @@
+{
+  "work_item": "fase4-content-social",
+  "base_commit": "4d09637cbf996fc543f4c31d29552a2a1d2bea64",
+  "date": "2026-12-01",
+  "migration": {
+    "file": "20261201210000_content_type_without_social_post.sql",
+    "sha256_lf": "d65dbec6be59fce0f43ffcce20239bb05c3737728401e873b2ea4a0950f1cb43"
+  },
+  "new_private_tables": 0,
+  "new_columns": [],
+  "changed_defaults": ["public.content_items.content_type: social_post -> idea"],
+  "changed_functions": ["private.dossier_choice_catalog (content_items.content_type: standaard idea, zonder social_post)"],
+  "changed_choice_rows": "content_items.content_type: idea wordt standaard; social_post verwijderd waar geen content dat type gebruikt",
+  "last_verified_cloud_history": 165,
+  "expected_history_after_separate_apply": 166,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "historical_rows_backfilled": false
+}

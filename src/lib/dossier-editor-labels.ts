@@ -5,7 +5,19 @@ const choices:Record<string,string>={todo:"Te doen",doing:"Bezig",waiting:"Wacht
 export function dossierFieldLabel(name:string){return labels[name]??name.replaceAll("_"," ");}
 Object.assign(labels,{phone:"Telefoon",birth_date:"Geboortedatum",started_on:"Actief sinds",stopped_on:"Actief tot",role_description:"Rol en afspraken",avatar_url:"Profielfoto",contact_name:"Algemene contactnaam",last_contact:"Laatste contact",product_family:"Productfamilie",bundle_kind:"Publicatiebundel",template_variant:"Opmaak",preheader:"Voorbeeldtekst inbox",hero_image_url:"Hoofdafbeelding",hero_image_alt:"Beschrijving hoofdafbeelding",source_type:"Dossiertype",source_id:"Dossier"});
 Object.assign(choices,{chair:"Voorzitter",vice_chair:"Ondervoorzitter",secretary:"Secretaris",treasurer:"Boekhouder",director:"Bestuurder",daily_management:"Dagelijks bestuur",general_assembly:"Algemene vergadering",board:"Bestuur",finance:"Financiën",member:"Crew",staff:"Ondersteuner",task:"Taak",project:"Project",event:"Event",campaign:"Campagne",content:"Content",community_person:"Communitycontact",insurance:"Verzekering",tax:"Belasting",subsidy:"Subsidie",procedure:"Procedure",guide:"Handleiding",policy:"Beleid",faq:"Veelgestelde vragen",onboarding:"Intake",template:"Sjabloon"});
-export function dossierChoiceLabel(value:string){return choices[value]??value.replaceAll("_"," ");}
+/** Labels die per tabel en veld verschillen (bv. "stream" als campagnetype is geen streamer). Zelfde termen als de lijstpagina's. */
+const fieldChoices:Record<string,Record<string,string>>={
+ "social_posts.post_type":{teaser:"Teaser",publication:"Publicatie",reminder:"Reminder",follow_up:"Follow-up",recap:"Recap",clip:"Clip",story:"Story",carousel:"Carousel",community:"Communitypost",partner:"Partnerpost"},
+ "social_posts.status":{idea:"Idee",copy_needed:"Copy nodig",visual_needed:"Visual nodig",review:"Review",approved:"Goedgekeurd",scheduled:"Gepland",published:"Gepubliceerd",repurpose:"Hergebruiken",archived:"Gearchiveerd"},
+ "campaigns.campaign_type":{social:"Social campagne",partner:"Partnercampagne",sponsor:"Sponsorcampagne",giveaway:"Giveaway",crowdfunding:"Crowdfunding",event_promo:"Eventpromotie",stream:"Stream",blog:"Blog"},
+ "campaigns.status":{idea:"Idee",review:"Review",approved:"Goedgekeurd",production:"Productie",scheduled:"Gepland",live:"Live",reporting:"Rapportage",completed:"Afgerond",cancelled:"Geannuleerd",archived:"Gearchiveerd"},
+ "campaigns.reporting_status":{not_required:"Niet nodig",todo:"Te doen",draft:"Concept",sent:"Verstuurd",approved:"Goedgekeurd"},
+ "partners.partner_type":{sponsor:"Sponsor",partner:"Partner",supplier:"Leverancier",event_partner:"Eventpartner",media:"Media",community:"Community",studio:"Game / studio",venue:"Locatie"},
+ "partners.status":{prospect:"Prospect",contact:"Contact opnemen",waiting:"Wachten",conversation:"Gesprek loopt",proposal:"Voorstel verstuurd",active:"Actief",inactive:"Inactief",rejected:"Afgewezen",archived:"Gearchiveerd"},
+ "community_people.status":{candidate:"Kandidaat",onboarding:"Onboarding",tryout:"Try-out",active:"Actief",paused:"Pauze",inactive:"Inactief",rejected:"Afgewezen",archived:"Gearchiveerd"},
+ "community_people.onboarding_status":{not_started:"Niet gestart",in_progress:"Bezig",completed:"Afgerond",not_required:"Niet nodig"},
+};
+export function dossierChoiceLabel(value:string,table?:string,field?:string){return (table&&field?fieldChoices[`${table}.${field}`]?.[value]:undefined)??choices[value]??value.replaceAll("_"," ");}
 
 Object.assign(labels,{acquisition_type:"Herkomst materiaal",repair_asset_id:"Materiaal voor herstelling"});
 Object.assign(choices,{equipment:"Materiaal",computer:"Computer",streaming:"Streamingmateriaal",furniture:"Meubilair",software:"Software / licentie",vehicle:"Voertuig",maintenance:"Onderhoud / herstelling",loaned:"Uitgeleend",retired:"Buiten gebruik",lost:"Vermist",gifted:"Gekregen",invoice:"Factuur",repair:"Herstelbon"});

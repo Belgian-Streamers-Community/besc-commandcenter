@@ -107,7 +107,8 @@ export default async function ContentPage({
       <div className="module-body">
         <p className="lead">
           Van eerste idee tot publicatie: beheer content, kanalen, assets, goedkeuring en
-          planning op één plek.
+          planning op één plek. Losse posts voor sociale media plan je in{" "}
+          <Link href="/app/social">Social planning</Link>; koppel ze daar aan dit content-item.
         </p>
         <section className="history-stats">
           <article><span>Totaal</span><strong>{counts.total}</strong></article>
@@ -134,7 +135,7 @@ export default async function ContentPage({
           </select>
           <select name="type" defaultValue={type} aria-label="Contenttype">
             <option value="">Alle types</option>
-            {Object.entries(contentTypes).map(([value, label]) => (
+            {Object.entries(contentTypes).filter(([value]) => value !== "social_post" || type === "social_post").map(([value, label]) => (
               <option value={value} key={value}>{label}</option>
             ))}
           </select>

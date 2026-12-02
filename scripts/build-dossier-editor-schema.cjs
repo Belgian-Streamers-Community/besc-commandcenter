@@ -13,10 +13,15 @@ for(const file of files){const sql=fs.readFileSync('supabase/migrations/'+file,'
  for(const m of sql.matchAll(/create type public\.(\w+) as enum\s*\(([^;]+)\)/gi))enums[m[1]]=Array.from(m[2].matchAll(/'([^']*)'/g),v=>v[1]);
  for(const m of sql.matchAll(/create table (?:if not exists )?public\.(\w+)\s*\(/gi)){const name=m[1],start=m.index+m[0].length,body=sql.slice(start,close(sql,start));tables[name]??={};
   for(const fragment of split(body)){const col=fragment.trim().match(/^(\w+)\s+((?:public\.)?\w+(?:\[\])?(?:\([\d,]+\))?)([\s\S]*)$/i);if(col&&!['check','foreign','primary','unique','constraint'].includes(col[1].toLowerCase()))tables[name][col[1]]={type:col[2],sql:fragment};}
+  // Table-level checks such as `check (post_type in (...))` (optionally `x is null or x in (...)`) also define the allowed values.
+  // Only a check that is exactly such a list counts; conditional or combined checks are ignored.
+  for(const fragment of split(body)){const tableCheck=fragment.trim().match(/^(?:constraint\s+\w+\s+)?check\s*\(\s*(?:(\w+)\s+is\s+null\s+or\s+)?(\w+)\s+in\s*\(([^()]*)\)\s*\)$/i);
+   if(tableCheck&&(!tableCheck[1]||tableCheck[1]===tableCheck[2])&&tables[name][tableCheck[2]]&&!tables[name][tableCheck[2]].options)tables[name][tableCheck[2]].options=Array.from(tableCheck[3].matchAll(/'([^']*)'/g),v=>v[1]);}
  }
  for(const m of sql.matchAll(/alter table (?:only )?public\.(\w+)\s+([^;]+);/gi)){if(!tables[m[1]])continue;for(const fragment of split(m[2])){const add=fragment.trim().match(/^add (?:column )?(?:if not exists )?(\w+)\s+((?:public\.)?\w+(?:\[\])?(?:\([\d,]+\))?)([\s\S]*)$/i);if(add&&!['constraint','check','foreign','unique','primary'].includes(add[1]))tables[m[1]][add[1]]={type:add[2],sql:fragment};}}
  for(const m of sql.matchAll(/alter table (?:only )?public\.(\w+)\s+([^;]+);/gi)){
   if(!tables[m[1]])continue;
+  for(const changed of m[2].matchAll(/alter column (\w+) set default ('(?:[^']|'')*'|true|false|-?\d+(?:\.\d+)?)/gi))if(tables[m[1]][changed[1]])tables[m[1]][changed[1]].sql=tables[m[1]][changed[1]].sql.replace(/\bdefault\s+('(?:[^']|'')*'|true|false|-?\d+(?:\.\d+)?)/i,'default '+changed[2]);
   for(const drop of m[2].matchAll(/alter column (\w+) drop not null/gi))if(tables[m[1]][drop[1]])tables[m[1]][drop[1]].sql=tables[m[1]][drop[1]].sql.replace(/\bnot null\b/gi,'');
   for(const checked of m[2].matchAll(/\b(\w+)\s+in\s*\(([^)]+)\)/gi))if(tables[m[1]][checked[1]])tables[m[1]][checked[1]].options=Array.from(checked[2].matchAll(/'([^']*)'/g),v=>v[1]);
  }
