@@ -109,3 +109,15 @@ export async function approveDiscordRejoin(formData: FormData) {
   revalidatePath(back);
   redirect(back + "?succes=discord-rejoin#discordtoegang");
 }
+
+export async function setDiscordRoleAccess(formData: FormData) {
+  const back = "/app/beheer/rechten";
+  const parsed = z.object({ server_id: z.string().uuid(), enabled: z.enum(["true", "false"]), confirm: z.string().optional() }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect(back + "?fout=discordkoppeling#discordtoegang");
+  const { supabase, membership } = await requirePermission("manageUsers", "/app?fout=geen-toegang");
+  const result = await supabase.rpc("discord_role_access_set", { p_org: membership.organization_id, p_server: parsed.data.server_id, p_enabled: parsed.data.enabled === "true", p_confirm: parsed.data.confirm?.trim() || null });
+  const code = result.error ? "opslaan" : String(result.data?.error ?? "");
+  if (code) redirect(back + "?fout=" + (["confirmation_required", "sync_required"].includes(code) ? "discord-" + code : "opslaan") + "#discordtoegang");
+  revalidatePath(back); revalidatePath("/app/beheer/gebruikers");
+  redirect(back + "?succes=" + (parsed.data.enabled === "true" ? "discord-aan" : "discord-uit") + "#discordtoegang");
+}

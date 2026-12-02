@@ -31,14 +31,14 @@ export function derivedLabel(row: AccessPreviewRow) {
     case "not_seen": return "Nog niet gezien door de bot";
     case "left": return "Heeft Discord verlaten → non-actief";
     case "rejoin_pending": return "Terug in Discord → wacht op goedkeuring";
-    case "none": return "Geen CC-toegang";
+    case "none": return "Geen functierol → non-actief";
     default: return (roleLabels[row.derived] ?? row.derived) + (row.profileName ? " · profiel " + row.profileName : "") + (row.sourceRole ? " (via " + row.sourceRole + ")" : "");
   }
 }
 
 /** Zou de toegang veranderen als stap 4 actief was? */
 export function previewChanges(row: AccessPreviewRow) {
-  if (["admin_manual", "not_linked", "not_seen", "rejoin_pending"].includes(row.derived)) return false;
-  if (row.derived === "left" || row.derived === "none") return row.status === "active";
+  if (["admin_manual", "not_linked", "not_seen"].includes(row.derived)) return false;
+  if (["left", "none", "rejoin_pending"].includes(row.derived)) return row.status === "active";
   return row.currentRole !== row.derived || row.status !== "active";
 }

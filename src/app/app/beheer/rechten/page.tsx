@@ -14,7 +14,7 @@ import {
 } from "@/lib/access-matrix";
 import { capabilities, type Capability } from "@/lib/permissions";
 import { DiscordRoleMappings, type DiscordMappingRow, type DiscordRoleRow } from "./discord-role-mappings";
-import { DiscordAccessPreview, type PendingRejoin } from "./discord-access-preview";
+import { DiscordAccessPreview, type AccessAuditRow, type PendingRejoin } from "./discord-access-preview";
 import type { AccessPreviewRow } from "@/lib/discord-role-mappings";
 
 const roles: AccessRoleKey[] = [
@@ -35,6 +35,8 @@ const discordErrors: Record<string, string> = {
   "discord-profile_not_allowed": "profielen met Admin, financiële rechten of technisch beheer kunnen niet via Discord gegeven worden",
   "discord-invalid_mapping": "ongeldige koppeling",
   "discord-rejoin": "deze terugkeer kon niet goedgekeurd worden; vernieuw de pagina",
+  "discord-confirmation_required": "typ INSCHAKELEN om te bevestigen",
+  "discord-sync_required": "er is geen volledige ledensynchronisatie van de laatste 26 uur; controleer of de bot draait",
 };
 
 const decisionLabels: Record<AccessDecision, string> = {
@@ -143,14 +145,15 @@ export default async function AccessControlPage({
     .is("deleted_at", null)
     .order("name");
   const customRoles = (customRoleRows ?? []) as CustomRoleRow[];
-  const { data: discordServer } = await supabase.from("discord_bot_servers").select("id,name,member_synced_at").eq("organization_id", membership.organization_id).order("created_at").limit(1).maybeSingle();
+  const { data: discordServer } = await supabase.from("discord_bot_servers").select("id,name,member_synced_at,role_access_enabled").eq("organization_id", membership.organization_id).order("created_at").limit(1).maybeSingle();
   const [discordRoles, discordMappings] = discordServer ? await Promise.all([
     supabase.from("discord_bot_roles").select("role_id,name,position,color,managed").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).order("position", { ascending: false }).limit(250),
     supabase.from("discord_role_mappings").select("role_id,base_role,access_role_id,version,updated_at").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).limit(250),
   ]) : [{ data: [], error: null }, { data: [], error: null }];
-  const [accessPreview, pendingRejoins] = await Promise.all([
+  const [accessPreview, pendingRejoins, accessAudit] = await Promise.all([
     supabase.rpc("discord_access_preview", { p_org: membership.organization_id }),
     discordServer ? supabase.from("discord_members").select("discord_user_id,username,display_name").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).eq("rejoin_pending", true).eq("in_guild", true).limit(100) : Promise.resolve({ data: [], error: null }),
+    discordServer ? supabase.from("discord_access_audit").select("id,user_id,reason,before,after,created_at").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).order("created_at", { ascending: false }).limit(20) : Promise.resolve({ data: [], error: null }),
   ]);
   const editingRole = query.bewerken ? customRoles.find((role) => role.id === query.bewerken) : null;
   const activeCustomRole = query.rol?.startsWith("custom:")
@@ -179,7 +182,7 @@ export default async function AccessControlPage({
       </header>
       <div className="module-body permissions-audit-page">
         {query.fout && <div className="error-note">Actie mislukt: {discordErrors[query.fout] ?? query.fout}.</div>}
-        {query.succes && <div className="success">{query.succes === "discord" ? "Discordkoppeling opgeslagen (nog zonder effect op toegang)." : query.succes === "discord-rejoin" ? "Terugkeer goedgekeurd (nog zonder effect op toegang)." : "Rechtenbeheer is bijgewerkt."}</div>}
+        {query.succes && <div className="success">{query.succes === "discord" ? "Discordkoppeling opgeslagen." : query.succes === "discord-rejoin" ? "Terugkeer goedgekeurd." : query.succes === "discord-aan" ? "Rolgebaseerde toegang via Discord staat aan." : query.succes === "discord-uit" ? "Rolgebaseerde toegang via Discord staat uit; de huidige toegang blijft behouden." : "Rechtenbeheer is bijgewerkt."}</div>}
         {query.nieuw === "rol" && <FormModal title="Rolprofiel toevoegen"><RoleForm/></FormModal>}
         {editingRole && <FormModal title={`Rolprofiel bewerken · ${editingRole.name}`}>
           <RoleForm role={editingRole}/>
@@ -213,7 +216,7 @@ export default async function AccessControlPage({
           roles={(discordRoles.data ?? []) as DiscordRoleRow[]} mappings={(discordMappings.data ?? []) as DiscordMappingRow[]}
           profiles={customRoles} error={Boolean(discordRoles.error || discordMappings.error)}/>
         <DiscordAccessPreview serverId={discordServer?.id ?? null} rows={(Array.isArray(accessPreview.data) ? accessPreview.data : []) as AccessPreviewRow[]}
-          pending={(pendingRejoins.data ?? []) as PendingRejoin[]} syncedAt={discordServer?.member_synced_at ?? null} error={Boolean(accessPreview.error || pendingRejoins.error)}/>
+          pending={(pendingRejoins.data ?? []) as PendingRejoin[]} syncedAt={discordServer?.member_synced_at ?? null} enabled={Boolean(discordServer?.role_access_enabled)} audit={(accessAudit.data ?? []) as AccessAuditRow[]} error={Boolean(accessPreview.error || pendingRejoins.error || accessAudit.error)}/>
 
         <details className="panel role-profiles-panel" open={Boolean(activeCustomRole || editingRole || query.nieuw === "rol")}>
           <summary>Aanvullende rolprofielen · {customRoles.length}</summary>

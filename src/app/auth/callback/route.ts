@@ -48,6 +48,8 @@ export async function GET(request: Request) {
             updated_at: new Date().toISOString(),
           }).eq("id", user.id);
         }
+        // Discordrollen stap 4: eigen toegang meteen afleiden als rolgebaseerde toegang aan staat.
+        if (discord) await supabase.rpc("discord_access_refresh_self").then(() => undefined, () => undefined);
       }
       const destination = user && next === "/app" ? await resolveAuthenticatedHome(supabase, user.id) : next;
       return NextResponse.redirect(new URL(destination, siteUrl));
