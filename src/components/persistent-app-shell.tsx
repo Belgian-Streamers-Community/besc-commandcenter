@@ -73,7 +73,7 @@ const navigationGroups: NavigationGroup[] = [
     items: [
       { label: "Relaties", href: "/app/relaties", icon: UserRoundSearch, roles: ["admin", "board", "member"], aliases: ["Community & vrijwilligers", "Sponsors & CRM"], paths: ["/app/community", "/app/sponsors"] },
       { label: "E-mail & nieuwsbrieven", href: "/app/communicatie", icon: Mail, roles: ["admin", "board", "member"], aliases: ["Communicatie", "Nieuwsbrieven"], paths: ["/app/nieuwsbrieven"] },
-      { label: "Discordtickets", href: "/app/tickets", icon: Ticket, tickets: true, counter: "tickets" },
+      { label: "Tickets", href: "/app/tickets", icon: Ticket, tickets: true, counter: "tickets", aliases: ["Discordtickets"] },
       { label: "BESC Bucks en XP", href: "/app/bucks", icon: Coins },
     ],
   },
@@ -315,7 +315,7 @@ function Navigation({
                   <Link className={isItemActive(item, active) ? "active" : ""} href={itemHref(item, role)} aria-current={isItemActive(item, active) ? "page" : undefined} key={`${group.label}:${item.label}:${item.href}`}>
                     <Icon size={17}/>
                     <span>{item.label}</span>
-                    {count > 0 && <b title={item.counter === "tickets" ? `${count} open Discordtickets` : undefined}>{count > 99 ? "99+" : count}</b>}
+                    {count > 0 && <b title={item.counter === "tickets" ? `${count} open tickets` : undefined}>{count > 99 ? "99+" : count}</b>}
                   </Link>
                 );
               })}

@@ -95,7 +95,7 @@ test("Ticketbadge gebruikt dezelfde telling op desktop en mobiel, verbergt nul e
     const links = [...dom.window.document.querySelectorAll('a[href="/app/tickets"]')]; assert.equal(links.length, 2);
     for (const link of links) {
       assert.equal(link.querySelector("b")?.textContent ?? null, count === 0 ? null : count > 99 ? "99+" : String(count));
-      if (count) assert.equal(link.querySelector("b")?.getAttribute("title"), `${count} open Discordtickets`);
+      if (count) assert.equal(link.querySelector("b")?.getAttribute("title"), `${count} open tickets`);
     }
     dom.window.close();
   }

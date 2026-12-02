@@ -1,0 +1,43 @@
+{
+  "work_item": "webtickets-zonder-discordkanalen",
+  "base_commit": "fb8c5ac",
+  "date": "2026-12-02",
+  "migration": {
+    "file": "20261202090000_web_tickets.sql",
+    "sha256_lf": "0449655ed0aa0e1de08c7a38cacefd50d137f1a6f211fdd8905529a63c56af20"
+  },
+  "new_private_tables": 0,
+  "new_tables": [
+    "public.support_ticket_notifications"
+  ],
+  "new_columns": [
+    "public.support_tickets.channel",
+    "public.support_tickets.requester_user_id",
+    "public.support_tickets.server_id",
+    "public.support_tickets.web_request_id",
+    "public.discord_bot_servers.ticket_notice_channel_id"
+  ],
+  "changed_functions": [
+    "private.ticket_staff_action (webtickets zonder thread; DM bij wacht op melder en afsluiten)"
+  ],
+  "new_functions": [
+    "public.web_ticket_types",
+    "public.web_ticket_create",
+    "public.web_ticket_reply",
+    "public.web_ticket_list",
+    "public.web_ticket_get",
+    "public.set_ticket_notice_channel",
+    "public.ticket_notification_operation (alleen service_role)",
+    "private.enqueue_ticket_notification",
+    "private.web_ticket_requester_discord"
+  ],
+  "discord_identity_source": "auth.identities (nooit profiles.discord_user_id)",
+  "required_history_before_separate_apply": 166,
+  "expected_history_after_separate_apply": 167,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "historical_rows_backfilled": false,
+  "changed_views": [
+    "public.support_tickets_workspace (kolom channel achteraan)"
+  ]
+}
