@@ -109,3 +109,46 @@ test("webtickets: indienen met Discord, eigen tickets, staff-antwoord en DM-meld
     await f.db.close();
   }
 });
+
+test("webtickets: tickettype publiceren op webformulier zonder Discordpaneel", async () => {
+  const f = await f1Database();
+  try {
+    await f.owner();
+    const server = (await f.db.query<{ id: string }>(`insert into public.discord_bot_servers(organization_id,guild_id,name,client_id)
+      values(${q(f.ids.org)},${q(guild)},'TESTFIXTURE server','fixture-client') returning id`)).rows[0].id;
+    const draft = { name: "Melding of probleem", description: "Meld gedrag of een technisch probleem", active: true, eligibility: "everyone", parentChannelId: parent,
+      formTitle: "Melding", subjectQuestionId: "onderwerp", sortOrder: 3, embed: { color: "#fe0100", title: "Melding", footer: "", description: "Melding" }, questions: [
+        { id: "onderwerp", label: "Onderwerp", description: "", placeholder: "", kind: "short", required: true, minLength: 1, maxLength: 160 }] };
+    const staff = async (user: string, op: string, data: object) => {
+      await f.actor(user);
+      return (await f.db.query<{ r: Record<string, unknown> }>(`select public.discord_bot_staff_action(${q(f.ids.org)},${q(server)},${q(op)},${j(data)}) r`)).rows[0].r;
+    };
+    const saved = await staff(f.ids.admin, "type_save", { version: 0, draft });
+    assert.equal(saved.saved, true);
+    const type = String(saved.id);
+    await f.actor(f.ids.member);
+    assert.deepEqual(await f.db.query("select public.web_ticket_types() v").then(r => r.rows[0]), { v: [] }, "concept is nog niet zichtbaar");
+    // Gewone leden mogen niet publiceren.
+    await assert.rejects(staff(f.ids.member, "type_publish_web", { id: type, version: 1 }), /discord_bot_forbidden/);
+    assert.deepEqual(await staff(f.ids.admin, "type_publish_web", { id: type, version: 9 }), { error: "version_conflict" });
+    const published = await staff(f.ids.admin, "type_publish_web", { id: type, version: 1 });
+    assert.equal(published.saved, true);
+    // Nogmaals publiceren van dezelfde versie maakt geen tweede revisie.
+    assert.equal((await staff(f.ids.admin, "type_publish_web", { id: type, version: 1 })).revisionId, published.revisionId);
+    await f.actor(f.ids.member);
+    const types = (await f.db.query<{ v: { revisionId: string; name: string }[] }>("select public.web_ticket_types() v")).rows[0].v;
+    assert.deepEqual(types.map(t => [t.revisionId, t.name]), [[published.revisionId, "Melding of probleem"]]);
+    await f.owner();
+    assert.equal((await f.db.query("select 1 from public.discord_bot_config_deliveries")).rows.length, 0, "geen Discordlevering");
+    assert.equal((await f.db.query("select 1 from public.discord_bot_config_audit where action='type_publish_web'")).rows.length, 2);
+    // Uitgeschakelde en gearchiveerde types kunnen niet gepubliceerd worden.
+    const off = await staff(f.ids.admin, "type_save", { id: type, version: 1, draft: { ...draft, active: false } });
+    assert.equal(off.saved, true);
+    assert.deepEqual(await staff(f.ids.admin, "type_publish_web", { id: type, version: 2 }), { error: "invalid_config" });
+    await f.actor(f.ids.member);
+    assert.deepEqual((await f.db.query("select public.web_ticket_types() v")).rows[0], { v: [] }, "uitgeschakeld type verdwijnt van het webformulier");
+  } finally {
+    await f.owner();
+    await f.db.close();
+  }
+});

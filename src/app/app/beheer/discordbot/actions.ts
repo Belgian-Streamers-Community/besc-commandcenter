@@ -8,7 +8,7 @@ const path="/app/beheer/discordbot";
 export async function changeDiscordBot(form:FormData){
  const {supabase,membership}=await requirePermission("manageDiscordBot");
  const op=String(form.get("operation")??""),server=String(form.get("server_id")??"");
- if(!["server_create","server_save","activate","pause","verify","check_channel","type_save","type_duplicate","type_archive","panel_save","publish","disable","recover"].includes(op))redirect(path+"?fout=invalid_config");
+ if(!["server_create","server_save","activate","pause","verify","check_channel","type_save","type_duplicate","type_archive","type_publish_web","panel_save","publish","disable","recover"].includes(op))redirect(path+"?fout=invalid_config");
  const serverId=z.string().uuid().safeParse(server);if(op!=="server_create"&&!serverId.success)redirect(path+"?fout=invalid_config");
  const data:Record<string,unknown>={version:Number(form.get("version")??0)};
  if(form.get("id"))data.id=String(form.get("id"));
