@@ -1,0 +1,27 @@
+{
+  "work_item": "discord-rollen-stap1-rolcatalogus",
+  "base_commit": "d00ec1d",
+  "date": "2026-12-02",
+  "migration": {
+    "file": "20261202170000_discord_bot_roles.sql",
+    "sha256_lf": "90f7d6d64e19be40ac4a921e50022c6c0f1007d54774c3e0b2cd207a30923a19"
+  },
+  "new_private_tables": 0,
+  "new_tables": [
+    "public.discord_bot_roles"
+  ],
+  "new_columns": [],
+  "changed_functions": [],
+  "new_functions": [
+    "public.discord_bot_role_report (alleen service_role)"
+  ],
+  "new_api_paths": [
+    "POST /api/v1/bot/bot-runtime/roles (scope bot-config:report)"
+  ],
+  "access_effect": false,
+  "required_history_before_separate_apply": 168,
+  "expected_history_after_separate_apply": 169,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "historical_rows_backfilled": false
+}
