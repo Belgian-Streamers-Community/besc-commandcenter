@@ -598,3 +598,7 @@
 
 /* Paginakop met extra koppelingen naast de hoofdknop. */
 .module-top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.discord-role-mapping{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,260px) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line, rgba(127,127,127,.2))}
+.discord-role-mapping small{display:block;opacity:.7}
+.discord-role-mappings .bot-role-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+@media (max-width:700px){.discord-role-mapping{grid-template-columns:1fr}}

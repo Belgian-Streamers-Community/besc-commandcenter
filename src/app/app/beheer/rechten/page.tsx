@@ -13,6 +13,7 @@ import {
   type AccessRoleKey,
 } from "@/lib/access-matrix";
 import { capabilities, type Capability } from "@/lib/permissions";
+import { DiscordRoleMappings, type DiscordMappingRow, type DiscordRoleRow } from "./discord-role-mappings";
 
 const roles: AccessRoleKey[] = [
   "admin",
@@ -22,6 +23,16 @@ const roles: AccessRoleKey[] = [
   "streamteam",
   "sponsor",
 ];
+
+const discordErrors: Record<string, string> = {
+  "discordkoppeling": "ongeldige keuze voor de Discordrol",
+  "discord-version_conflict": "iemand anders wijzigde deze koppeling intussen; vernieuw de pagina",
+  "discord-role_unknown": "deze rol staat niet (meer) op de Discordserver",
+  "discord-role_managed": "rollen van integraties en bots kun je niet koppelen",
+  "discord-profile_unavailable": "dit rolprofiel bestaat niet meer",
+  "discord-profile_not_allowed": "profielen met Admin, financiële rechten of technisch beheer kunnen niet via Discord gegeven worden",
+  "discord-invalid_mapping": "ongeldige koppeling",
+};
 
 const decisionLabels: Record<AccessDecision, string> = {
   yes: "Ja",
@@ -129,6 +140,11 @@ export default async function AccessControlPage({
     .is("deleted_at", null)
     .order("name");
   const customRoles = (customRoleRows ?? []) as CustomRoleRow[];
+  const { data: discordServer } = await supabase.from("discord_bot_servers").select("id,name").eq("organization_id", membership.organization_id).order("created_at").limit(1).maybeSingle();
+  const [discordRoles, discordMappings] = discordServer ? await Promise.all([
+    supabase.from("discord_bot_roles").select("role_id,name,position,color,managed").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).order("position", { ascending: false }).limit(250),
+    supabase.from("discord_role_mappings").select("role_id,base_role,access_role_id,version,updated_at").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).limit(250),
+  ]) : [{ data: [], error: null }, { data: [], error: null }];
   const editingRole = query.bewerken ? customRoles.find((role) => role.id === query.bewerken) : null;
   const activeCustomRole = query.rol?.startsWith("custom:")
     ? customRoles.find((role) => `custom:${role.id}` === query.rol)
@@ -155,8 +171,8 @@ export default async function AccessControlPage({
         </div>
       </header>
       <div className="module-body permissions-audit-page">
-        {query.fout && <div className="error-note">Actie mislukt: {query.fout}.</div>}
-        {query.succes && <div className="success">Rechtenbeheer is bijgewerkt.</div>}
+        {query.fout && <div className="error-note">Actie mislukt: {discordErrors[query.fout] ?? query.fout}.</div>}
+        {query.succes && <div className="success">{query.succes === "discord" ? "Discordkoppeling opgeslagen (nog zonder effect op toegang)." : "Rechtenbeheer is bijgewerkt."}</div>}
         {query.nieuw === "rol" && <FormModal title="Rolprofiel toevoegen"><RoleForm/></FormModal>}
         {editingRole && <FormModal title={`Rolprofiel bewerken · ${editingRole.name}`}>
           <RoleForm role={editingRole}/>
@@ -185,6 +201,10 @@ export default async function AccessControlPage({
             </select></label><button>Toon rechten</button>
           </form>}
         </section>
+
+        <DiscordRoleMappings serverId={discordServer?.id ?? null} serverName={discordServer?.name ?? "de Discordserver"}
+          roles={(discordRoles.data ?? []) as DiscordRoleRow[]} mappings={(discordMappings.data ?? []) as DiscordMappingRow[]}
+          profiles={customRoles} error={Boolean(discordRoles.error || discordMappings.error)}/>
 
         <details className="panel role-profiles-panel" open={Boolean(activeCustomRole || editingRole || query.nieuw === "rol")}>
           <summary>Aanvullende rolprofielen · {customRoles.length}</summary>

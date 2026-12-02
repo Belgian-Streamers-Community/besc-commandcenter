@@ -1,0 +1,27 @@
+{
+  "work_item": "discord-rollen-stap2-koppeltabel",
+  "base_commit": "50d0cce",
+  "date": "2026-12-02",
+  "migration": {
+    "file": "20261202210000_discord_role_mappings.sql",
+    "sha256_lf": "baeeed33e0c58971275d288177cd441fa6a6651d02d8483d42fc78bb5fba205a"
+  },
+  "new_private_tables": 0,
+  "new_tables": [
+    "public.discord_role_mappings",
+    "public.discord_role_mapping_audit"
+  ],
+  "new_columns": [],
+  "changed_functions": [],
+  "new_functions": [
+    "public.discord_role_mapping_save (alleen admins)"
+  ],
+  "admin_via_discord": false,
+  "finance_via_discord": false,
+  "access_effect": false,
+  "required_history_before_separate_apply": 169,
+  "expected_history_after_separate_apply": 170,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "historical_rows_backfilled": false
+}
