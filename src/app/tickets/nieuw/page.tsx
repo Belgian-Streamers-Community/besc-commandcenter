@@ -12,6 +12,8 @@ export default async function NewTicket({ searchParams }: { searchParams: Promis
   if (!user) redirect("/tickets");
   const [types, list] = await Promise.all([supabase.rpc("web_ticket_types"), supabase.rpc("web_ticket_list")]);
   if (!(list.data as { discordLinked?: boolean } | null)?.discordLinked) redirect("/tickets?fout=discord_required");
+  // Zonder gekozen type gewoon terug naar de keuzelijst; een foutmelding alleen voor een verdwenen type.
+  if (!query.type) redirect("/tickets");
   const type = ((types.data ?? []) as WebTicketType[]).find(item => item.revisionId === query.type);
   if (!type) redirect("/tickets?fout=type_unavailable");
 

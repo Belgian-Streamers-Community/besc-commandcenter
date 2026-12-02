@@ -407,6 +407,9 @@ export function PersistentAppShell({ children, initialData }: { children: ReactN
           <Link className="context-help-link" href={helpHref(active)}>
             <CircleHelp size={17}/><span>Help bij deze pagina</span>
           </Link>
+          <Link className="context-help-link" href="/tickets">
+            <Ticket size={17}/><span>Ticket indienen</span>
+          </Link>
           <GlobalSearchTrigger active={active === "Zoeken"}/>
         </div>
         <div className="user">
@@ -438,6 +441,9 @@ export function PersistentAppShell({ children, initialData }: { children: ReactN
             <QuickCreate role={membershipRole} financeRole={financeRole}/>
             <Link className="context-help-link" href={helpHref(active)}>
               <CircleHelp size={17}/>Help bij deze pagina
+            </Link>
+            <Link className="context-help-link" href="/tickets">
+              <Ticket size={17}/>Ticket indienen
             </Link>
             <GlobalSearchTrigger active={active === "Zoeken"}/>
           </div>
