@@ -45,6 +45,10 @@ test("zijnavigatie volgt herkenbare werkstromen", () => {
   assert.match(shell, /helpHref\(active\)/);
   assert.match(shell, /Help bij deze pagina/);
   assert.match(shell, /context-help-link/);
+  // Webtickets: iedere CC-gebruiker vindt het indienformulier, op desktop en mobiel.
+  assert.equal(shell.match(/href="\/tickets">\s*<Ticket size=\{17\}\/>(?:<span>)?Ticket indienen/g)?.length, 2);
+  const newTicket = readFileSync("src/app/tickets/nieuw/page.tsx", "utf8");
+  assert.ok(newTicket.indexOf('if (!query.type) redirect("/tickets");') >= 0 && newTicket.indexOf('if (!query.type) redirect("/tickets");') < newTicket.indexOf("type_unavailable"));
   assert.doesNotMatch(shell, /Productieacceptatie/);
   assert.match(shell, /\{ label: "Sponsors", href: "\/app\/rapportage\/sponsors", matches: \["Sponsorrapportage"\], roles: \["admin", "board", "member"\] \}/);
   assert.match(shell, /\{ label: "Streamers", href: "\/app\/rapportage\/creators", matches: \["Streamerrapportage"\], roles: \["admin", "board", "member"\] \}/);
