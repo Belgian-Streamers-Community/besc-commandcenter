@@ -83,7 +83,14 @@ for (const name of names) {
 }
 const effects = JSON.parse(sql(readFileSync(new URL("../ops/foundation-effects-catalog.sql", import.meta.url), "utf8")));
 assert.equal(effects.read_only, "on");
-assert.equal(effects.tables.length,225); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table and the web-ticket notification queue.
+assert.equal(effects.tables.length,226); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue and the Discord role catalogue.
+{
+ // Discordrollen stap 1: catalogus alleen leesbaar (RLS) voor botbeheerders; schrijven alleen via de bot-API.
+ const table=effects.tables.find(t=>t.schema==='public'&&t.name==='discord_bot_roles');assert.ok(table?.rls,'discord_bot_roles has RLS');
+ assert.ok(Object.values(table.grants.anon).every(v=>v===false),'discord_bot_roles: no anon grants');
+ assert.deepEqual(Object.entries(table.grants.authenticated).filter(([,v])=>v).map(([k])=>k),['select'],'discord_bot_roles: authenticated read only');
+ const fn=effects.functions.find(f=>f.schema==='public'&&f.name==='discord_bot_role_report');assert.ok(fn?.security_definer);assert.equal(fn.anon_execute,false);assert.equal(fn.authenticated_execute,false);assert.equal(fn.service_role_execute,true);
+}
 {
  // Webtickets: meldingenwachtrij. Melders hebben geen directe toegang; het team leest (RLS), de bot schrijft via service_role.
  const table=effects.tables.find(t=>t.schema==='public'&&t.name==='support_ticket_notifications');assert.ok(table?.rls,'support_ticket_notifications has RLS');
