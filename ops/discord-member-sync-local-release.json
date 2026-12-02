@@ -1,0 +1,37 @@
+{
+  "work_item": "discord-rollen-stap3-ledensynchronisatie",
+  "base_commit": "378e112",
+  "date": "2026-12-02",
+  "migration": {
+    "file": "20261202230000_discord_member_sync.sql",
+    "sha256_lf": "3a4713ad166e78d8999a9cfb1e019b3f29074150f71f2f589f9522adbd08fc81"
+  },
+  "new_private_tables": 0,
+  "new_tables": [
+    "public.discord_members",
+    "public.discord_member_events"
+  ],
+  "new_columns": [
+    "public.discord_bot_servers.member_sync_id",
+    "public.discord_bot_servers.member_sync_pages",
+    "public.discord_bot_servers.member_synced_at"
+  ],
+  "changed_functions": [],
+  "new_functions": [
+    "private.discord_member_apply",
+    "public.discord_member_operation (alleen service_role)",
+    "public.discord_member_rejoin_approve (alleen admins)",
+    "public.discord_access_preview (alleen admins, alleen lezen)"
+  ],
+  "new_api_paths": [
+    "POST /api/v1/bot/bot-runtime/members (scope bot-config:report)",
+    "POST /api/v1/bot/bot-runtime/members/sync (scope bot-config:report)"
+  ],
+  "data_minimisation": "alleen leden met CC-account of gekoppelde functierol, plus reeds gevolgde leden",
+  "access_effect": false,
+  "required_history_before_separate_apply": 170,
+  "expected_history_after_separate_apply": 171,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "historical_rows_backfilled": false
+}

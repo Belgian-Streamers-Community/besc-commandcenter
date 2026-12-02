@@ -83,7 +83,7 @@ for (const name of names) {
 }
 const effects = JSON.parse(sql(readFileSync(new URL("../ops/foundation-effects-catalog.sql", import.meta.url), "utf8")));
 assert.equal(effects.read_only, "on");
-assert.equal(effects.tables.length,228); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue, the Discord role catalogue and the Discord role mappings with audit.
+assert.equal(effects.tables.length,230); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue, the Discord role catalogue, the Discord role mappings with audit and the Discord member sync with events.
 {
  // Discordrollen stap 1: catalogus alleen leesbaar (RLS) voor botbeheerders; schrijven alleen via de bot-API.
  const table=effects.tables.find(t=>t.schema==='public'&&t.name==='discord_bot_roles');assert.ok(table?.rls,'discord_bot_roles has RLS');
@@ -95,6 +95,12 @@ assert.equal(effects.tables.length,228); // All 212 historical tables plus eleve
  // Discordrollen stap 2: koppelingen en audit alleen leesbaar (RLS) voor admins; schrijven alleen via de beveiligde functie.
  for(const name of ['discord_role_mappings','discord_role_mapping_audit']){const table=effects.tables.find(t=>t.schema==='public'&&t.name===name);assert.ok(table?.rls,`${name} has RLS`);assert.ok(Object.values(table.grants.anon).every(v=>v===false),`${name}: no anon grants`);assert.deepEqual(Object.entries(table.grants.authenticated).filter(([,v])=>v).map(([k])=>k),['select'],`${name}: authenticated read only`);}
  const fn=effects.functions.find(f=>f.schema==='public'&&f.name==='discord_role_mapping_save');assert.ok(fn?.security_definer);assert.equal(fn.anon_execute,false);assert.equal(fn.authenticated_execute,true);
+}
+{
+ // Discordrollen stap 3: leden en gebeurtenissen alleen leesbaar voor admins; bot schrijft via service_role.
+ for(const name of ['discord_members','discord_member_events']){const table=effects.tables.find(t=>t.schema==='public'&&t.name===name);assert.ok(table?.rls,`${name} has RLS`);assert.ok(Object.values(table.grants.anon).every(v=>v===false),`${name}: no anon grants`);assert.deepEqual(Object.entries(table.grants.authenticated).filter(([,v])=>v).map(([k])=>k),['select'],`${name}: authenticated read only`);}
+ for(const [name,auth,service] of [['discord_member_operation',false,true],['discord_member_rejoin_approve',true,null],['discord_access_preview',true,null]]){const fn=effects.functions.find(f=>f.schema==='public'&&f.name===name);assert.ok(fn?.security_definer,name);assert.equal(fn.anon_execute,false,name);assert.equal(fn.authenticated_execute,auth,name);if(service!==null)assert.equal(fn.service_role_execute,service,name);}
+ const apply=effects.functions.find(f=>f.schema==='private'&&f.name==='discord_member_apply');assert.ok(apply);assert.equal(apply.authenticated_execute,false);
 }
 {
  // Webtickets: meldingenwachtrij. Melders hebben geen directe toegang; het team leest (RLS), de bot schrijft via service_role.
