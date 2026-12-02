@@ -79,3 +79,22 @@ export async function linkMemberContact(formData: FormData) {
   revalidatePath("/app/beheer/gebruikers"); revalidatePath("/app/community"); revalidatePath(`/app/community/${parsed.data.person_id}`);
   redirect("/app/beheer/gebruikers?succes=contact");
 }
+
+const discordMappingErrors = ["version_conflict", "role_unknown", "role_managed", "profile_unavailable", "profile_not_allowed", "invalid_mapping"] as const;
+
+export async function saveDiscordRoleMapping(formData: FormData) {
+  const back = "/app/beheer/rechten";
+  const parsed = z.object({
+    server_id: z.string().uuid(),
+    role_id: z.string().regex(/^[1-9][0-9]{16,19}$/),
+    target: z.union([z.enum(["", "none", "volunteer", "member", "board"]), z.string().regex(/^profile:[0-9a-f-]{36}$/)]),
+    version: z.coerce.number().int().min(0),
+  }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect(back + "?fout=discordkoppeling#discordrollen");
+  const { supabase, membership } = await requirePermission("manageUsers", "/app?fout=geen-toegang");
+  const result = await supabase.rpc("discord_role_mapping_save", { p_org: membership.organization_id, p_server: parsed.data.server_id, p_role: parsed.data.role_id, p_target: parsed.data.target || null, p_version: parsed.data.version });
+  const code = result.error ? "opslaan" : String(result.data?.error ?? "");
+  if (code) redirect(back + "?fout=" + ((discordMappingErrors as readonly string[]).includes(code) ? "discord-" + code : "opslaan") + "#discordrollen");
+  revalidatePath(back);
+  redirect(back + "?succes=discord#discordrollen");
+}
