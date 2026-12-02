@@ -1,0 +1,24 @@
+{
+  "work_item": "webtickets-type-publiceren-zonder-discordpaneel",
+  "base_commit": "0d0c23d",
+  "date": "2026-12-02",
+  "migration": {
+    "file": "20261202120000_web_ticket_type_publish.sql",
+    "sha256_lf": "8a2faf971f80070e4242ae1f049dc0b4cd26e4b2b097ad10886114252704c8b6"
+  },
+  "new_private_tables": 0,
+  "new_tables": [],
+  "new_columns": [],
+  "changed_functions": [
+    "public.discord_bot_staff_action (nieuwe operatie type_publish_web; overige operaties ongewijzigd doorgegeven)"
+  ],
+  "new_functions": [
+    "private.ticket_type_publish_web"
+  ],
+  "discord_delivery_created": false,
+  "required_history_before_separate_apply": 167,
+  "expected_history_after_separate_apply": 168,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "historical_rows_backfilled": false
+}
