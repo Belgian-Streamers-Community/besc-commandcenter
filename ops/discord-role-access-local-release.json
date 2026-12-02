@@ -1,0 +1,42 @@
+{
+  "work_item": "discord-rollen-stap4-rolgebaseerde-toegang",
+  "base_commit": "3ccb85f",
+  "date": "2026-12-02",
+  "migration": {
+    "file": "20261202235000_discord_role_access.sql",
+    "sha256_lf": "914e222c8da82ec9843f7ce710930a9e82e240264b3d0c8939be6d843b94bfda"
+  },
+  "new_private_tables": 0,
+  "new_tables": [
+    "public.discord_access_audit"
+  ],
+  "new_columns": [
+    "public.discord_bot_servers.role_access_enabled (standaard false)",
+    "public.discord_bot_servers.role_access_changed_by",
+    "public.discord_bot_servers.role_access_changed_at"
+  ],
+  "changed_functions": [],
+  "new_functions": [
+    "private.discord_access_apply_user",
+    "private.discord_access_apply_all",
+    "private.discord_members_access_trigger",
+    "private.discord_mappings_access_trigger (+_ins, _del)",
+    "public.discord_role_access_set (alleen admins, bevestiging INSCHAKELEN)",
+    "public.discord_access_refresh_self"
+  ],
+  "new_triggers": [
+    "discord_members_access",
+    "discord_mappings_access_upd",
+    "discord_mappings_access_ins",
+    "discord_mappings_access_del"
+  ],
+  "access_effect_when_enabled": true,
+  "enabled_by_migration": false,
+  "admin_via_discord": false,
+  "finance_via_discord": false,
+  "required_history_before_separate_apply": 171,
+  "expected_history_after_separate_apply": 172,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "historical_rows_backfilled": false
+}

@@ -19,7 +19,7 @@ export function DiscordRoleMappings({ serverId, serverName, roles, mappings, pro
         </div>
         <span>{mappings.length} gekoppeld · {own.length} rollen</span>
       </div>
-      <p className="form-help"><strong>Nog zonder effect.</strong> Deze koppelingen bepalen later welke toegang iemand in het Command Center krijgt op basis van zijn Discordrollen. Bij meerdere rollen geldt de hoogste basisrol. Admin en financiële rollen worden nooit via Discord gegeven; die blijven manueel.</p>
+      <p className="form-help">Deze koppelingen bepalen welke toegang iemand in het Command Center krijgt op basis van zijn Discordrollen (zodra rolgebaseerde toegang hieronder aan staat). Bij meerdere rollen geldt de hoogste basisrol. Admin en financiële rollen worden nooit via Discord gegeven; die blijven manueel.</p>
       {error && <p className="error-note">De Discordrollen konden niet worden geladen.</p>}
       {!serverId && <p className="empty">Nog geen Discordserver ingericht in Botbeheer.</p>}
       {serverId && !own.length && <p className="empty">Nog geen rollen ontvangen van {serverName}. De bot meldt ze automatisch.</p>}
