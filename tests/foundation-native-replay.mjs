@@ -83,7 +83,24 @@ for (const name of names) {
 }
 const effects = JSON.parse(sql(readFileSync(new URL("../ops/foundation-effects-catalog.sql", import.meta.url), "utf8")));
 assert.equal(effects.read_only, "on");
-assert.equal(effects.tables.length,224); // All 212 historical tables plus eleven private CRM tables and one newsletter delivery table.
+assert.equal(effects.tables.length,225); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table and the web-ticket notification queue.
+{
+ // Webtickets: meldingenwachtrij. Melders hebben geen directe toegang; het team leest (RLS), de bot schrijft via service_role.
+ const table=effects.tables.find(t=>t.schema==='public'&&t.name==='support_ticket_notifications');assert.ok(table?.rls,'support_ticket_notifications has RLS');
+ assert.ok(Object.values(table.grants.anon).every(v=>v===false),'support_ticket_notifications: no anon grants');
+ assert.deepEqual(Object.entries(table.grants.authenticated).filter(([,v])=>v).map(([k])=>k),['select'],'support_ticket_notifications: authenticated read only');
+ for(const privilege of ['select','insert','update'])assert.equal(table.grants.service_role[privilege],true,`support_ticket_notifications: service_role ${privilege}`);
+ for(const [schema,name,definer,authenticated,service]of [
+  ['public','web_ticket_types',true,true,null],['public','web_ticket_create',true,true,null],['public','web_ticket_reply',true,true,null],
+  ['public','web_ticket_list',true,true,null],['public','web_ticket_get',true,true,null],['public','set_ticket_notice_channel',true,true,null],
+  ['public','ticket_notification_operation',false,false,true],
+  ['private','enqueue_ticket_notification',true,false,null],['private','web_ticket_requester_discord',true,false,null],
+ ]){
+  const fn=effects.functions.find(f=>f.schema===schema&&f.name===name);assert.ok(fn,`${schema}.${name} exists`);assert.equal(fn.security_definer,definer,`${schema}.${name} definer`);
+  assert.ok(fn.settings?.includes('search_path=""'),`${schema}.${name} search_path`);assert.equal(fn.anon_execute,false,`${schema}.${name} no anon`);
+  assert.equal(fn.authenticated_execute,authenticated,`${schema}.${name} authenticated`);if(service!==null)assert.equal(fn.service_role_execute,service,`${schema}.${name} service_role`);
+ }
+}
 {
  const table=effects.tables.find(t=>t.schema==='private'&&t.name==='newsletter_deliveries');assert.ok(table?.rls,'newsletter_deliveries has RLS');
  for(const role of ['anon','authenticated','service_role'])assert.ok(Object.values(table.grants[role]).every(v=>v===false),`newsletter_deliveries has no direct ${role} grants`);
