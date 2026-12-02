@@ -21,3 +21,11 @@ test('Rolcatalogus: geldige melding gaat naar de store, ongeldige niet',async()=
  const scope=fixture({scopes:['bot-config:read']});assert.equal((await scope.run('bot-runtime/roles',{guild_id:guild,roles})).status,403);
  assert.equal((await fixture().run('bot-runtime/roles',undefined)).status,405);
 });
+test('Ledensynchronisatie: strikte velden en pagina-volgorde',async()=>{
+ const m={id:'444444444444444441',username:'lid',display_name:null,role_ids:['555555555555555551'],joined_at:'2026-11-01T10:00:00Z'};
+ const ok=fixture();assert.equal((await ok.run('bot-runtime/members',{guild_id:guild,present:true,member:m})).status,200);assert.equal(ok.calls[0][3],'member');
+ const gone=fixture();assert.equal((await gone.run('bot-runtime/members',{guild_id:guild,present:false,member:{id:m.id}})).status,200);
+ const sync=fixture();assert.equal((await sync.run('bot-runtime/members/sync',{guild_id:guild,sync_id:id,page:0,final:true,members:[m]})).status,200);assert.equal(sync.calls[0][3],'member_sync');
+ for(const [path,bad] of [['bot-runtime/members',{guild_id:guild,present:true,member:{id:m.id}}],['bot-runtime/members',{guild_id:guild,present:false,member:m}],['bot-runtime/members',{guild_id:guild,present:true,member:{...m,email:'x@y.z'}}],['bot-runtime/members',{guild_id:guild,present:true,member:{...m,role_ids:['abc']}}],['bot-runtime/members/sync',{guild_id:guild,sync_id:id,page:0,final:true,members:[m,m]}],['bot-runtime/members/sync',{guild_id:guild,sync_id:'x',page:0,final:true,members:[]}]] as [string,object][]){const f=fixture();assert.equal((await f.run(path,bad)).status,400,JSON.stringify(bad));assert.equal(f.calls.length,0);}
+});
+

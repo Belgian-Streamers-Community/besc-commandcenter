@@ -15,3 +15,30 @@ export function mappingTarget(mapping?: DiscordMappingRow) {
   if (!mapping) return "";
   return mapping.access_role_id ? "profile:" + mapping.access_role_id : mapping.base_role ?? "";
 }
+
+export type AccessPreviewRow = {
+  userId: string; name: string; currentRole: string; status: string; discordLinked: boolean; inGuild: boolean | null;
+  rejoinPending: boolean; discordName: string | null; derived: string; profileName: string | null; sourceRole: string | null;
+};
+
+export const roleLabels: Record<string, string> = { admin: "Admin", board: "Bestuur", member: "Crew", volunteer: "Vrijwilliger" };
+
+/** Wat de Discordrollen zouden geven, in mensentaal. Wijzigt niets (stap 3). */
+export function derivedLabel(row: AccessPreviewRow) {
+  switch (row.derived) {
+    case "admin_manual": return "Admin blijft manueel";
+    case "not_linked": return "Geen Discord-login gekoppeld";
+    case "not_seen": return "Nog niet gezien door de bot";
+    case "left": return "Heeft Discord verlaten → non-actief";
+    case "rejoin_pending": return "Terug in Discord → wacht op goedkeuring";
+    case "none": return "Geen CC-toegang";
+    default: return (roleLabels[row.derived] ?? row.derived) + (row.profileName ? " · profiel " + row.profileName : "") + (row.sourceRole ? " (via " + row.sourceRole + ")" : "");
+  }
+}
+
+/** Zou de toegang veranderen als stap 4 actief was? */
+export function previewChanges(row: AccessPreviewRow) {
+  if (["admin_manual", "not_linked", "not_seen", "rejoin_pending"].includes(row.derived)) return false;
+  if (row.derived === "left" || row.derived === "none") return row.status === "active";
+  return row.currentRole !== row.derived || row.status !== "active";
+}

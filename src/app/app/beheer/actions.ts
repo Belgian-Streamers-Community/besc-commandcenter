@@ -98,3 +98,14 @@ export async function saveDiscordRoleMapping(formData: FormData) {
   revalidatePath(back);
   redirect(back + "?succes=discord#discordrollen");
 }
+
+export async function approveDiscordRejoin(formData: FormData) {
+  const back = "/app/beheer/rechten";
+  const parsed = z.object({ server_id: z.string().uuid(), discord_user_id: z.string().regex(/^[1-9][0-9]{16,19}$/) }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect(back + "?fout=discordkoppeling#discordtoegang");
+  const { supabase, membership } = await requirePermission("manageUsers", "/app?fout=geen-toegang");
+  const result = await supabase.rpc("discord_member_rejoin_approve", { p_org: membership.organization_id, p_server: parsed.data.server_id, p_user: parsed.data.discord_user_id });
+  if (result.error || result.data?.error) redirect(back + "?fout=discord-rejoin#discordtoegang");
+  revalidatePath(back);
+  redirect(back + "?succes=discord-rejoin#discordtoegang");
+}
