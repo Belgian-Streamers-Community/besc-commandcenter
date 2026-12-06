@@ -30,6 +30,8 @@ export const getAppShellContext = cache(async function getAppShellContext() {
   return {
     membershipRole, financeRole,
     canManageDiscordBot: hasPermission(membership, "manageDiscordBot"),
+    // Streamkit fase 1: alleen admins, en alleen als de functie op de server aan staat.
+    canSeeStreamkit: typeof process !== "undefined" && process.env.BESC_STREAMKIT_ENABLED === "true" && hasPermission(membership, "manageIntegrations"),
     canManageTickets,
     name: profile?.display_name || user.email?.split("@")[0] || "Gebruiker",
     role: organizationRoleLabels[membershipRole] || "Crew",
