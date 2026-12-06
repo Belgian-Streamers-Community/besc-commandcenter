@@ -1,0 +1,28 @@
+.streamkit-admin { min-width:0; }
+.streamkit-admin .panel { padding:20px; margin-bottom:18px; }
+.streamkit-admin h2 { font:500 20px Georgia,serif; margin:0 0 14px; }
+.streamkit-admin h3 { font-size:13px; margin:16px 0 8px; }
+.streamkit-admin :is(button,.secondary) { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:8px 11px; border:1px solid var(--line); border-radius:8px; background:var(--theme-control); color:var(--ink); font:700 11px/1.4 Arial,sans-serif; text-decoration:none; cursor:pointer; }
+.streamkit-admin button.primary { background:var(--besc-red); color:white; border-color:var(--besc-red); }
+.streamkit-admin input:not([type=checkbox]) { width:100%; box-sizing:border-box; min-height:36px; background:var(--theme-field); border:1px solid var(--line); border-radius:8px; padding:9px 11px; color:var(--ink); font:12px/1.5 Arial,sans-serif; }
+.streamkit-admin :is(input,button,a):focus-visible { outline:2px solid var(--besc-red); outline-offset:3px; }
+.streamkit-admin .form-help,.streamkit-admin small { font-size:11px; color:var(--muted); line-height:1.6; }
+.streamkit-form { display:grid; gap:12px; max-width:520px; }
+.streamkit-form label { display:grid; gap:6px; font-size:11px; font-weight:700; }
+.streamkit-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+.streamkit-kit { border-top:1px solid var(--line); padding:16px 0; }
+.streamkit-kit:first-of-type { border-top:0; }
+.streamkit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+.streamkit-cell { border:1px solid var(--line); border-radius:9px; padding:10px 12px; font-size:12px; }
+.streamkit-cell span { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:4px; }
+.streamkit-state { display:inline-flex; align-items:center; gap:7px; font:700 12px Arial,sans-serif; }
+.streamkit-state i { width:10px; height:10px; border-radius:50%; background:#8a8a8a; }
+.streamkit-state.online i { background:#1f9d55; box-shadow:0 0 0 3px rgba(31,157,85,.18); }
+.streamkit-state.lost i { background:#ff7900; }
+.streamkit-state.offline i { background:#8a8a8a; }
+.streamkit-ok { color:#1f9d55; font-weight:700; }
+.streamkit-bad { color:var(--besc-red); font-weight:700; }
+.streamkit-id { font-family:ui-monospace,Consolas,monospace; font-size:11px; user-select:all; overflow-wrap:anywhere; }
+.streamkit-commands { font-size:11px; width:100%; border-collapse:collapse; }
+.streamkit-commands td,.streamkit-commands th { text-align:left; padding:6px 8px; border-top:1px solid var(--line); }
+.streamkit-admin details summary { cursor:pointer; font-size:11px; font-weight:700; margin-top:8px; }

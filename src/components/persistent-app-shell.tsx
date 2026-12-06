@@ -6,7 +6,7 @@ import {
   Archive, BarChart3, Bell, BookOpen, Bot, Boxes, CalendarDays, CheckCircle2,
   ChevronDown, CircleDollarSign, CircleUserRound, Clapperboard, CloudCog,
   FolderKanban, Handshake, Inbox, ListChecks, Landmark, LayoutDashboard, LogOut,
-  Coins, Mail, Menu, CircleHelp, Plus, ShieldCheck, ShoppingBag, Sparkles, Ticket, UserRoundSearch, Users,
+  Coins, Mail, Menu, CircleHelp, Plus, Radio, ShieldCheck, ShoppingBag, Sparkles, Ticket, UserRoundSearch, Users,
 } from "lucide-react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
@@ -27,6 +27,7 @@ type NavigationItem = {
   counter?: "inbox" | "approvals" | "tickets";
   tickets?: boolean;
   discordbot?: boolean;
+  streamkit?: boolean;
   /** Page `active` labels that highlight this item (merged pages). */
   aliases?: string[];
   /** Extra URL prefixes that belong to this item. */
@@ -101,6 +102,7 @@ const navigationGroups: NavigationGroup[] = [
     icon: ShieldCheck,
     items: [
       { label: "Discordbot", href: "/app/beheer/discordbot", icon: Bot, discordbot: true },
+      { label: "Streamkit", href: "/app/beheer/streamkit", icon: Radio, streamkit: true },
       { label: "Integraties & systeemstatus", href: "/app/integraties", icon: CloudCog, roles: ["admin"], aliases: ["Integraties", "Systeemstatus"], paths: ["/app/administratie/systeemstatus"] },
       { label: "Gebruikers & rechten", href: "/app/beheer/gebruikers", icon: Users, roles: ["admin"], aliases: ["Gebruikers & toegang", "Rechtencontrole"], paths: ["/app/beheer/rechten"] },
       { label: "Instellingen & import", href: "/app/beheer/keuzevelden", icon: ListChecks, roles: ["admin"], aliases: ["Keuzevelden", "CSV-import"], paths: ["/app/beheer/import"] },
@@ -221,8 +223,9 @@ function helpHref(active: string) {
   return `/app/kennisbank?zoeken=${encodeURIComponent(query)}`;
 }
 
-function canSeeItem(item: NavigationItem, role: OrganizationRole, financeRole: FinanceRole, canManageTickets: boolean, canManageDiscordBot: boolean) {
+function canSeeItem(item: NavigationItem, role: OrganizationRole, financeRole: FinanceRole, canManageTickets: boolean, canManageDiscordBot: boolean, canSeeStreamkit = false) {
   if (item.discordbot) return canManageDiscordBot;
+  if (item.streamkit) return canSeeStreamkit;
   if (item.tickets) return canManageTickets;
   if (!item.roles && !item.financeRoles) return true;
   return Boolean(item.roles?.includes(role) || item.financeRoles?.includes(financeRole));
@@ -284,6 +287,7 @@ function Navigation({
   ticketCount,
   canManageTickets,
   canManageDiscordBot,
+  canSeeStreamkit = false,
 }: {
   active: string;
   role: OrganizationRole;
@@ -293,11 +297,12 @@ function Navigation({
   ticketCount: number;
   canManageTickets: boolean;
   canManageDiscordBot: boolean;
+  canSeeStreamkit?: boolean;
 }) {
   return (
     <nav className="navigation-groups" aria-label="Hoofdnavigatie">
       {navigationGroups.map((group, index) => {
-        const items = group.items.filter((item) => canSeeItem(item, role, financeRole, canManageTickets, canManageDiscordBot));
+        const items = group.items.filter((item) => canSeeItem(item, role, financeRole, canManageTickets, canManageDiscordBot, canSeeStreamkit));
         const containsActive = items.some((item) => isItemActive(item, active));
         if (!items.length) return null;
         const GroupIcon = group.icon;
@@ -401,7 +406,7 @@ export function PersistentAppShell({ children, initialData }: { children: ReactN
           <span>Command Center</span>
         </Link>
         <PrimaryNavigation active={active} notificationCount={notificationCount ?? 0}/>
-        <Navigation canManageTickets={data.canManageTickets} canManageDiscordBot={data.canManageDiscordBot} active={active} role={membershipRole} financeRole={financeRole} inboxCount={inboxCount ?? 0} approvalCount={approvalCount ?? 0} ticketCount={ticketCount ?? 0}/>
+        <Navigation canManageTickets={data.canManageTickets} canManageDiscordBot={data.canManageDiscordBot} canSeeStreamkit={data.canSeeStreamkit} active={active} role={membershipRole} financeRole={financeRole} inboxCount={inboxCount ?? 0} approvalCount={approvalCount ?? 0} ticketCount={ticketCount ?? 0}/>
         <div className="sidebar-utility">
           <QuickCreate role={membershipRole} financeRole={financeRole}/>
           <Link className="context-help-link" href={helpHref(active)}>
@@ -436,7 +441,7 @@ export function PersistentAppShell({ children, initialData }: { children: ReactN
             <span>{name} · {role}</span>
           </div>
           <PrimaryNavigation active={active} notificationCount={notificationCount ?? 0}/>
-          <Navigation canManageTickets={data.canManageTickets} canManageDiscordBot={data.canManageDiscordBot} active={active} role={membershipRole} financeRole={financeRole} inboxCount={inboxCount ?? 0} approvalCount={approvalCount ?? 0} ticketCount={ticketCount ?? 0}/>
+          <Navigation canManageTickets={data.canManageTickets} canManageDiscordBot={data.canManageDiscordBot} canSeeStreamkit={data.canSeeStreamkit} active={active} role={membershipRole} financeRole={financeRole} inboxCount={inboxCount ?? 0} approvalCount={approvalCount ?? 0} ticketCount={ticketCount ?? 0}/>
           <div className="mobile-navigation-search">
             <QuickCreate role={membershipRole} financeRole={financeRole}/>
             <Link className="context-help-link" href={helpHref(active)}>

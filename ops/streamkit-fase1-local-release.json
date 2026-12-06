@@ -1,0 +1,40 @@
+{
+  "work_item": "streamkit-fase1-fundament",
+  "base_commit": "8d49d9c",
+  "date": "2026-12-06",
+  "migration": {
+    "file": "20261206150000_streamkit_foundation.sql",
+    "sha256_lf": "6aebc74a92b293955a6079ff4e81567a8577999507dab95376f62135795a233e"
+  },
+  "new_private_tables": 0,
+  "new_tables": [
+    "public.streamkit_kits",
+    "public.streamkit_status",
+    "public.streamkit_settings",
+    "public.streamkit_commands"
+  ],
+  "changed_functions": [],
+  "new_functions": [
+    "public.streamkit_kit_save (alleen admins)",
+    "public.streamkit_command_request (alleen admins, alleen 'ping')",
+    "public.streamkit_agent_operation (alleen service_role: status, settings, ack)"
+  ],
+  "new_env": [
+    "BESC_STREAMKIT_ENABLED (standaard uit)",
+    "BESC_STREAMKIT_CLIENTS_JSON (register, sleutelprefix bsk_, alleen hash)"
+  ],
+  "new_routes": [
+    "POST /api/v1/streamkit/status",
+    "GET /api/v1/streamkit/settings",
+    "POST /api/v1/streamkit/commands/ack",
+    "/app/beheer/streamkit (alleen admins, 404 als de vlag uit staat)"
+  ],
+  "access_effect": false,
+  "enabled_by_migration": false,
+  "obs_or_streamerbot_effect": false,
+  "required_history_before_separate_apply": 172,
+  "expected_history_after_separate_apply": 173,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "historical_rows_backfilled": false
+}

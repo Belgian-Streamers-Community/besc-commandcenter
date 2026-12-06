@@ -13,6 +13,7 @@ Deze wiki bundelt de handleidingen uit de repository in een klikbaar overzicht. 
 - [Project- en campagnefiches](Project-en-campagnefiches.md)
 - [Sponsor- en persoonsfiches](Sponsor-en-persoonsfiches.md)
 - [Integraties](Integraties.md)
+- [Streamkit (mobiele streamkit koppelen)](Streamkit.md)
 - [Agents en ChatGPT](Agents-en-ChatGPT.md)
 - [Ontwikkeling en beheer](Ontwikkeling-en-beheer.md)
 - [Data-import en templates](Data-import.md)

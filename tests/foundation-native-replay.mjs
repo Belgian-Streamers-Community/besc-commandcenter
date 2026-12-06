@@ -83,7 +83,12 @@ for (const name of names) {
 }
 const effects = JSON.parse(sql(readFileSync(new URL("../ops/foundation-effects-catalog.sql", import.meta.url), "utf8")));
 assert.equal(effects.read_only, "on");
-assert.equal(effects.tables.length,231); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue, the Discord role catalogue, the Discord role mappings with audit, the Discord member sync with events and the Discord access audit.
+assert.equal(effects.tables.length,235); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue, the Discord role catalogue, the Discord role mappings with audit, the Discord member sync with events, the Discord access audit and the four Streamkit tables.
+{
+ // Streamkit fase 1: alleen leesbaar (RLS) voor admins; schrijven via admin-functies en de kit-agent (service_role).
+ for(const name of ['streamkit_kits','streamkit_status','streamkit_settings','streamkit_commands']){const table=effects.tables.find(t=>t.schema==='public'&&t.name===name);assert.ok(table?.rls,`${name} has RLS`);assert.ok(Object.values(table.grants.anon).every(v=>v===false),`${name}: no anon grants`);assert.deepEqual(Object.entries(table.grants.authenticated).filter(([,v])=>v).map(([k])=>k),['select'],`${name}: authenticated read only`);}
+ for(const [name,auth,service] of [['streamkit_kit_save',true,null],['streamkit_command_request',true,null],['streamkit_agent_operation',false,true]]){const fn=effects.functions.find(f=>f.schema==='public'&&f.name===name);assert.ok(fn?.security_definer,name);assert.ok(fn.settings?.includes('search_path=""'),name);assert.equal(fn.anon_execute,false,name);assert.equal(fn.authenticated_execute,auth,name);if(service!==null)assert.equal(fn.service_role_execute,service,name);}
+}
 {
  // Discordrollen stap 1: catalogus alleen leesbaar (RLS) voor botbeheerders; schrijven alleen via de bot-API.
  const table=effects.tables.find(t=>t.schema==='public'&&t.name==='discord_bot_roles');assert.ok(table?.rls,'discord_bot_roles has RLS');
