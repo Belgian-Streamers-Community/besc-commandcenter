@@ -94,9 +94,9 @@ export async function saveDiscordRoleMapping(formData: FormData) {
   const { supabase, membership } = await requirePermission("manageUsers", "/app?fout=geen-toegang");
   const result = await supabase.rpc("discord_role_mapping_save", { p_org: membership.organization_id, p_server: parsed.data.server_id, p_role: parsed.data.role_id, p_target: parsed.data.target || null, p_version: parsed.data.version });
   const code = result.error ? "opslaan" : String(result.data?.error ?? "");
-  if (code) redirect(back + "?fout=" + ((discordMappingErrors as readonly string[]).includes(code) ? "discord-" + code : "opslaan") + "#discordrollen");
+  if (code) redirect(back + "?server=" + parsed.data.server_id + "&fout=" + ((discordMappingErrors as readonly string[]).includes(code) ? "discord-" + code : "opslaan") + "#discordrollen");
   revalidatePath(back);
-  redirect(back + "?succes=discord#discordrollen");
+  redirect(back + "?server=" + parsed.data.server_id + "&succes=discord#discordrollen");
 }
 
 export async function approveDiscordRejoin(formData: FormData) {
@@ -105,9 +105,9 @@ export async function approveDiscordRejoin(formData: FormData) {
   if (!parsed.success) redirect(back + "?fout=discordkoppeling#discordtoegang");
   const { supabase, membership } = await requirePermission("manageUsers", "/app?fout=geen-toegang");
   const result = await supabase.rpc("discord_member_rejoin_approve", { p_org: membership.organization_id, p_server: parsed.data.server_id, p_user: parsed.data.discord_user_id });
-  if (result.error || result.data?.error) redirect(back + "?fout=discord-rejoin#discordtoegang");
+  if (result.error || result.data?.error) redirect(back + "?server=" + parsed.data.server_id + "&fout=discord-rejoin#discordtoegang");
   revalidatePath(back);
-  redirect(back + "?succes=discord-rejoin#discordtoegang");
+  redirect(back + "?server=" + parsed.data.server_id + "&succes=discord-rejoin#discordtoegang");
 }
 
 export async function setDiscordRoleAccess(formData: FormData) {
@@ -117,7 +117,7 @@ export async function setDiscordRoleAccess(formData: FormData) {
   const { supabase, membership } = await requirePermission("manageUsers", "/app?fout=geen-toegang");
   const result = await supabase.rpc("discord_role_access_set", { p_org: membership.organization_id, p_server: parsed.data.server_id, p_enabled: parsed.data.enabled === "true", p_confirm: parsed.data.confirm?.trim() || null });
   const code = result.error ? "opslaan" : String(result.data?.error ?? "");
-  if (code) redirect(back + "?fout=" + (["confirmation_required", "sync_required"].includes(code) ? "discord-" + code : "opslaan") + "#discordtoegang");
+  if (code) redirect(back + "?server=" + parsed.data.server_id + "&fout=" + (["confirmation_required", "sync_required"].includes(code) ? "discord-" + code : "opslaan") + "#discordtoegang");
   revalidatePath(back); revalidatePath("/app/beheer/gebruikers");
-  redirect(back + "?succes=" + (parsed.data.enabled === "true" ? "discord-aan" : "discord-uit") + "#discordtoegang");
+  redirect(back + "?server=" + parsed.data.server_id + "&succes=" + (parsed.data.enabled === "true" ? "discord-aan" : "discord-uit") + "#discordtoegang");
 }

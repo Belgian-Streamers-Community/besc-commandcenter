@@ -17,6 +17,8 @@ import { DiscordRoleMappings, type DiscordMappingRow, type DiscordRoleRow } from
 import { DiscordAccessPreview, type AccessAuditRow, type PendingRejoin } from "./discord-access-preview";
 import type { AccessPreviewRow } from "@/lib/discord-role-mappings";
 
+type DiscordServerRow = { id: string; name: string; member_synced_at: string | null; role_access_enabled: boolean; last_report_at: string | null; created_at: string };
+
 const roles: AccessRoleKey[] = [
   "admin",
   "board",
@@ -134,7 +136,7 @@ function RoleForm({ role }: { role?: CustomRoleRow }) {
 export default async function AccessControlPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rol?: string; functie?: string; nieuw?: string; bewerken?: string; fout?: string; succes?: string }>;
+  searchParams: Promise<{ rol?: string; functie?: string; nieuw?: string; bewerken?: string; fout?: string; succes?: string; server?: string }>;
 }) {
   const { supabase, membership } = await requirePermission("manageUsers", "/app?fout=geen-toegang");
   const query = await searchParams;
@@ -145,13 +147,17 @@ export default async function AccessControlPage({
     .is("deleted_at", null)
     .order("name");
   const customRoles = (customRoleRows ?? []) as CustomRoleRow[];
-  const { data: discordServer } = await supabase.from("discord_bot_servers").select("id,name,member_synced_at,role_access_enabled").eq("organization_id", membership.organization_id).order("created_at").limit(1).maybeSingle();
+  // Meerdere Discordservers (bv. testserver en echte BESC-server): kies via ?server=, anders de server waarvan de bot het laatst meldde.
+  const { data: serverRows } = await supabase.from("discord_bot_servers").select("id,name,member_synced_at,role_access_enabled,last_report_at,created_at").eq("organization_id", membership.organization_id).order("created_at").limit(20);
+  const discordServers = (serverRows ?? []) as DiscordServerRow[];
+  const discordServer = discordServers.find(s => s.id === query.server)
+    ?? [...discordServers].sort((a, b) => (b.last_report_at ?? "").localeCompare(a.last_report_at ?? ""))[0] ?? null;
   const [discordRoles, discordMappings] = discordServer ? await Promise.all([
     supabase.from("discord_bot_roles").select("role_id,name,position,color,managed").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).order("position", { ascending: false }).limit(250),
     supabase.from("discord_role_mappings").select("role_id,base_role,access_role_id,version,updated_at").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).limit(250),
   ]) : [{ data: [], error: null }, { data: [], error: null }];
   const [accessPreview, pendingRejoins, accessAudit] = await Promise.all([
-    supabase.rpc("discord_access_preview", { p_org: membership.organization_id }),
+    supabase.rpc("discord_access_preview", { p_org: membership.organization_id, p_server: discordServer?.id ?? null }),
     discordServer ? supabase.from("discord_members").select("discord_user_id,username,display_name").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).eq("rejoin_pending", true).eq("in_guild", true).limit(100) : Promise.resolve({ data: [], error: null }),
     discordServer ? supabase.from("discord_access_audit").select("id,user_id,reason,before,after,created_at").eq("organization_id", membership.organization_id).eq("server_id", discordServer.id).order("created_at", { ascending: false }).limit(20) : Promise.resolve({ data: [], error: null }),
   ]);
@@ -212,6 +218,9 @@ export default async function AccessControlPage({
           </form>}
         </section>
 
+        {discordServers.length > 1 && <nav className="permission-role-tabs discord-server-tabs" aria-label="Discordserver">
+          {discordServers.map(s => <Link key={s.id} className={s.id === discordServer?.id ? "active" : ""} aria-current={s.id === discordServer?.id ? "page" : undefined} href={`?server=${s.id}#discordrollen`}>{s.name}{s.role_access_enabled ? " · toegang aan" : ""}</Link>)}
+        </nav>}
         <DiscordRoleMappings serverId={discordServer?.id ?? null} serverName={discordServer?.name ?? "de Discordserver"}
           roles={(discordRoles.data ?? []) as DiscordRoleRow[]} mappings={(discordMappings.data ?? []) as DiscordMappingRow[]}
           profiles={customRoles} error={Boolean(discordRoles.error || discordMappings.error)}/>
