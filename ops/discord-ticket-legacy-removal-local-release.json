@@ -1,0 +1,37 @@
+{
+  "work_item": "oude-discord-ticketwerking-verwijderen",
+  "base_commit": "0318237",
+  "date": "2026-12-10",
+  "migration": {
+    "file": "20261210090000_remove_discord_ticket_legacy.sql",
+    "sha256_lf": "ff2dec7322cbd4aa113e1619f020e47889ec177a572215adaa9b1e2b269e7f26"
+  },
+  "new_private_tables": 0,
+  "new_tables": [],
+  "dropped_tables": [
+    "public.discord_bot_config_deliveries",
+    "public.discord_ticket_intents",
+    "public.discord_ticket_panel_revisions",
+    "public.discord_ticket_panels",
+    "public.support_ticket_deliveries",
+    "public.support_ticket_idempotency",
+    "public.support_ticket_rate_limits"
+  ],
+  "dropped_functions": [
+    "public.ticket_bot_operation", "public.ticket_bot_operation_v1", "public.ticket_retry_cleanup", "private.ticket_retry_cleanup",
+    "public.purge_support_tickets_v1", "private.discord_cleanup_intents", "private.enqueue_discord_intake_transcript",
+    "private.discord_child_configuration_revision", "private.discord_server_configuration_revision"
+  ],
+  "changed_functions": [
+    "public.discord_bot_operation (alleen nog report)",
+    "private.discord_staff_action (alleen servers en tickettypes)",
+    "private.ticket_staff_action (oude Discordtickets alleen lezen; geen thread-leveringen)",
+    "public.purge_support_tickets (alleen nog verwijderen na bewaartermijn)"
+  ],
+  "data_exported_before_apply": true,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 173,
+  "expected_history_after_separate_apply": 174,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}

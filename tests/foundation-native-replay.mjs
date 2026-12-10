@@ -83,7 +83,7 @@ for (const name of names) {
 }
 const effects = JSON.parse(sql(readFileSync(new URL("../ops/foundation-effects-catalog.sql", import.meta.url), "utf8")));
 assert.equal(effects.read_only, "on");
-assert.equal(effects.tables.length,235); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue, the Discord role catalogue, the Discord role mappings with audit, the Discord member sync with events, the Discord access audit and the four Streamkit tables.
+assert.equal(effects.tables.length,228); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue, the Discord role catalogue, the Discord role mappings with audit, the Discord member sync with events, the Discord access audit and the four Streamkit tables, minus seven removed Discord-ticket tables (December 2026).
 {
  // Streamkit fase 1: alleen leesbaar (RLS) voor admins; schrijven via admin-functies en de kit-agent (service_role).
  for(const name of ['streamkit_kits','streamkit_status','streamkit_settings','streamkit_commands']){const table=effects.tables.find(t=>t.schema==='public'&&t.name===name);assert.ok(table?.rls,`${name} has RLS`);assert.ok(Object.values(table.grants.anon).every(v=>v===false),`${name}: no anon grants`);assert.deepEqual(Object.entries(table.grants.authenticated).filter(([,v])=>v).map(([k])=>k),['select'],`${name}: authenticated read only`);}

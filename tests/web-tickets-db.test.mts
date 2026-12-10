@@ -52,7 +52,7 @@ test("webtickets: indienen met Discord, eigen tickets, staff-antwoord en DM-meld
     await f.owner();
     const ticket = (await f.db.query<{ channel: string; link_status: string; requester_discord_id: string; subject: string; version: number; guild_id: string }>(`select * from public.support_tickets where id=${q(created.ticketId)}`)).rows[0];
     assert.deepEqual([ticket.channel, ticket.link_status, ticket.requester_discord_id, ticket.subject, ticket.guild_id], ["web", "none", requesterDiscord, "Mijn stream crasht", guild]);
-    assert.equal((await f.db.query("select 1 from public.support_ticket_deliveries")).rows.length, 0, "geen Discord-thread of -bericht");
+    assert.equal((await f.db.query("select 1 from pg_tables where tablename='support_ticket_deliveries'")).rows.length, 0, "geen Discord-threadwachtrij meer");
     assert.equal((await f.db.query("select 1 from public.support_ticket_notifications")).rows.length, 0, "zonder staff-kanaal geen melding");
 
     // Staff-kanaal instellen door een beheerder; volgende melderbericht geeft een staff-melding.
@@ -139,7 +139,6 @@ test("webtickets: tickettype publiceren op webformulier zonder Discordpaneel", a
     const types = (await f.db.query<{ v: { revisionId: string; name: string }[] }>("select public.web_ticket_types() v")).rows[0].v;
     assert.deepEqual(types.map(t => [t.revisionId, t.name]), [[published.revisionId, "Melding of probleem"]]);
     await f.owner();
-    assert.equal((await f.db.query("select 1 from public.discord_bot_config_deliveries")).rows.length, 0, "geen Discordlevering");
     assert.equal((await f.db.query("select 1 from public.discord_bot_config_audit where action='type_publish_web'")).rows.length, 2);
     // Uitgeschakelde en gearchiveerde types kunnen niet gepubliceerd worden.
     const off = await staff(f.ids.admin, "type_save", { id: type, version: 1, draft: { ...draft, active: false } });

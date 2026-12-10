@@ -1,26 +1,37 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {hashBotKey,BotRateLimiter,type BotClient} from '../src/lib/bot-api.ts';
-import {handleDiscordConfigRequest,canonical} from '../src/lib/discord-config-api.ts';
-const guild='1067893182387474432',actor='111111111111111111',parent='1558853872766689382',app='1558542661265129474',id='20000000-0000-4000-8000-000000000001',org='10000000-0000-4000-8000-000000000001';
+import {handleDiscordConfigRequest} from '../src/lib/discord-config-api.ts';
+const guild='1067893182387474432',app='1558542661265129474',id='20000000-0000-4000-8000-000000000001',org='10000000-0000-4000-8000-000000000001';
 const key=`bb_config-fixture.${'a'.repeat(43)}`;
-const client:BotClient={id:'config-fixture',organizationId:org,guildId:guild,keyHash:hashBotKey(key),scopes:['bot-config:read','bot-config:report','bot-config:deliver','tickets:create'],ticketParentChannelId:parent,expiresAt:'2099-01-01',revoked:false};
-function fixture(patch:Partial<BotClient>={},verified=true){const calls:unknown[][]=[];const identity={async findAccount(){return verified?{userId:id,verifiedDiscordId:actor,banned:false}:{userId:id,verifiedDiscordId:parent,banned:false}},async findMembership(){return{organization_id:org,role:'member',finance_role:'none',status:'active'}}};const deps={clients:[{...client,...patch}],limiter:new BotRateLimiter(999),identity,store:{async operation(...args:unknown[]){calls.push(args);return{recorded:true}}}};const run=(path:string,data:object|undefined,headers:Record<string,string>={},method=data?'POST':'GET')=>handleDiscordConfigRequest(new Request('https://example.invalid/api/v1/bot/'+path,{method,headers:{authorization:'Bearer '+key,'content-type':'application/json','idempotency-key':actor,...headers},...(data?{body:JSON.stringify(data)}:{})}),deps);return{run,calls,deps};}
-const intent={guild_id:guild,discord_user_id:actor,type_revision_id:id,source:'slash'};
-for(const [name,patch,status] of [['revoked',{revoked:true},401],['expired',{expiresAt:'2000-01-01'},401],['scope',{scopes:['identity:read']},403]] as const)test('Config auth refuses '+name,async()=>{const f=fixture(patch as Partial<BotClient>);assert.equal((await f.run('ticket-config?guild_id='+guild,undefined)).status,status);assert.equal(f.calls.length,0);});
-test('Config rejects guild, duplicate params, arbitrary management and actor overrides',async()=>{for(const[route,data]of [['ticket-config?guild_id='+actor,undefined],['ticket-config?guild_id='+guild+'&guild_id='+guild,undefined],['ticket-intents',{...intent,organization_id:org}],['ticket-intents',{...intent,verified_user_id:id}],['bot-runtime/report',{guild_id:guild,application_id:app,installed:true,runtime_version:'2',features:[],channels:[],users:['private']}]] as [string,object|undefined][]){const f=fixture();assert.ok([400,403].includes((await f.run(route,data)).status));assert.equal(f.calls.length,0)}});
-test('Intent identity uses current Auth identity and membership; unlinked receives no verified grant',async()=>{for(const linked of[true,false]){const f=fixture({},linked);assert.equal((await f.run('ticket-intents',intent)).status,201);assert.deepEqual(f.calls[0].slice(0,4),[org,client.id,guild,'intent']);assert.equal((f.calls[0][4] as Record<string,unknown>).verified_user_id,linked?id:undefined);}});
-test('Canonical payload hashing is recursive and excludes server-derived grant',async()=>{assert.equal(canonical({answers:{b:'b',a:'a'},x:1}),canonical({x:1,answers:{a:'a',b:'b'}}));const f=fixture();await f.run('ticket-intents',intent);await f.run('ticket-intents',{source:'slash',type_revision_id:id,discord_user_id:actor,guild_id:guild});assert.equal((f.calls[0][4] as Record<string,unknown>).request_hash,(f.calls[1][4] as Record<string,unknown>).request_hash)});
-test('Intake rejects 128KiB chunked data and cancels stalled response body before any write',async()=>{for(const stalled of[false,true]){let cancelled=false;const f=fixture();const stream=new ReadableStream({start(c){if(!stalled)c.enqueue(new Uint8Array(131073))},cancel(){cancelled=true}});const r=new Request('https://example.invalid/api/v1/bot/tickets/intake',{method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json'},body:stream,duplex:'half'} as RequestInit);const response=await handleDiscordConfigRequest(r,f.deps);assert.equal(response.status,stalled?408:413);assert.equal(cancelled,true);assert.equal(f.calls.length,0)}});
-test('Config delivery accepts only known effects, bounded errors and empty permission evidence',async()=>{const f=fixture();for(const patch of[{kind:'arbitrary_discord_route'},{kind:'check_channel',channel_id:parent,channel_type:0,permissions_ok:true,missing_permissions:['manage_threads']}]){const response=await f.run('bot-config-deliveries/'+id+'/complete',{guild_id:guild,worker_id:'worker_123',lease_token:id,application_id:app,payload_hash:'a'.repeat(64),...patch});assert.equal(response.status,400)}assert.equal(f.calls.length,0)});
-test('Shared schema-2 fixtures are accepted by the actual boundary and contain no removed media/team fields',async()=>{const {readFileSync}=await import('node:fs');const f=JSON.parse(readFileSync(new URL('../docs/contracts/ticketing-v2.fixtures.json',import.meta.url),'utf8')) as {requests:{name:string;path:string;method:string;body?:object}[]};for(const req of f.requests){const api=fixture();assert.ok([200,201].includes((await api.run(req.path,req.body,{},req.method)).status),req.name);assert.equal(api.calls.length,1);}assert.equal(/imageUrl|teamId|mediaAssetId/.test(JSON.stringify(f)),false)});
+const client:BotClient={id:'config-fixture',organizationId:org,guildId:guild,keyHash:hashBotKey(key),scopes:['bot-config:report','tickets:deliver'],expiresAt:'2099-01-01',revoked:false};
+function fixture(patch:Partial<BotClient>={},answer:Record<string,unknown>={recorded:true}){const calls:unknown[][]=[];const deps={clients:[{...client,...patch}],limiter:new BotRateLimiter(999),store:{async operation(...args:unknown[]){calls.push(args);return answer}}};const run=(path:string,data:object|undefined,method=data?'POST':'GET')=>handleDiscordConfigRequest(new Request('https://example.invalid/api/v1/bot/'+path,{method,headers:{authorization:'Bearer '+key,'content-type':'application/json'},...(data?{body:JSON.stringify(data)}:{})}),deps);return{run,calls};}
+const report={guild_id:guild,application_id:app,installed:true,runtime_version:'2.1.0',features:[],channels:[{id:'1558853872766689382',name:'maak-een-ticket',type:0}]};
+
+for (const [name,patch,status] of [['revoked',{revoked:true},401],['expired',{expiresAt:'2000-01-01'},401],['scope',{scopes:['identity:read']},403]] as const)
+ test('Runtime auth refuses '+name,async()=>{const f=fixture(patch as Partial<BotClient>);assert.equal((await f.run('bot-runtime/report',report)).status,status);assert.equal(f.calls.length,0);});
+
+test('Runtimemelding: kanalen gaan naar de store, extra velden en vreemde guilds niet',async()=>{
+ const ok=fixture();assert.equal((await ok.run('bot-runtime/report',report)).status,200);assert.equal(ok.calls[0][3],'report');
+ for(const bad of [{...report,users:['private']},{...report,guild_id:'111111111111111111'},{...report,channels:[{id:'x',name:'a',type:0}]}]){const f=fixture();assert.ok([400,403].includes((await f.run('bot-runtime/report',bad)).status));assert.equal(f.calls.length,0);}
+ assert.equal((await fixture().run('bot-runtime/report',undefined)).status,405);
+});
+
+test('Vroegere Discord-ticketroutes bestaan niet meer',async()=>{
+ for(const path of ['ticket-config','ticket-intents','tickets/intake','bot-config-deliveries/claim','ticket-deliveries/claim']){const f=fixture();assert.equal((await f.run(path,{guild_id:guild})).status,404,path);assert.equal(f.calls.length,0);}
+});
+
+test('Fouten uit de store worden vertaald',async()=>{
+ assert.equal((await fixture({}, {error:'server_unavailable'}).run('bot-runtime/report',report)).status,404);
+ assert.equal((await fixture({}, {error:'sync_out_of_order'}).run('bot-runtime/members/sync',{guild_id:guild,sync_id:id,page:1,final:true,members:[]})).status,409);
+});
+
 test('Rolcatalogus: geldige melding gaat naar de store, ongeldige niet',async()=>{
  const ok=fixture();const roles=[{id:'444444444444444441',name:'Bestuur',position:5,color:0,managed:false}];
  assert.equal((await ok.run('bot-runtime/roles',{guild_id:guild,roles})).status,200);assert.equal(ok.calls.length,1);assert.equal(ok.calls[0][3],'roles');
- for(const bad of [{guild_id:guild,roles:[{...roles[0],id:guild}]},{guild_id:guild,roles:[roles[0],roles[0]]},{guild_id:guild,roles:[{...roles[0],permissions:'8'}]},{guild_id:guild,roles:[{...roles[0],color:-1}]},{guild_id:actor,roles}]){const f=fixture();assert.ok([400,403].includes((await f.run('bot-runtime/roles',bad)).status));assert.equal(f.calls.length,0);}
- const scope=fixture({scopes:['bot-config:read']});assert.equal((await scope.run('bot-runtime/roles',{guild_id:guild,roles})).status,403);
- assert.equal((await fixture().run('bot-runtime/roles',undefined)).status,405);
+ for(const bad of [{guild_id:guild,roles:[{...roles[0],id:guild}]},{guild_id:guild,roles:[roles[0],roles[0]]},{guild_id:guild,roles:[{...roles[0],permissions:'8'}]},{guild_id:guild,roles:[{...roles[0],color:-1}]},{guild_id:'111111111111111111',roles}]){const f=fixture();assert.ok([400,403].includes((await f.run('bot-runtime/roles',bad)).status));assert.equal(f.calls.length,0);}
 });
+
 test('Ledensynchronisatie: strikte velden en pagina-volgorde',async()=>{
  const m={id:'444444444444444441',username:'lid',display_name:null,role_ids:['555555555555555551'],joined_at:'2026-11-01T10:00:00Z'};
  const ok=fixture();assert.equal((await ok.run('bot-runtime/members',{guild_id:guild,present:true,member:m})).status,200);assert.equal(ok.calls[0][3],'member');
@@ -28,4 +39,3 @@ test('Ledensynchronisatie: strikte velden en pagina-volgorde',async()=>{
  const sync=fixture();assert.equal((await sync.run('bot-runtime/members/sync',{guild_id:guild,sync_id:id,page:0,final:true,members:[m]})).status,200);assert.equal(sync.calls[0][3],'member_sync');
  for(const [path,bad] of [['bot-runtime/members',{guild_id:guild,present:true,member:{id:m.id}}],['bot-runtime/members',{guild_id:guild,present:false,member:m}],['bot-runtime/members',{guild_id:guild,present:true,member:{...m,email:'x@y.z'}}],['bot-runtime/members',{guild_id:guild,present:true,member:{...m,role_ids:['abc']}}],['bot-runtime/members/sync',{guild_id:guild,sync_id:id,page:0,final:true,members:[m,m]}],['bot-runtime/members/sync',{guild_id:guild,sync_id:'x',page:0,final:true,members:[]}]] as [string,object][]){const f=fixture();assert.equal((await f.run(path,bad)).status,400,JSON.stringify(bad));assert.equal(f.calls.length,0);}
 });
-
