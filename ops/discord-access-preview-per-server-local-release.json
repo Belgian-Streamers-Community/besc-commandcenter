@@ -1,0 +1,20 @@
+{
+  "work_item": "rechtencontrole-per-discordserver",
+  "base_commit": "34a0745",
+  "date": "2026-12-10",
+  "migration": {
+    "file": "20261210130000_discord_access_preview_per_server.sql",
+    "sha256_lf": "a0bd3eb588ac9e69a9d1144d8ce49ece8fbf903b3aa1cfc638948b4f9e9b2f64"
+  },
+  "new_private_tables": 0,
+  "new_tables": [],
+  "changed_functions": [
+    "public.discord_access_preview (optionele server; zonder server ongewijzigd gedrag)"
+  ],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 174,
+  "expected_history_after_separate_apply": 175,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}
