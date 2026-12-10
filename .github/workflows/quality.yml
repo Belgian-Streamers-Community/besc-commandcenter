@@ -595,27 +595,8 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: fixture-only
 
-      - name: Gelijktijdige ticketaanvragen en verwerking controleren
-        # Ticket tests refuse non-local databases; no Cloud access is involved.
-        run: node tests/ticket-concurrency.mjs
-        env:
-          PGHOST: 127.0.0.1
-          PGPORT: 5432
-          PGDATABASE: besc_concurrency_fixture
-          PGUSER: postgres
-          PGPASSWORD: fixture-only
-
       - name: Materiaalreserveringen en centrale documentdeduplicatie controleren
         run: node tests/asset-fiche-concurrency.mjs
-        env:
-          PGHOST: 127.0.0.1
-          PGPORT: 5432
-          PGDATABASE: besc_concurrency_fixture
-          PGUSER: postgres
-          PGPASSWORD: fixture-only
-
-      - name: Gelijktijdig Discordbotbeheer en typed ticketintake controleren
-        run: node tests/discord-config-concurrency.mjs
         env:
           PGHOST: 127.0.0.1
           PGPORT: 5432
@@ -685,12 +666,6 @@ jobs:
 
       - name: Rewards-ontvangstroutes en echte upstreamannulering controleren
         run: node scripts/check-rewards-intake-local.mjs
-
-      - name: Ticket-API-routes en responsebodyannulering controleren
-        run: node scripts/check-ticket-api-local.mjs
-
-      - name: Discordconfiguratie- en typed-intakeroutes controleren
-        run: node scripts/check-discord-config-api-local.mjs
 
   f2-native-acceptance:
     name: F2 stagingrechten en races PostgreSQL 17

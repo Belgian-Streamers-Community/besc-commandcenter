@@ -98,30 +98,30 @@ test("Revoked staff membership prevents restoring a formerly managed ticket", as
   assert.equal((await f.db.query(`select * from public.workspace_record_archives where record_id=${q(ticket)} and archived_at is not null`)).rows.length, 1);
 });
 
-test("Ticket archive and restore retain ticket version, open state, retention and delivery queue", async () => {
+test("Ticket archive and restore retain ticket version, open state, retention and notification queue", async () => {
   const original = await source("support_tickets", ticket);
-  const deliveryCount = (await f.db.query("select * from public.support_ticket_deliveries")).rows.length;
+  const deliveryCount = (await f.db.query("select * from public.support_ticket_notifications")).rows.length;
   await archive("ticket", ticket, true, 0);
   assert.deepEqual(await source("support_tickets", ticket), original);
   assert.equal((await f.db.query(`select id from public.support_tickets_workspace where id=${q(ticket)} and archived_at is null`)).rows.length, 0);
   await archive("ticket", ticket, false, 1);
   assert.deepEqual(await source("support_tickets", ticket), original);
-  assert.equal((await f.db.query("select * from public.support_ticket_deliveries")).rows.length, deliveryCount);
+  assert.equal((await f.db.query("select * from public.support_ticket_notifications")).rows.length, deliveryCount);
 });
 
-test("Only incoming requester messages restore archived tickets; no outbound Discord job is added", async () => {
+test("Only incoming requester messages restore archived tickets; no outbound notification is added", async () => {
   const original = await source("support_tickets", ticket);
   await archive("ticket", ticket, true, 0);
   await f.owner();
   const add = async (direction: string) => f.db.exec(`insert into public.support_ticket_messages(organization_id,ticket_id,direction,content) values(${q(f.ids.org)},${q(ticket)},${q(direction)},'TESTFIXTURE incoming')`);
   await add("internal");
   assert.equal((await f.db.query(`select * from public.workspace_record_archives where record_id=${q(ticket)} and archived_at is not null`)).rows.length, 1);
-  const deliveries = (await f.db.query("select * from public.support_ticket_deliveries")).rows.length;
+  const deliveries = (await f.db.query("select * from public.support_ticket_notifications")).rows.length;
   await add("requester");
   const state = (await f.db.query<{ archived_at: string | null; version: number; changed_by: string | null }>(`select archived_at,version,changed_by from public.workspace_record_archives where record_id=${q(ticket)}`)).rows[0];
   assert.equal(state.archived_at, null); assert.equal(Number(state.version), 2); assert.equal(state.changed_by, null);
   assert.deepEqual(await source("support_tickets", ticket), original);
-  assert.equal((await f.db.query("select * from public.support_ticket_deliveries")).rows.length, deliveries);
+  assert.equal((await f.db.query("select * from public.support_ticket_notifications")).rows.length, deliveries);
   await f.actor(f.ids.chair);
   await denied(`select public.set_workspace_record_archive(${q(f.ids.org)},'ticket',${q(ticket)},false,1)`, /workspace_archive_version_conflict/);
   assert.equal((await f.db.query(`select id from public.support_tickets_workspace where id=${q(ticket)} and archived_at is null`)).rows.length, 1);
