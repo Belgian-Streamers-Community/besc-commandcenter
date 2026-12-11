@@ -82,7 +82,7 @@ export default async function ApprovalsPage({
           {rows.map((row) => {
             const canReview = row.status === "pending" &&
               canReviewApproval(membership, row.entity_type) &&
-              !(["email", "newsletter", "social"].includes(row.entity_type) && row.requested_by === user.id) &&
+              !(membership.role !== "admin" && ["email", "newsletter", "social"].includes(row.entity_type) && row.requested_by === user.id) &&
               row.entity_type !== "social";
             return (
               <article key={row.id}>

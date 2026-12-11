@@ -1,0 +1,34 @@
+{
+  "work_item": "admin-zelfgoedkeuring",
+  "base_commit": "1d77183",
+  "date": "2026-12-11",
+  "decision": "Linda 11/12/2026: dubbele goedkeuring vervalt voor de admin; de admin keurt alles goed, ook eigen werk. Website-auteurrollen zijn voor later.",
+  "migration": {
+    "file": "20261211150000_admin_zelfgoedkeuring.sql",
+    "sha256_lf": "190359fe3c1d49eb9325a88e2f6298411268dafed358096096c7e5626cd0298e"
+  },
+  "new_private_tables": 0,
+  "new_tables": [],
+  "new_functions": ["private.besc_admin(uuid,uuid)"],
+  "changed_functions": [
+    "private.f1_role (admin heeft publication_editor en publication_reviewer)",
+    "private.guard_social_approval",
+    "private.guard_social_review_source",
+    "private.ig_publication_current",
+    "private.ig_publication_owner",
+    "private.crm_review_guard",
+    "private.crm_server",
+    "private.f4_delegation_review_gate",
+    "public.f3_workflow",
+    "public.f4_content_workflow",
+    "public.f4_partner_workflow",
+    "public.f4_vacancy_workflow",
+    "public.f4_workflow"
+  ],
+  "access_effect": true,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 175,
+  "expected_history_after_separate_apply": 176,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}

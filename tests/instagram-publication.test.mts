@@ -151,9 +151,9 @@ for(const length of [2200,2201])test(`Instagram pakket 12: bijschrift met ${leng
  else await denied(`select public.instagram_publication_owner(${q(f.ids.org)},${q(post)},'queue')`,/caption_invalid/);
 });
 
-test('Instagram pakket 12: eigen beoordeling wordt geweigerd en levert geen vrijgave op',async()=>{
- const approval=randomUUID();await f.db.exec(`insert into public.approval_requests(id,organization_id,entity_type,entity_id,title,module,source_href,requested_by)values(${q(approval)},${q(f.ids.org)},'social',${q(post)},'ignored','social','/ignored',${q(f.ids.admin)})`);
- await denied(`update public.approval_requests set status='approved',decided_by=${q(f.ids.admin)} where id=${q(approval)}`,/self|own|zelf|approval|review|approv/i);
+test('Instagram pakket 12: eigen beoordeling door een niet-admin wordt geweigerd en levert geen vrijgave op',async()=>{
+ const approval=randomUUID();await f.actor(f.ids.chair);await f.db.exec(`insert into public.approval_requests(id,organization_id,entity_type,entity_id,title,module,source_href,requested_by)values(${q(approval)},${q(f.ids.org)},'social',${q(post)},'ignored','social','/ignored',${q(f.ids.chair)})`);
+ await denied(`update public.approval_requests set status='approved',decided_by=${q(f.ids.chair)} where id=${q(approval)}`,/self|own|zelf|approval|review|approv/i);
  await denied(`select public.instagram_publication_owner(${q(f.ids.org)},${q(post)},'queue')`);
 });
 for(const mode of ['create_timeout','publish_timeout','receipt_mismatch','expired','pending'] as const)test(`Instagram: ${mode} blijft onzeker zonder tweede publicatiepoging`,async()=>{

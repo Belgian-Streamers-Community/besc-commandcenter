@@ -146,7 +146,7 @@ export async function decideApproval(formData: FormData) {
   if (!canReviewApproval(context.membership, request.entity_type)) {
     redirect(appendContactTab(`${parsed.data.return_to}?fout=geen-toegang`,formData));
   }
-  if (["email", "newsletter", "social"].includes(request.entity_type) && request.requested_by === context.user.id) {
+  if (context.membership.role !== "admin" && ["email", "newsletter", "social"].includes(request.entity_type) && request.requested_by === context.user.id) {
     redirect(appendContactTab(`${parsed.data.return_to}?fout=${request.entity_type === "social" ? "eigen-social-goedkeuren" : "eigen-email-goedkeuren"}`,formData));
   }
   const now = new Date().toISOString();

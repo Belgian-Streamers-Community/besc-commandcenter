@@ -30,13 +30,13 @@ async function panel(rows:unknown[], user=actor, role='admin', status='review', 
     'react/jsx-runtime':jsx,
     'next/link':{__esModule:true,default:({children,href}:{children:React.ReactNode;href:string})=>React.createElement('a',{href},children)},
     '@/app/app/goedkeuringen/actions':{submitForApproval:()=>{},decideApproval:()=>{}},
-    '@/lib/auth-context':{requireActiveMembership:async()=>({supabase:db(rows,error),user:{id:user},membership:{...membership,role}})},
+    '@/lib/auth-context':{requireActiveMembership:async()=>({supabase:db(rows,error),user:{id:user},membership:{...membership,role,finance_role:role==='board'?'approver':membership.finance_role}})},
     '@/lib/approvals':approvals,'@/lib/permissions':permissions,'@/lib/format':{formatDateTime:(value:string)=>value},
   });
   return renderToStaticMarkup(await (output.SocialApprovalPanel as unknown as (props:unknown)=>Promise<React.ReactNode>)({id,status,deleted:false}));
 }
-test('requester sees the frozen version and waiting message, without decision buttons',async()=>{
-  const html=await panel([review()]); assert.match(html,/Bewaarde versie/);assert.match(html,/Bewaarde kanaaltekst/);assert.match(html,/wacht op een andere bevoegde goedkeurder/);
+test('non-admin requester sees the frozen version and waiting message, without decision buttons',async()=>{
+  const html=await panel([review()],actor,'board'); assert.match(html,/Bewaarde versie/);assert.match(html,/Bewaarde kanaaltekst/);assert.match(html,/wacht op een andere bevoegde goedkeurder/);
   assert.doesNotMatch(html,/value="approved"|value="rejected"|Ter beoordeling voorleggen/);
 });
 test('other reviewer can decide and sees every historical round and author',async()=>{
@@ -66,15 +66,19 @@ async function decision(requester=actor, role='admin', saved:unknown[]=[{id}], e
   const output=load('src/app/app/goedkeuringen/actions.ts',{
     '@/lib/contact-dossier-tabs':{appendContactTab:(href:string)=>href},'next/cache':{revalidatePath:()=>{}},
     'next/navigation':{redirect:(href:string)=>{throw Error(href);}},zod:{z},
-    '@/lib/auth-context':{requireActiveMembership:async()=>({supabase:{from:()=>query},user:{id:actor},membership:{...membership,role}})},
+    '@/lib/auth-context':{requireActiveMembership:async()=>({supabase:{from:()=>query},user:{id:actor},membership:{...membership,role,finance_role:role==='board'?'approver':membership.finance_role}})},
     '@/lib/approvals':approvals,'@/lib/permissions':permissions,
   });
   const form=new FormData();form.set('id',id);form.set('decision','approved');form.set('return_to',`/app/social/${id}`);
   let redirect='';try{await (output.decideApproval as unknown as (form:FormData)=>Promise<void>)(form);}catch(e){redirect=String(e);}
   return {writes,redirect};
 }
-test('real server action denies self-decision and unauthorized reviewer before writes',async()=>{
-  const self=await decision();assert.equal(self.writes,0);assert.match(self.redirect,/eigen-social-goedkeuren/);
+test('admin requester may decide own review (beslissing 11/12/2026)',async()=>{
+  const html=await panel([review()]);assert.match(html,/value="approved"/);
+  const own=await decision();assert.equal(own.writes,1);assert.doesNotMatch(own.redirect,/eigen-social-goedkeuren|geen-toegang/);
+});
+test('real server action denies non-admin self-decision and unauthorized reviewer before writes',async()=>{
+  const self=await decision(actor,'board');assert.equal(self.writes,0);assert.match(self.redirect,/eigen-social-goedkeuren/);
   const volunteer=await decision(other,'volunteer');assert.equal(volunteer.writes,0);assert.match(volunteer.redirect,/geen-toegang/);
 });
 test('real server action confirms a saved decision, but never reports success for zero rows or errors',async()=>{
