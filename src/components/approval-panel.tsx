@@ -46,7 +46,7 @@ export async function ApprovalPanel({
   const request = data as unknown as ApprovalRow | null;
   const canReview = request?.status === "pending" &&
     canReviewApproval(membership, entityType) &&
-    !((entityType === "email" || entityType === "newsletter") && request.requested_by === user.id);
+    !(membership.role !== "admin" && (entityType === "email" || entityType === "newsletter") && request.requested_by === user.id);
   const canSubmit = !request ||
     request.status === "changes_requested" ||
     (!["email", "newsletter"].includes(entityType) && request.status === "rejected");

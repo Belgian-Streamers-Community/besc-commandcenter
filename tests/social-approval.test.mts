@@ -49,9 +49,20 @@ test('direct status changes and dossier RPC cannot bypass approval', async () =>
   const base = (await f.db.query<{record:unknown}>(`select to_jsonb(s) record from public.social_posts s where id=${q(post)}`)).rows[0].record;
   await denied(`select public.save_dossier_bundle(${q(f.ids.org)},${j({kind:'social',root:{id:post,new:false,base,values:{status:'approved'}},parts:[]})})`,/approval_required/);
 });
-test('requester cannot self-approve or forge decision identity through direct SQL', async () => {
+test('admin may approve own review; others cannot forge decision identity through direct SQL', async () => {
   const id=await submit();
+  await f.actor(f.ids.chair);
   await denied(`update public.approval_requests set status='approved',decided_by=${q(f.ids.admin)} where id=${q(id)}`,/decision_denied/);
+  await f.actor(f.ids.admin);
+  await f.db.exec(`update public.approval_requests set status='approved',decided_by=${q(f.ids.admin)} where id=${q(id)}`);
+  assert.equal(await status(),'approved');
+});
+test('non-admin requester cannot self-approve through direct SQL', async () => {
+  await f.actor(f.ids.chair);
+  const id=randomUUID();
+  await f.db.exec(`insert into public.approval_requests(id,organization_id,entity_type,entity_id,title,module,source_href,requested_by)
+    values(${q(id)},${q(f.ids.org)},'social',${q(post)},'Untrusted client title','content','/app/other',${q(f.ids.chair)})`);
+  await denied(`update public.approval_requests set status='approved',decided_by=${q(f.ids.chair)} where id=${q(id)}`,/decision_denied/);
   await f.actor(f.ids.chair);
   await denied(`update public.approval_requests set status='approved',decided_by=${q(f.ids.admin)} where id=${q(id)}`,/decision_denied/);
   assert.equal(await status(),'review');

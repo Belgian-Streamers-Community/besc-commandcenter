@@ -41,7 +41,7 @@ export async function SocialApprovalPanel({ id, status, deleted }: { id: string;
   const latest = reviews[0];
   const available = !deleted && status !== "archived";
   const canSubmit = available && hasPermission(membership, "manageOrganization") && latest?.status !== "pending";
-  const canReview = available && latest?.status === "pending" && latest.requested_by !== user.id && canReviewApproval(membership, "social");
+  const canReview = available && latest?.status === "pending" && (latest.requested_by !== user.id || membership.role === "admin") && canReviewApproval(membership, "social");
   const changedAfterApproval = latest?.status === "approved" && !["approved", "scheduled", "published"].includes(status);
   return <section className="form-card approval-panel">
     <div className="form-heading"><h2>Interne beoordeling</h2><Link href="/app/goedkeuringen?module=social">Open werkvoorraad</Link></div>
