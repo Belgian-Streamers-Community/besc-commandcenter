@@ -1,0 +1,20 @@
+{
+  "work_item": "blog-artikeleditor",
+  "base_commit": "13bdada",
+  "date": "2026-12-11",
+  "decision": "Linda 11/12/2026: blogartikels krijgen een tabblad Website-artikel met tekstverwerker in het contentdossier; artikels mogen klikbare https-links bevatten; opslaan maakt een concept, de knop Publiceren zet het online.",
+  "migration": {
+    "file": "20261211230000_artikel_links.sql",
+    "sha256_lf": "35217c37f914200731c2f4e16bb00b029aa82d1d233a4460ad389937e97e1021"
+  },
+  "new_private_tables": 0,
+  "new_tables": [],
+  "new_functions": [],
+  "changed_functions": ["private.f1_public_payload (ook <a href=\"https://...\"> zonder andere attributen)"],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 177,
+  "expected_history_after_separate_apply": 178,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}

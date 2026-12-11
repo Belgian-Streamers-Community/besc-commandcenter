@@ -11,6 +11,7 @@ import { formatDateTime } from "@/lib/format";
 import { approvalStatuses, contentStatuses, contentTypes } from "../constants";
 import { hasPermission } from "@/lib/permissions";
 import { loadDossierConnections, loadRelationOptions } from "@/lib/dossier-relations";
+import { ArticleTab } from "./article-tab";
 
 type Content = {
   id: string;
@@ -53,6 +54,8 @@ export default async function ContentDetail({
   ]);
   if (!data) notFound();
   const item = data as unknown as Content;
+  const isArticle = item.content_type === "blog";
+  const activeTab = isArticle && query.tab === "artikel" ? "artikel" : "overzicht";
   const [connections, relationOptions] = await Promise.all([
     loadDossierConnections(supabase, membership.organization_id, "content", id),
     loadRelationOptions(supabase, membership.organization_id, "content", id),
@@ -69,6 +72,8 @@ export default async function ContentDetail({
           {canManage && <Link className="primary" href="?bewerken=1">Bewerken</Link>}
         </div>
       </header>
+      {isArticle && <nav className="event-dossier-tabs" aria-label="Onderdelen van het contentdossier">{[["overzicht","Overzicht"],["artikel","Website-artikel"]].map(([tab,label])=><Link key={tab} href={`?tab=${tab}`} scroll={false} aria-current={activeTab===tab?"page":undefined}>{label}</Link>)}</nav>}
+      {activeTab === "artikel" ? <div className="project-detail-body"><ArticleTab supabase={supabase} org={membership.organization_id} item={item} canManage={canManage}/></div> :
       <div className="project-detail-body">
         {query.fout && <div className="error-note">Wijziging mislukt ({query.fout}).</div>}
         {query.succes && <div className="success">{query.succes === "goedkeuring-aangevraagd" ? "Ter goedkeuring voorgelegd." : "Contentitem opgeslagen."}</div>}
@@ -92,7 +97,7 @@ export default async function ContentDetail({
         </section>
         <RecordConnectionsPanel entityType="content" entityId={id} links={connections.links} documents={connections.documents} relationships={connections.relationships} options={relationOptions} canManage={canManage} modal={query.koppeling} selectedLinkId={query.link}/>
         <RecordLifecyclePanel entity="content" id={id} label="Contentitem" isArchived={item.status === "archived"} canManage={canManage}/>
-      </div>
+      </div>}
     </AppShell>
   );
 }

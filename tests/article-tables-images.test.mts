@@ -16,10 +16,10 @@ test('tekstinvoer wordt tussenkopje, lijst, tabel en beeldmarkering zonder ruwe 
  assert.equal(f1BodyFromText('Eerste alinea\r\n\r\nTweede'),'<p>Eerste alinea</p><p>Tweede</p>');
 });
 
-test('voorbeeld en websitecontract laten tabellen toe maar geen attributen, links of afbeeldingen',()=>{
+test('voorbeeld en websitecontract laten tabellen toe maar geen attributen of afbeeldingen',()=>{
  assert.equal(safePublicationHtml(table),table);
  assert.equal(f2BodySchema.safeParse({format:'sanitized_html',value:table}).success,true);
- for(const bad of ['<table style="x"><tr><td>a</td></tr></table>','<p><img src="https://example.invalid/a.png"></p>','<td onclick="x">a</td>','<h1>Titel</h1>','<a href="https://example.invalid">x</a>']){
+ for(const bad of ['<table style="x"><tr><td>a</td></tr></table>','<p><img src="https://example.invalid/a.png"></p>','<td onclick="x">a</td>','<h1>Titel</h1>']){
   assert.equal(f2BodySchema.safeParse({format:'sanitized_html',value:bad}).success,false,bad);
   assert.notEqual(safeF1Preview(bad),bad,bad);
   assert.equal(f1PublicPayloadValid(payload(bad),'news'),false,bad);

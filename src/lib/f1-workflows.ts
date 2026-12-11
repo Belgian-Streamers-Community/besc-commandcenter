@@ -1,3 +1,4 @@
+import {articleTagPattern} from './article-html.ts';
 import { z } from 'zod';
 
 const uuid=z.string().uuid();
@@ -55,9 +56,9 @@ export function f1Feedback(error: {code?:string;message?:string}|null|undefined)
  return 'De wijziging kon niet worden bevestigd. Controleer de actuele gegevens voordat je opnieuw probeert.';
 }
 export const escapeF1Text=(value:string)=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-export const F1_HTML_TAGS=['p','strong','em','ul','ol','li','br','h2','h3','table','caption','thead','tbody','tr','th','td'] as const;
-const f1TagPattern=new RegExp(`</?(?:${F1_HTML_TAGS.join('|')})\\s*/?>`,'gi');
-const f1Inline=(value:string)=>escapeF1Text(value.trim()).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+export {ARTICLE_TAGS as F1_HTML_TAGS} from './article-html.ts';
+const f1TagPattern=articleTagPattern;
+const f1Inline=(value:string)=>escapeF1Text(value.trim()).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]\n]+)\]\((https:\/\/[^\s"<>()]+)\)/g,'<a href="$2">$1</a>');
 const f1Cells=(line:string)=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>cell.trim());
 const f1Separator=(line:string)=>/^[\s|:-]+$/.test(line)&&line.includes('-');
 function f1Block(lines:string[]):string{
@@ -74,7 +75,7 @@ function f1Block(lines:string[]):string{
  }
  return `<p>${lines.map(f1Inline).join('<br>')}</p>`;
 }
-/** Zet eenvoudige tekst om naar veilige artikel-HTML. Lege regel = nieuwe alinea; ## en ### = tussenkopje; - of 1. = lijst; regels met | = tabel (tweede regel |---| maakt de eerste rij tot kop); **vet**. [[beeld:N]] blijft tekst en wordt door de website vervangen door het N-de goedgekeurde beeld. */
+/** Zet eenvoudige tekst om naar veilige artikel-HTML. Lege regel = nieuwe alinea; ## en ### = tussenkopje; - of 1. = lijst; regels met | = tabel (tweede regel |---| maakt de eerste rij tot kop); **vet**; [tekst](https://...) = link. [[beeld:N]] blijft tekst en wordt door de website vervangen door het N-de goedgekeurde beeld. */
 export function f1BodyFromText(value:string){return value.replace(/\r\n?/g,'\n').split(/\n\s*\n/).map(b=>f1Block(b.split('\n').filter(l=>l.trim()))).join('');}
 export function safeF1Preview(value:unknown){if(typeof value!=='string')return '';return /[<>]/.test(value.replace(f1TagPattern,''))?escapeF1Text(value):value;}
 export function f1PublicPayloadValid(value:unknown,type:'event'|'news'){

@@ -1,10 +1,8 @@
 'use server';
-import {randomUUID,createHash} from 'node:crypto';
-import sharp from 'sharp';
 import {redirect} from 'next/navigation';
 import {revalidatePath} from 'next/cache';
 import {createClient} from '@/lib/supabase/server';
-import {createAdminClient} from '@/lib/supabase/admin';
+import {registerWebsiteImage} from '@/lib/website-image';
 import {f2Operations,f2Feedback,f2BodySchema,safeRegistrationUrl} from '@/lib/f2-contract';
 import {localDateTimeToIso,formatDateTimeLocal} from '@/lib/format';
 const page='/app/administratie/website';
@@ -40,12 +38,6 @@ export async function uploadF2Media(form:FormData){
  const {data:caps,error}=await db.rpc('f1_capabilities',{p_organization_id:org});
  if(error||!caps||!(caps.publication_editor||caps.publication_reviewer))message('Je hebt voor deze handeling geen actuele bevoegdheid.');
  const file=form.get('media');if(!(file instanceof File)||file.size<1||file.size>2097152)message('Kies een PNG- of WebP-afbeelding van maximaal 2 MB.');
- let bytes:Buffer;let width:number,height:number;
- try{const raw=Buffer.from(await file.arrayBuffer());const image=sharp(raw,{limitInputPixels:16777216,animated:false});const meta=await image.metadata();if(!['png','webp'].includes(meta.format??''))throw Error('invalid_image');const result=await image.rotate().resize({width:4096,height:4096,fit:'inside',withoutEnlargement:true}).webp({quality:85}).toBuffer({resolveWithObject:true});bytes=result.data;width=result.info.width;height=result.info.height;if(bytes.length>2097152)throw Error('too_large');}catch{message('De afbeelding kon niet veilig worden verwerkt.');}
- const id=randomUUID(),path=org+'/'+id+'.webp';const admin=createAdminClient();
- const upload=await admin.storage.from('website-staging-media').upload(path,bytes!,{contentType:'image/webp',upsert:false,cacheControl:'0'});
- if(upload.error)message('De afbeelding kon niet worden opgeslagen.');
- const result=await db.rpc('f2_workflow',{p_organization_id:org,p_operation:'media.register',p_request_id:id,p_data:{site_id:site,public_media_id:id,document_id:document,storage_path:path,sha256:createHash('sha256').update(bytes!).digest('hex'),mime:'image/webp',bytes:bytes!.length,width:width!,height:height!}});
- if(result.error){await admin.storage.from('website-staging-media').remove([path]);message(f2Feedback(result.error));}
+ const saved=await registerWebsiteImage(db,{org,site,document,file:file as File});if(saved.error)message(saved.error);
  revalidatePath(page);redirect(page+'?succes=media');
 }
