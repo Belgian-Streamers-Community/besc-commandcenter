@@ -32,7 +32,9 @@ export async function runF1Workflow(form:FormData){
  }
  if(op==='publication.draft'){
   const payload:Record<string,unknown>={title:String(form.get('public_title')??'').trim(),summary:String(form.get('public_summary')??'').trim(),slug:String(form.get('public_slug')??'').trim(),locale:String(form.get('public_locale')??'nl-BE'),body:{format:'sanitized_html',value:f1BodyFromText(String(form.get('public_body')??''))},media:[]};
-  const mediaUrl=String(form.get('public_media_url')??'').trim();if(mediaUrl)payload.media=[{url:mediaUrl,alt:String(form.get('public_media_alt')??'').trim(),credit:String(form.get('public_media_credit')??'').trim()}];
+  const mediaUrl=String(form.get('public_media_url')??'').trim();const media:Record<string,string>[]=mediaUrl?[{url:mediaUrl,alt:String(form.get('public_media_alt')??'').trim(),credit:String(form.get('public_media_credit')??'').trim()}]:[];
+  for(const line of String(form.get('public_media_extra')??'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean)){const [url='',alt='',credit='']=line.split('|').map(part=>part.trim());media.push({url,alt,credit});}
+  payload.media=media;
   if(data.source_type==='event'){
    const {data:event}=await supabase.from('events').select('start_at,end_at,location,eventbrite_url').eq('organization_id',org).eq('id',String(data.source_id)).is('deleted_at',null).maybeSingle();
    if(!event?.start_at||!event.end_at)redirect(returnTo+'?fout=eventtijd');

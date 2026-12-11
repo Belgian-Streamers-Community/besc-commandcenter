@@ -55,8 +55,28 @@ export function f1Feedback(error: {code?:string;message?:string}|null|undefined)
  return 'De wijziging kon niet worden bevestigd. Controleer de actuele gegevens voordat je opnieuw probeert.';
 }
 export const escapeF1Text=(value:string)=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-export function f1BodyFromText(value:string){return value.split(/\r?\n\s*\r?\n/).map(p=>`<p>${escapeF1Text(p).replaceAll('\n','<br>')}</p>`).join('');}
-export function safeF1Preview(value:unknown){if(typeof value!=='string')return '';return /[<>]/.test(value.replace(/<\/?(?:p|strong|em|ul|ol|li|br)\s*\/?>/gi,''))?escapeF1Text(value):value;}
+export const F1_HTML_TAGS=['p','strong','em','ul','ol','li','br','h2','h3','table','caption','thead','tbody','tr','th','td'] as const;
+const f1TagPattern=new RegExp(`</?(?:${F1_HTML_TAGS.join('|')})\\s*/?>`,'gi');
+const f1Inline=(value:string)=>escapeF1Text(value.trim()).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+const f1Cells=(line:string)=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>cell.trim());
+const f1Separator=(line:string)=>/^[\s|:-]+$/.test(line)&&line.includes('-');
+function f1Block(lines:string[]):string{
+ if(!lines.length)return '';
+ const heading=/^(#{2,3})\s+(\S.*)$/.exec(lines[0].trim());
+ if(heading){const level=heading[1].length;return `<h${level}>${f1Inline(heading[2])}</h${level}>`+f1Block(lines.slice(1));}
+ if(lines.every(l=>/^\s*[-*]\s+\S/.test(l)))return `<ul>${lines.map(l=>`<li>${f1Inline(l.replace(/^\s*[-*]\s+/,''))}</li>`).join('')}</ul>`;
+ if(lines.every(l=>/^\s*\d+[.)]\s+\S/.test(l)))return `<ol>${lines.map(l=>`<li>${f1Inline(l.replace(/^\s*\d+[.)]\s+/,''))}</li>`).join('')}</ol>`;
+ if(lines.length>=2&&lines.every(l=>l.trim().startsWith('|'))){
+  const head=f1Separator(lines[1])?f1Cells(lines[0]):null;
+  const body=lines.slice(head?2:0).filter(l=>!f1Separator(l)).map(f1Cells);
+  const row=(cells:string[],tag:'th'|'td')=>`<tr>${cells.map(c=>`<${tag}>${f1Inline(c)}</${tag}>`).join('')}</tr>`;
+  return `<table>${head?`<thead>${row(head,'th')}</thead>`:''}<tbody>${body.map(c=>row(c,'td')).join('')}</tbody></table>`;
+ }
+ return `<p>${lines.map(f1Inline).join('<br>')}</p>`;
+}
+/** Zet eenvoudige tekst om naar veilige artikel-HTML. Lege regel = nieuwe alinea; ## en ### = tussenkopje; - of 1. = lijst; regels met | = tabel (tweede regel |---| maakt de eerste rij tot kop); **vet**. [[beeld:N]] blijft tekst en wordt door de website vervangen door het N-de goedgekeurde beeld. */
+export function f1BodyFromText(value:string){return value.replace(/\r\n?/g,'\n').split(/\n\s*\n/).map(b=>f1Block(b.split('\n').filter(l=>l.trim()))).join('');}
+export function safeF1Preview(value:unknown){if(typeof value!=='string')return '';return /[<>]/.test(value.replace(f1TagPattern,''))?escapeF1Text(value):value;}
 export function f1PublicPayloadValid(value:unknown,type:'event'|'news'){
  if(!value||typeof value!=='object'||Array.isArray(value))return false;
  const p=value as Record<string,unknown>;const allowed=['title','summary','body','slug','locale','media',...(type==='event'?['starts_at','ends_at','timezone','location_label','registration_url']:[])];
