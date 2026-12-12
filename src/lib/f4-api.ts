@@ -9,6 +9,9 @@ class Denied extends Error{status:number;constructor(status:number){super('not_a
 function deny(status:number):never{throw new Denied(status);}
 const equals=(a:Buffer,b:Buffer)=>a.length===b.length&&timingSafeEqual(a,b);
 const ownOperations=new Set(['profile.save','profile.submit','consent.give','consent.withdraw','profile.withdraw']);
+/** Mijn BESC automatisch: vraag de database om (zo nodig) de eigen toegang te vernieuwen.
+ * Mislukt dit, dan gaat de gewone controle verder; deze stap geeft zelf nooit gegevens terug. */
+export async function ensureOwnAccess(deps:{rpc:(token:string,name:string,args:Record<string,unknown>)=>Promise<unknown>},token:string,siteId:string){try{await deps.rpc(token,'f4_access_ensure',{p_site_id:siteId});}catch{/* geen automatische toegang; de eigen controle beslist */}}
 export async function handleCreatorRequest(request:Request,path:string[],deps:Deps){
  const id=randomUUID();
  try{
@@ -19,7 +22,7 @@ export async function handleCreatorRequest(request:Request,path:string[],deps:De
   const url=new URL(request.url);
   if(path[0]==='publications')path=path.slice(1);else if(['creators','media'].includes(path[0]??''))deny(404);
   if(path.length===1&&path[0]==='me'){
-   if(request.method!=='GET'||url.search)deny(400);const parsed=creatorOwnSchema.safeParse(await deps.rpc(token,'f4_me',{p_site_id:cfg.siteId}));if(!parsed.success)deny(503);return Response.json(parsed.data,{headers:f4Headers});
+   if(request.method!=='GET'||url.search)deny(400);await ensureOwnAccess(deps,token,cfg.siteId);const parsed=creatorOwnSchema.safeParse(await deps.rpc(token,'f4_me',{p_site_id:cfg.siteId}));if(!parsed.success)deny(503);return Response.json(parsed.data,{headers:f4Headers});
   }
   if(path.length===1&&path[0]==='workflow'){
    if(request.method!=='POST'||url.search)deny(400);

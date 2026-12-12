@@ -1,7 +1,7 @@
 import {createHash,randomUUID,timingSafeEqual} from 'node:crypto';
 import {z} from 'zod';
 import {intakeOwnSchema,intakeDetailSchema,parseIntakeOperation} from './f4-intake-contract.ts';
-import {f4Headers} from './f4-api.ts';
+import {f4Headers,ensureOwnAccess} from './f4-api.ts';
 type Deps={config:{enabled:boolean;siteId:string;keyHash:string;vacancyEnabled?:boolean;contactEnabled?:boolean};verify:(token:string)=>Promise<boolean>;rpc:(token:string,name:string,args:Record<string,unknown>)=>Promise<unknown>};
 class Denied extends Error{status:number;constructor(status:number){super('not_available');this.status=status;}}
 const uuid=z.string().uuid(),own=new Set(['application.submit','application.withdraw','application.reply']);
@@ -13,7 +13,7 @@ export async function handleIntakeRequest(request:Request,path:string[],deps:Dep
   const token=/^Bearer ([A-Za-z0-9_.-]{1,16000})$/.exec(request.headers.get('Authorization')??'')?.[1];if(!token||!await deps.verify(token))throw new Denied(401);
   if(new URL(request.url).search)throw new Denied(400);
   if(request.method==='GET'){
-   if(path.length===0){const data=intakeOwnSchema.safeParse(await deps.rpc(token,'f4_intake_me',{p_site_id:c.siteId}));if(!data.success)throw new Denied(503);return Response.json({...data.data,forms:c.contactEnabled?data.data.forms:data.data.forms.filter(f=>f.category!=='general_contact')},{headers:f4Headers});}
+   if(path.length===0){await ensureOwnAccess(deps,token,c.siteId);const data=intakeOwnSchema.safeParse(await deps.rpc(token,'f4_intake_me',{p_site_id:c.siteId}));if(!data.success)throw new Denied(503);return Response.json({...data.data,forms:c.contactEnabled?data.data.forms:data.data.forms.filter(f=>f.category!=='general_contact')},{headers:f4Headers});}
    if(path.length!==2||path[0]!=='applications'||!uuid.safeParse(path[1]).success)throw new Denied(404);
    const data=intakeDetailSchema.safeParse(await deps.rpc(token,'f4_intake_application',{p_site_id:c.siteId,p_id:path[1]}));if(!data.success||data.data.id!==path[1])throw new Denied(503);return Response.json(data.data,{headers:f4Headers});
   }

@@ -41,3 +41,7 @@ test('F4 media: rights checked after bytes, revoked pixels never returned',async
  const d=deps(async()=>++checks===1?{path:'private/path.png',mime:'image/png',bytes:pixels.length,sha256:createHash('sha256').update(pixels).digest('hex')}:null);d.bytes=async()=>new Uint8Array(pixels);
  const r=await handleCreatorRequest(new Request('https://cc.example/api',{headers}),['publications','media',id],d);assert.equal(r.status,404);assert(!(await r.text()).includes('pixels'));
 });
+test('Mijn BESC automatisch: eigen toegang wordt eerst vernieuwd, een fout daarbij blokkeert niets',async()=>{
+ const names:string[]=[];const d=deps(async(_t,name)=>{names.push(name);if(name==='f4_access_ensure')throw Object.assign(new Error('rate_limited'),{status:429});throw Object.assign(new Error('private cause'),{status:403});});
+ const r=await handleCreatorRequest(new Request('https://cc.example/api',{headers}),['me'],d);assert.equal(r.status,403);assert.deepEqual(names,['f4_access_ensure','f4_me']);
+});

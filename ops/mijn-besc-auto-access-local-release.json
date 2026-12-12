@@ -1,0 +1,20 @@
+{
+  "work_item": "a4-mijn-besc-automatisch",
+  "base_commit": "d85351d",
+  "date": "2026-12-12",
+  "decision": "Linda 12/12/2026: Mijn BESC automatisch na Discord-koppeling. Wie inlogt met een Discord-gekoppeld account en precies een persoonsfiche heeft, krijgt een eigen websitetoegang van 7 dagen die bij elk bezoek vernieuwt; een admin zet dit per site aan met een bewijsdocument; een ingetrokken toegang komt nooit automatisch terug.",
+  "migration": {
+    "file": "20261212180000_mijn_besc_automatisch.sql",
+    "sha256_lf": "e267c85cdc006c3a33bf482bb5cf833ec94cf35ac2cb1f13561a204d2742d112"
+  },
+  "new_private_tables": 1,
+  "new_tables": ["private.platform_auto_access"],
+  "new_functions": ["public.f4_auto_access_configure", "public.f4_auto_access_state", "public.f4_access_ensure"],
+  "changed_functions": [],
+  "access_effect": true,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 178,
+  "expected_history_after_separate_apply": 179,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}
