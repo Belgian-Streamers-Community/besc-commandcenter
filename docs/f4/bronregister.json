@@ -7,13 +7,13 @@
     {
       "repository": "commandcenter",
       "path": "src/lib/f1-workflows.ts",
-      "sha256_lf": "91bdff6553f8dfe77d554d05123e38c004dbd35488ecb4cada0c0393a9d022c7",
+      "sha256_lf": "0417f0b7ecb3869d2dd0250f25daa19c89714919b77f2521d7b59beea80fd366",
       "baseline_commit": "b7ab31b63f0754fee3fb3c578d7488cb25f4dd6e"
     },
     {
       "repository": "commandcenter",
       "path": "src/lib/f2-contract.ts",
-      "sha256_lf": "3b5894e46434e34418b08b530f46a8afcf4967d05742af6c4d53e917022f783b",
+      "sha256_lf": "24e5c221affbf23b1cd705923d818ecafa467cab49f9214ca069cc97578061c3",
       "baseline_commit": "b7ab31b63f0754fee3fb3c578d7488cb25f4dd6e"
     },
     {
@@ -115,7 +115,7 @@
     {
       "repository": "website",
       "path": "src/lib/contract.ts",
-      "sha256_lf": "3b5894e46434e34418b08b530f46a8afcf4967d05742af6c4d53e917022f783b",
+      "sha256_lf": "24e5c221affbf23b1cd705923d818ecafa467cab49f9214ca069cc97578061c3",
       "baseline_commit": "3c3a841a183c8f04f4e2394d41db1da5754ede01"
     },
     {
