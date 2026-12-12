@@ -18,3 +18,15 @@ export async function runCreatorAdmin(form:FormData){
  const result=await supabase.rpc('f4_workflow',{p_site_id:site,p_operation:op,p_data:parsed.data,p_request_id:request});
  revalidatePath(route);redirect(route+'?site='+site+(result.error?'&melding='+encodeURIComponent(creatorFeedback(result.error.message)):'&succes=opgeslagen'));
 }
+
+/** Mijn BESC automatisch aan- of uitzetten (alleen voorzitter). Geeft geen interne CC-rol. */
+export async function runAutoAccess(form:FormData){
+ const route='/app/administratie/platform';
+ if(process.env.BESC_CREATOR_PLATFORM_ENABLED!=='true')redirect(route);
+ const {supabase,membership}=await requireActiveMembership();
+ const site=String(form.get('site_id')??''),proof=String(form.get('proof_document_id')??''),reason=String(form.get('reason')??'').trim(),enabled=form.get('enabled')==='on';
+ if(!/^[a-f0-9-]{36}$/i.test(site)||!/^[a-f0-9-]{36}$/i.test(proof)||reason.length<2||reason.length>2000)redirect(route+'?site='+site+'&melding='+encodeURIComponent('Kies een bewijsdocument en geef een reden.'));
+ const {data:allowedSite}=await supabase.from('publication_sites').select('id').eq('id',site).eq('organization_id',membership.organization_id).maybeSingle();if(!allowedSite)redirect(route);
+ const result=await supabase.rpc('f4_auto_access_configure',{p_site_id:site,p_enabled:enabled,p_proof_document_id:proof,p_reason:reason});
+ revalidatePath(route);redirect(route+'?site='+site+(result.error?'&melding='+encodeURIComponent(creatorFeedback(result.error.message)):'&succes=opgeslagen'));
+}
