@@ -1,10 +1,10 @@
+import {safeArticleHtml} from './article-html.ts';
 import {z} from 'zod';
-import sanitizeHtml from 'sanitize-html';
 const instant=z.string().datetime({offset:true});
 const uuid=z.string().uuid();
 export const f2MediaSchema=z.object({public_media_id:uuid,alt:z.string().trim().min(2).max(500),credit:z.string().max(500)}).strict();
 export const f2BodySchema=z.object({format:z.literal('sanitized_html'),value:z.string().max(32000).refine(v=>safePublicationHtml(v)===v,'Onveilige publicatietekst')}).strict();
-export function safePublicationHtml(value:string){const clean=sanitizeHtml(value,{allowedTags:['p','strong','em','ul','ol','li','br'],allowedAttributes:{},allowedSchemes:[],disallowedTagsMode:'discard'}).replaceAll('<br />','<br>');return clean===value.replaceAll('&#39;',"'").replaceAll('&quot;','"')?value:clean;}
+export function safePublicationHtml(value:string){return safeArticleHtml(value);}
 export function safeRegistrationUrl(value:string){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&!u.search&&u.port===''&&u.hostname.includes('.')&&!u.hostname.endsWith('.local')&&!u.hostname.endsWith('.internal')&&!/^(localhost|\d+[.]|\[)/.test(u.hostname)&&!/\/(private|sign|token)(\/|$)/i.test(u.pathname);}catch{return false;}}
 const common={schema_version:z.literal('besc-website-publication-v1'),public_id:uuid,revision:z.number().int().positive(),slug:z.string().max(160).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),locale:z.enum(['nl-BE','fr-BE','en']),title:z.string().min(2).max(240),summary:z.string().max(2000),body:f2BodySchema,media:z.array(f2MediaSchema).max(10),published_at:instant};
 export const f2PublicationSchema=z.discriminatedUnion('type',[

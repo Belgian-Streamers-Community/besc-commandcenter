@@ -1,0 +1,20 @@
+{
+  "work_item": "artikel-tabellen-beelden",
+  "base_commit": "4e81e15",
+  "date": "2026-12-11",
+  "decision": "Linda 11/12/2026: artikels mogen tabellen en tussenkopjes bevatten; beelden komen tussen de tekst via [[beeld:N]] op goedgekeurde media van de revisie.",
+  "migration": {
+    "file": "20261211200000_artikel_tabellen_kopjes.sql",
+    "sha256_lf": "45d4b50a8611e0174c56876c1246e714a7edbc55ce50d187cffd1a3fb4d31e1e"
+  },
+  "new_private_tables": 0,
+  "new_tables": [],
+  "new_functions": [],
+  "changed_functions": ["private.f1_public_payload (toegelaten kale tags: h2, h3, table, caption, thead, tbody, tr, th, td)"],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 176,
+  "expected_history_after_separate_apply": 177,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}
