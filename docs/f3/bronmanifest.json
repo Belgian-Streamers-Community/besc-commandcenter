@@ -39,7 +39,7 @@
     },
     {
       "path": "src/lib/f1-workflows.ts",
-      "sha256": "91bdff6553f8dfe77d554d05123e38c004dbd35488ecb4cada0c0393a9d022c7"
+      "sha256": "0417f0b7ecb3869d2dd0250f25daa19c89714919b77f2521d7b59beea80fd366"
     },
     {
       "path": "supabase/migrations/20260803150500_add_social_integration_core.sql",
