@@ -17,14 +17,14 @@ const rows = [
   { id: "missing", normalized_metric: "subscribers", platform_metric: "subscriberCount", metric_value: null, period_start: null, period_end: null, fetched_at: fetched, source_url: null, social_accounts: { account_name: "TESTFIXTURE", platform: "youtube" } },
 ];
 
-function fixture(failedTable?: string) {
+function fixture(failedTable?: string, snapshots: Array<(typeof rows)[number]> = rows) {
   const supabase = { from(table: string) {
     let lifetime = false;
     const q: Record<string, unknown> = {};
     for (const method of ["select", "eq", "gte", "lte", "order"]) q[method] = () => q;
     q.is = (column: string) => { if (column === "period_end") lifetime = true; return q; };
     q.then = (resolve: (v: unknown) => unknown) => Promise.resolve({
-      data: table === failedTable ? null : table === "social_metric_snapshots" ? rows.filter(r => lifetime ? r.period_end === null : r.period_end !== null) : [],
+      data: table === failedTable ? null : table === "social_metric_snapshots" ? snapshots.filter(r => lifetime ? r.period_end === null : r.period_end !== null) : [],
       error: table === failedTable ? { message: "PRIVATE_DATABASE_ERROR" } : null,
     }).then(resolve);
     return q;
@@ -90,4 +90,13 @@ test("CSV behoudt oorspronkelijke metric en eenheid zonder nul voor ontbrekende 
   assert.match(body, /"subscriberCount";"Ontbrekende meting";"";"missing"/);
   assert.equal(presentation.socialMetricPresentation("period_estimated_minutes_watched").unit, "minuten");
   assert.equal(presentation.socialMeasurementValue(null), "Ontbrekende meting");
+});
+
+test("Socialrapport toont de 100 recentste API-meetpunten en verwijst voor de rest naar de export", async () => {
+  const many = Array.from({ length: 150 }, (_, i) => ({ ...rows[0], id: "m" + i, metric_value: i, fetched_at: new Date(Date.UTC(2026, 10, 1, 0, i)).toISOString() }) as (typeof rows)[number]);
+  const page = fixture(undefined, many).load("src/app/app/rapportage/social/page.tsx").default;
+  const html = renderToStaticMarkup(await page({ searchParams: Promise.resolve({ jaar: "2026" }) }));
+  assert.match(html, /De 100 recentste van 150 meetpunten/);
+  assert.match(html, /href="\/app\/rapportage\/social\/export\?jaar=2026">Alle meetpunten staan in de export/);
+  assert.match(html, /Opgeslagen meetpunten<\/span><strong>150<\/strong>/);
 });
