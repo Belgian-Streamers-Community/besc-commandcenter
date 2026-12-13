@@ -1,0 +1,21 @@
+{
+  "work_item": "blok2-snelheid",
+  "base_commit": "e666af6",
+  "date": "2026-12-13",
+  "decision": "Linda 13/12/2026: blok 2 sneller CC. Meldingen hoogstens 1x per 5 minuten per gebruiker herberekenen (was bij elke pagina, gemeten +-0,5 s); drie RLS-regels lezen auth.uid() een keer per query. Zichtbaarheid en meldingsinhoud ongewijzigd.",
+  "migration": {
+    "file": "20261213140000_meldingen_vernieuwen_beperken.sql",
+    "sha256_lf": "4113858910ca1aa6bc16d8600707d23ea36d141b9f6c9d0ffb48628e8d27be55"
+  },
+  "new_private_tables": 1,
+  "new_tables": ["private.notification_refresh_state"],
+  "new_functions": ["private.notification_refresh_due"],
+  "changed_functions": ["public.refresh_my_notifications"],
+  "changed_policies": ["public.workflow_assignments.f1_assignments_read", "public.consent_records.f1_consent_own_or_managed", "public.consent_withdrawals.f1_withdraw_own_or_managed"],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 179,
+  "expected_history_after_separate_apply": 180,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}

@@ -80,3 +80,12 @@ test("één refreshfunctie combineert deadlines en operationele opvolging", () =
   assert.match(operationalMigration, /public\.generate_my_operational_notifications\(p_now\)/);
   assert.match(notificationsPage, /refresh_my_notifications/);
 });
+
+test("Blok 2: meldingen worden hoogstens één keer per 5 minuten per gebruiker herberekend", () => {
+  const migration = readFileSync(new URL("../supabase/migrations/20261213140000_meldingen_vernieuwen_beperken.sql", import.meta.url), "utf8");
+  assert.match(migration, /if not private\.notification_refresh_due\(p_now\) then return 0; end if;/);
+  assert.match(migration, /interval '5 minutes'/);
+  assert.match(migration, /public\.generate_my_notifications\(p_now\)\s*\+public\.generate_my_operational_notifications\(p_now\)\s*\+public\.refresh_social_sync_notifications\(p_now\)/);
+  assert.match(migration, /revoke all on table private\.notification_refresh_state from public,anon,authenticated/);
+  assert.doesNotMatch(migration, /auth\.uid\(\)\)\s*or/);
+});

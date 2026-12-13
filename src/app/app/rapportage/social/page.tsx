@@ -5,6 +5,7 @@ import { ManagementReportActions } from "@/components/management-report-actions"
 import { requireActiveMembership } from "@/lib/auth-context";
 import { socialMetricPresentation, socialMeasurementPeriod, socialMeasurementTime, socialMeasurementValue } from "@/lib/social-report-presentation";
 
+const AUTOMATIC_ROWS_SHOWN = 100;
 const number = (value: number) => new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 2 }).format(value);
 
 type AccountRelation = { account_name?: string; platform?: string } | null;
@@ -42,6 +43,8 @@ export default async function SocialInsights({ searchParams }: { searchParams: P
     manualMeasurements: kpiRows.filter((item) => (item.social_posts as unknown as PostRelation)?.platform === platform).length,
     automaticMeasurements: automaticRows.filter((item) => (item.social_accounts as unknown as AccountRelation)?.platform === platform).length,
   })).sort((a, b) => b.posts - a.posts || b.automaticMeasurements - a.automaticMeasurements);
+  // Toon de recentste meetpunten op de pagina; de volledige lijst staat in de export (de tabel liep op tot >1 MB HTML).
+  const automaticShown = [...automaticRows].sort((a, b) => String(b.fetched_at).localeCompare(String(a.fetched_at))).slice(0, AUTOMATIC_ROWS_SHOWN);
   const apiMeasurements = kpiRows.filter((item) => item.collection_method === "api").length + automaticRows.length;
 
   return <AppShell active="Social inzichten">
@@ -68,7 +71,8 @@ export default async function SocialInsights({ searchParams }: { searchParams: P
       </section>
       <section className="panel management-sponsors">
         <div className="panel-head"><div><span className="eyebrow">OFFICIËLE API</span><h3>Automatische accountmetingen</h3></div></div>
-        <div className="management-table-wrap"><table className="management-table"><thead><tr><th>Account</th><th>Platform</th><th>Metric</th><th>Waarde</th><th>Periode</th><th>Opgehaald</th><th>Bron</th></tr></thead><tbody>{automaticRows.map((item) => { const account = item.social_accounts as unknown as AccountRelation; const presentation = socialMetricPresentation(item.normalized_metric, item.platform_metric); return <tr key={item.id}><td>{account?.account_name || "Onbekend account"}</td><td>{account?.platform || "—"}</td><td title={item.platform_metric}>{presentation.label}</td><td>{socialMeasurementValue(item.metric_value)}{presentation.unit ? ` ${presentation.unit}` : ""}</td><td>{socialMeasurementPeriod(item.period_start, item.period_end, item.fetched_at)}</td><td>{socialMeasurementTime(item.fetched_at)}</td><td>{item.source_url ? <a href={item.source_url} target="_blank" rel="noreferrer">Open kanaal</a> : "Officiële API"}</td></tr>; })}</tbody></table>{automaticUnavailable ? <div className="empty">Platformmetingen zijn niet volledig beschikbaar.</div> : !automaticRows.length ? <div className="empty">Nog geen automatische platformmetingen voor dit jaar.</div> : null}</div>
+        {automaticRows.length > automaticShown.length && <p className="muted">De {automaticShown.length} recentste van {automaticRows.length} meetpunten. <Link href={`/app/rapportage/social/export?jaar=${year}`}>Alle meetpunten staan in de export</Link>.</p>}
+        <div className="management-table-wrap"><table className="management-table"><thead><tr><th>Account</th><th>Platform</th><th>Metric</th><th>Waarde</th><th>Periode</th><th>Opgehaald</th><th>Bron</th></tr></thead><tbody>{automaticShown.map((item) => { const account = item.social_accounts as unknown as AccountRelation; const presentation = socialMetricPresentation(item.normalized_metric, item.platform_metric); return <tr key={item.id}><td>{account?.account_name || "Onbekend account"}</td><td>{account?.platform || "—"}</td><td title={item.platform_metric}>{presentation.label}</td><td>{socialMeasurementValue(item.metric_value)}{presentation.unit ? ` ${presentation.unit}` : ""}</td><td>{socialMeasurementPeriod(item.period_start, item.period_end, item.fetched_at)}</td><td>{socialMeasurementTime(item.fetched_at)}</td><td>{item.source_url ? <a href={item.source_url} target="_blank" rel="noreferrer">Open kanaal</a> : "Officiële API"}</td></tr>; })}</tbody></table>{automaticUnavailable ? <div className="empty">Platformmetingen zijn niet volledig beschikbaar.</div> : !automaticRows.length ? <div className="empty">Nog geen automatische platformmetingen voor dit jaar.</div> : null}</div>
       </section>
       <section className="panel management-sponsors">
         <div className="panel-head"><div><span className="eyebrow">KPI-REGISTER</span><h3>Handmatige en geïmporteerde resultaten</h3></div></div>
