@@ -1,0 +1,18 @@
+{
+  "work_item": "blok3-website",
+  "base_commit": "d274f25",
+  "date": "2026-12-13",
+  "decision": "Linda 13/12/2026: blok 3, contactformulier na Discord-login met opvolging in de CC. Een formulierbehandelaar kan tot 366 dagen worden aangewezen (was 7), zodat het contactformulier niet elke week vanzelf sluit.",
+  "migration": {
+    "file": "20261213160000_behandelaar_termijn_jaar.sql",
+    "sha256_lf": "d0a0a0aa2d100384466eac0cb2be3cf2eee2801ced8aaf9f6c3f3af58cb3f9f3"
+  },
+  "new_tables": [],
+  "changed_functions": ["public.f4_intake_workflow"],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 180,
+  "expected_history_after_separate_apply": 181,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}
