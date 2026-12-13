@@ -102,3 +102,19 @@ test("Ticketbadge gebruikt dezelfde telling op desktop en mobiel, verbergt nul e
   const denied = navigation({ ...data, canManageTickets: false, ticketCount: 125 });
   assert.equal(denied.window.document.querySelectorAll('a[href="/app/tickets"]').length, 0); denied.window.close();
 });
+
+test("Menu per rol: een vrijwilliger ziet de onderdelen van zijn toegangsprofiel, niet meer", async () => {
+  const base = await fixture("volunteer", []).context();
+  const hrefs = (data: AppShellData) => { const dom = navigation(data); const list = new Set([...dom.window.document.querySelectorAll(".navigation-groups a")].map(a => a.getAttribute("href"))); dom.window.close(); return list; };
+  const plain = hrefs({ ...base, capabilities: [] });
+  for (const href of ["/app/initiatieven", "/app/content", "/app/materialen", "/app/beheer/gebruikers", "/app/financien", "/app/archief"]) assert.ok(!plain.has(href), href);
+  for (const href of ["/app/taken", "/app/kalender", "/app/bucks", "/app/kennisbank"]) assert.ok(plain.has(href), href);
+  const events = hrefs({ ...base, capabilities: ["manageEvents"] });
+  assert.ok(events.has("/app/initiatieven")); assert.ok(events.has("/app/materialen")); assert.ok(!events.has("/app/content"));
+  const content = hrefs({ ...base, capabilities: ["manageContent"] });
+  assert.ok(content.has("/app/content")); assert.ok(!content.has("/app/initiatieven"));
+  const admin = hrefs({ ...(await fixture("admin", []).context()) });
+  for (const href of ["/app/initiatieven", "/app/content", "/app/beheer/gebruikers", "/app/archief"]) assert.ok(admin.has(href), href);
+  const member = hrefs({ ...(await fixture("member", []).context()) });
+  assert.ok(member.has("/app/historiek") && !member.has("/app/archief"), "crew opent Historiek, niet het archief dat beheerrechten vraagt");
+});

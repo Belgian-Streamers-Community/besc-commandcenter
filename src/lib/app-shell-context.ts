@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { requireActiveMembership } from "@/lib/auth-context";
-import { hasPermission, type FinanceRole, type OrganizationRole, organizationRoleLabels } from "@/lib/permissions";
+import { effectiveCapabilities, hasPermission, type FinanceRole, type OrganizationRole, organizationRoleLabels } from "@/lib/permissions";
 
 export const getAppShellContext = cache(async function getAppShellContext() {
   const { supabase, user, membership } = await requireActiveMembership();
@@ -29,6 +29,8 @@ export const getAppShellContext = cache(async function getAppShellContext() {
   const financeRole = membership.finance_role as FinanceRole;
   return {
     membershipRole, financeRole,
+    // Het menu volgt de rechten: een vrijwilliger met een toegangsprofiel ziet ook de onderdelen van dat profiel.
+    capabilities: effectiveCapabilities(membership),
     canManageDiscordBot: hasPermission(membership, "manageDiscordBot"),
     // Streamkit fase 1: alleen admins, en alleen als de functie op de server aan staat.
     canSeeStreamkit: typeof process !== "undefined" && process.env.BESC_STREAMKIT_ENABLED === "true" && hasPermission(membership, "manageIntegrations"),

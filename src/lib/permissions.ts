@@ -83,3 +83,8 @@ export function hasPermission(membership: MembershipAccess, capability: Capabili
       return true;
   }
 }
+
+/** Alle rechten die dit lidmaatschap echt heeft (rol + toegangsprofiel). Gebruikt voor het menu. */
+export function effectiveCapabilities(membership: MembershipAccess): Capability[] {
+  return capabilities.filter((capability) => hasPermission(membership, capability));
+}

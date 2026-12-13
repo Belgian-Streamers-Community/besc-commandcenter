@@ -52,7 +52,7 @@ test("zijnavigatie volgt herkenbare werkstromen", () => {
   assert.doesNotMatch(shell, /Productieacceptatie/);
   assert.match(shell, /\{ label: "Sponsors", href: "\/app\/rapportage\/sponsors", matches: \["Sponsorrapportage"\], roles: \["admin", "board", "member"\] \}/);
   assert.match(shell, /\{ label: "Streamers", href: "\/app\/rapportage\/creators", matches: \["Streamerrapportage"\], roles: \["admin", "board", "member"\] \}/);
-  assert.match(shell, /\{ label: "Materialen & resources", href: "\/app\/materialen", icon: Boxes, roles: \["admin", "board", "member"\] \}/);
+  assert.match(shell, /\{ label: "Materialen & resources", href: "\/app\/materialen", icon: Boxes, roles: \["admin", "board", "member"\], capabilities: \["manageEvents"\] \}/);
   assert.match(shell, /\{ label: "Gebruikers & toegang", href: "\/app\/beheer\/gebruikers", matches: \["Gebruikers & toegang"\], roles: \["admin"\] \}/);
   assert.ok(shell.indexOf("<Navigation active={active}") < shell.indexOf("<GlobalSearchTrigger active={active"), "Zoeken moet onder de gegroepeerde navigatie staan");
 });
