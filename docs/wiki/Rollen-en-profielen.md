@@ -83,3 +83,16 @@ Een sponsorfiche is een bedrijf. Onder Contactpersonen kun je meerdere bestaande
 Een afzonderlijke CRM-contactpersoon zonder centrale persoonsfiche kan ook direct een actief of wachtend gebruikersaccount krijgen via Koppeling opslaan. Bij koppeling aan een centrale persoon wordt diens account de bron; een conflicterend apart account wordt geweigerd. Koppelingen maken geen Auth-account aan en sturen geen e-mail. Alleen Admin en Bestuur kunnen contactidentiteiten beheren; apprechten en portaaltoegang blijven voor Admin.
 
 Na `20261008065014_account_community_contacts.sql` volgt migratie `20261008070508_contact_account_intake.sql`. Die voegt CRM-persoonskoppelingen en accountkoppelingen toe, bewaakt organisatiegrenzen en voert contactaanmaak en wijziging van het primaire contact samen uit. Bij een mislukte koppeling blijft het bestaande primaire contact behouden.
+
+## Menu per rol (13/12/2026)
+
+Het menu volgt de echte rechten: de basisrol én het toegangsprofiel. Een vrijwilliger ziet standaard Mijn werk, Kalender, BESC Bucks en Kennis & documenten. Met een toegangsprofiel komen de onderdelen van dat profiel erbij.
+
+| Profiel (basisrol vrijwilliger) | Recht | Extra in het menu |
+|---|---|---|
+| Moderator | manageTickets | Tickets |
+| Content & social | manageContent | Content & social |
+| Evenementmedewerker | manageEvents | Initiatieven (events), Materialen & resources, snelknop Nieuw event |
+| IT-support | manageDiscordBot | Discordbot |
+
+Toekennen: Beheer › Gebruikers & rechten › kies het profiel bij de gebruiker. Crew ziet bij Historiek & archief de historiek; het archief zelf vraagt beheerrechten.

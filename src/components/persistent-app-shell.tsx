@@ -14,6 +14,7 @@ import type { AppShellData } from "@/lib/app-shell-context";
 import { signOut } from "@/app/auth/actions";
 import { GlobalSearchTrigger } from "@/components/global-search-trigger";
 import {
+  type Capability,
   type FinanceRole,
   type OrganizationRole,
 } from "@/lib/permissions";
@@ -24,6 +25,8 @@ type NavigationItem = {
   icon: ComponentType<{ size?: number }>;
   roles?: OrganizationRole[];
   financeRoles?: FinanceRole[];
+  /** Ook zichtbaar voor wie dit recht heeft via een toegangsprofiel. */
+  capabilities?: Capability[];
   counter?: "inbox" | "approvals" | "tickets";
   tickets?: boolean;
   discordbot?: boolean;
@@ -47,6 +50,7 @@ type SectionTab = {
   /** Labels that pages pass as `active` and that belong to this tab. */
   matches: string[];
   roles?: OrganizationRole[];
+  capabilities?: Capability[];
 };
 
 const navigationGroups: NavigationGroup[] = [
@@ -63,8 +67,8 @@ const navigationGroups: NavigationGroup[] = [
     label: "Werkplan",
     icon: FolderKanban,
     items: [
-      { label: "Initiatieven", href: "/app/initiatieven", icon: FolderKanban, roles: ["admin", "board", "member"], aliases: ["Projecten", "Events", "Campagnes"], paths: ["/app/projecten", "/app/events", "/app/campagnes"] },
-      { label: "Content & social", href: "/app/content", icon: Clapperboard, roles: ["admin", "board", "member"], aliases: ["Content", "Social planning"], paths: ["/app/social"] },
+      { label: "Initiatieven", href: "/app/initiatieven", icon: FolderKanban, roles: ["admin", "board", "member"], capabilities: ["manageProjects", "manageEvents"], aliases: ["Projecten", "Events", "Campagnes"], paths: ["/app/projecten", "/app/events", "/app/campagnes"] },
+      { label: "Content & social", href: "/app/content", icon: Clapperboard, roles: ["admin", "board", "member"], capabilities: ["manageContent"], aliases: ["Content", "Social planning"], paths: ["/app/social"] },
       { label: "Shop & merchandise", href: "/app/shop", icon: ShoppingBag, roles: ["admin", "board", "member"] },
     ],
   },
@@ -85,7 +89,7 @@ const navigationGroups: NavigationGroup[] = [
       { label: "Vergaderingen & besluiten", href: "/app/vergaderingen", icon: Landmark, roles: ["admin", "board", "member"] },
       { label: "VZW-administratie", href: "/app/administratie", icon: Landmark, roles: ["admin", "board"] },
       { label: "Financiën", href: "/app/financien", icon: CircleDollarSign, roles: ["admin", "board"], financeRoles: ["submitter", "approver", "treasurer", "approver_treasurer"] },
-      { label: "Materialen & resources", href: "/app/materialen", icon: Boxes, roles: ["admin", "board", "member"] },
+      { label: "Materialen & resources", href: "/app/materialen", icon: Boxes, roles: ["admin", "board", "member"], capabilities: ["manageEvents"] },
       { label: "Kennis & documenten", href: "/app/kennisbank", icon: BookOpen, aliases: ["Kennisbank", "Documenten & Drive"], paths: ["/app/documenten"] },
     ],
   },
@@ -106,7 +110,7 @@ const navigationGroups: NavigationGroup[] = [
       { label: "Integraties & systeemstatus", href: "/app/integraties", icon: CloudCog, roles: ["admin"], aliases: ["Integraties", "Systeemstatus"], paths: ["/app/administratie/systeemstatus"] },
       { label: "Gebruikers & rechten", href: "/app/beheer/gebruikers", icon: Users, roles: ["admin"], aliases: ["Gebruikers & toegang", "Rechtencontrole"], paths: ["/app/beheer/rechten"] },
       { label: "Instellingen & import", href: "/app/beheer/keuzevelden", icon: ListChecks, roles: ["admin"], aliases: ["Keuzevelden", "CSV-import"], paths: ["/app/beheer/import"] },
-      { label: "Historiek & archief", href: "/app/archief", icon: Archive, roles: ["admin", "board", "member"], aliases: ["Archief", "Historiek", "Activiteit"], paths: ["/app/historiek", "/app/activiteit"] },
+      { label: "Historiek & archief", href: "/app/archief", memberHref: "/app/historiek", icon: Archive, roles: ["admin", "board", "member"], aliases: ["Archief", "Historiek", "Activiteit"], paths: ["/app/historiek", "/app/activiteit"] },
     ],
   },
 ];
@@ -117,10 +121,10 @@ const navigationGroups: NavigationGroup[] = [
  */
 const sectionTabSets: { label: string; tabs: SectionTab[] }[] = [
   { label: "Initiatieven", tabs: [
-    { label: "Overzicht", href: "/app/initiatieven", matches: ["Initiatieven"], roles: ["admin", "board", "member"] },
-    { label: "Projecten", href: "/app/projecten", matches: ["Projecten"], roles: ["admin", "board", "member"] },
-    { label: "Events", href: "/app/events", matches: ["Events"], roles: ["admin", "board", "member"] },
-    { label: "Campagnes", href: "/app/campagnes", matches: ["Campagnes"], roles: ["admin", "board", "member"] },
+    { label: "Overzicht", href: "/app/initiatieven", matches: ["Initiatieven"], roles: ["admin", "board", "member"], capabilities: ["manageProjects", "manageEvents"] },
+    { label: "Projecten", href: "/app/projecten", matches: ["Projecten"], roles: ["admin", "board", "member"], capabilities: ["manageProjects"] },
+    { label: "Events", href: "/app/events", matches: ["Events"], roles: ["admin", "board", "member"], capabilities: ["manageEvents"] },
+    { label: "Campagnes", href: "/app/campagnes", matches: ["Campagnes"], roles: ["admin", "board", "member"], capabilities: ["manageProjects"] },
   ] },
   { label: "Mijn werk", tabs: [
     { label: "Taken", href: "/app/taken", matches: ["Mijn werk"] },
@@ -164,20 +168,20 @@ const sectionTabSets: { label: string; tabs: SectionTab[] }[] = [
     { label: "CSV-import", href: "/app/beheer/import", matches: ["CSV-import"], roles: ["admin"] },
   ] },
   { label: "Historiek & archief", tabs: [
-    { label: "Archief", href: "/app/archief", matches: ["Archief"], roles: ["admin", "board", "member"] },
+    { label: "Archief", href: "/app/archief", matches: ["Archief"], roles: ["admin", "board"], capabilities: ["manageOrganization"] },
     { label: "Historiek", href: "/app/historiek", matches: ["Historiek"], roles: ["admin", "board", "member"] },
     { label: "Activiteit", href: "/app/activiteit", matches: ["Activiteit"], roles: ["admin", "board", "member"] },
   ] },
 ];
 
-type QuickAction = { label: string; href: string; roles?: OrganizationRole[]; financeRoles?: FinanceRole[] };
+type QuickAction = { label: string; href: string; roles?: OrganizationRole[]; financeRoles?: FinanceRole[]; capabilities?: Capability[] };
 const quickActions: QuickAction[] = [
   { label: "Taak", href: "/app/taken?nieuw=1" },
   { label: "Idee of aanvraag", href: "/app/inbox?nieuw=1", roles: ["admin", "board", "member"] },
   { label: "Kost indienen", href: "/app/financien?nieuw=kost" },
-  { label: "Project", href: "/app/projecten?nieuw=1", roles: ["admin", "board", "member"] },
-  { label: "Event", href: "/app/events?nieuw=1", roles: ["admin", "board", "member"] },
-  { label: "Campagne", href: "/app/campagnes?nieuw=1", roles: ["admin", "board", "member"] },
+  { label: "Project", href: "/app/projecten?nieuw=1", roles: ["admin", "board", "member"], capabilities: ["manageProjects"] },
+  { label: "Event", href: "/app/events?nieuw=1", roles: ["admin", "board", "member"], capabilities: ["manageEvents"] },
+  { label: "Campagne", href: "/app/campagnes?nieuw=1", roles: ["admin", "board", "member"], capabilities: ["manageProjects"] },
 ];
 
 const helpSearchByActive: Record<string, string> = {
@@ -223,18 +227,18 @@ function helpHref(active: string) {
   return `/app/kennisbank?zoeken=${encodeURIComponent(query)}`;
 }
 
-function canSeeItem(item: NavigationItem, role: OrganizationRole, financeRole: FinanceRole, canManageTickets: boolean, canManageDiscordBot: boolean, canSeeStreamkit = false) {
+function canSeeItem(item: NavigationItem, role: OrganizationRole, financeRole: FinanceRole, canManageTickets: boolean, canManageDiscordBot: boolean, canSeeStreamkit = false, capabilities: readonly Capability[] = []) {
   if (item.discordbot) return canManageDiscordBot;
   if (item.streamkit) return canSeeStreamkit;
   if (item.tickets) return canManageTickets;
   if (!item.roles && !item.financeRoles) return true;
-  return Boolean(item.roles?.includes(role) || item.financeRoles?.includes(financeRole));
+  return Boolean(item.roles?.includes(role) || item.financeRoles?.includes(financeRole) || item.capabilities?.some((capability) => capabilities.includes(capability)));
 }
 
 
-function canSeeRoles(roles: OrganizationRole[] | undefined, role: OrganizationRole, financeRoles?: FinanceRole[], financeRole?: FinanceRole) {
+function canSeeRoles(roles: OrganizationRole[] | undefined, role: OrganizationRole, financeRoles?: FinanceRole[], financeRole?: FinanceRole, required?: Capability[], capabilities: readonly Capability[] = []) {
   if (!roles && !financeRoles) return true;
-  return Boolean(roles?.includes(role) || (financeRole && financeRoles?.includes(financeRole)));
+  return Boolean(roles?.includes(role) || (financeRole && financeRoles?.includes(financeRole)) || required?.some((capability) => capabilities.includes(capability)));
 }
 
 function isItemActive(item: NavigationItem, active: string) {
@@ -242,18 +246,18 @@ function isItemActive(item: NavigationItem, active: string) {
 }
 
 function itemHref(item: NavigationItem, role: OrganizationRole) {
-  return item.memberHref && role === "member" ? item.memberHref : item.href;
+  return item.memberHref && (role === "member" || role === "volunteer") ? item.memberHref : item.href;
 }
 
-export function sectionTabsFor(active: string, role: OrganizationRole) {
+export function sectionTabsFor(active: string, role: OrganizationRole, capabilities: readonly Capability[] = []) {
   const set = sectionTabSets.find(entry => entry.tabs.some(tab => tab.matches.includes(active)));
   if (!set) return null;
-  const tabs = set.tabs.filter(tab => canSeeRoles(tab.roles, role));
+  const tabs = set.tabs.filter(tab => canSeeRoles(tab.roles, role, undefined, undefined, tab.capabilities, capabilities));
   return tabs.length > 1 ? { label: set.label, tabs } : null;
 }
 
-function SectionTabs({ active, role }: { active: string; role: OrganizationRole }) {
-  const section = sectionTabsFor(active, role);
+function SectionTabs({ active, role, capabilities = [] }: { active: string; role: OrganizationRole; capabilities?: readonly Capability[] }) {
+  const section = sectionTabsFor(active, role, capabilities);
   if (!section) return null;
   return (
     <nav className="finance-section-nav section-tabs" aria-label={`${section.label}: onderdelen`}>
@@ -265,8 +269,8 @@ function SectionTabs({ active, role }: { active: string; role: OrganizationRole 
   );
 }
 
-function QuickCreate({ role, financeRole }: { role: OrganizationRole; financeRole: FinanceRole }) {
-  const actions = quickActions.filter(action => canSeeRoles(action.roles, role, action.financeRoles, financeRole));
+function QuickCreate({ role, financeRole, capabilities = [] }: { role: OrganizationRole; financeRole: FinanceRole; capabilities?: readonly Capability[] }) {
+  const actions = quickActions.filter(action => canSeeRoles(action.roles, role, action.financeRoles, financeRole, action.capabilities, capabilities));
   if (!actions.length) return null;
   return (
     <details className="quick-create-menu">
@@ -288,6 +292,7 @@ function Navigation({
   canManageTickets,
   canManageDiscordBot,
   canSeeStreamkit = false,
+  capabilities = [],
 }: {
   active: string;
   role: OrganizationRole;
@@ -298,11 +303,12 @@ function Navigation({
   canManageTickets: boolean;
   canManageDiscordBot: boolean;
   canSeeStreamkit?: boolean;
+  capabilities?: readonly Capability[];
 }) {
   return (
     <nav className="navigation-groups" aria-label="Hoofdnavigatie">
       {navigationGroups.map((group, index) => {
-        const items = group.items.filter((item) => canSeeItem(item, role, financeRole, canManageTickets, canManageDiscordBot, canSeeStreamkit));
+        const items = group.items.filter((item) => canSeeItem(item, role, financeRole, canManageTickets, canManageDiscordBot, canSeeStreamkit, capabilities));
         const containsActive = items.some((item) => isItemActive(item, active));
         if (!items.length) return null;
         const GroupIcon = group.icon;
@@ -406,9 +412,9 @@ export function PersistentAppShell({ children, initialData }: { children: ReactN
           <span>Command Center</span>
         </Link>
         <PrimaryNavigation active={active} notificationCount={notificationCount ?? 0}/>
-        <Navigation canManageTickets={data.canManageTickets} canManageDiscordBot={data.canManageDiscordBot} canSeeStreamkit={data.canSeeStreamkit} active={active} role={membershipRole} financeRole={financeRole} inboxCount={inboxCount ?? 0} approvalCount={approvalCount ?? 0} ticketCount={ticketCount ?? 0}/>
+        <Navigation capabilities={data.capabilities ?? []} canManageTickets={data.canManageTickets} canManageDiscordBot={data.canManageDiscordBot} canSeeStreamkit={data.canSeeStreamkit} active={active} role={membershipRole} financeRole={financeRole} inboxCount={inboxCount ?? 0} approvalCount={approvalCount ?? 0} ticketCount={ticketCount ?? 0}/>
         <div className="sidebar-utility">
-          <QuickCreate role={membershipRole} financeRole={financeRole}/>
+          <QuickCreate role={membershipRole} financeRole={financeRole} capabilities={data.capabilities ?? []}/>
           <Link className="context-help-link" href={helpHref(active)}>
             <CircleHelp size={17}/><span>Help bij deze pagina</span>
           </Link>
@@ -441,9 +447,9 @@ export function PersistentAppShell({ children, initialData }: { children: ReactN
             <span>{name} · {role}</span>
           </div>
           <PrimaryNavigation active={active} notificationCount={notificationCount ?? 0}/>
-          <Navigation canManageTickets={data.canManageTickets} canManageDiscordBot={data.canManageDiscordBot} canSeeStreamkit={data.canSeeStreamkit} active={active} role={membershipRole} financeRole={financeRole} inboxCount={inboxCount ?? 0} approvalCount={approvalCount ?? 0} ticketCount={ticketCount ?? 0}/>
+          <Navigation capabilities={data.capabilities ?? []} canManageTickets={data.canManageTickets} canManageDiscordBot={data.canManageDiscordBot} canSeeStreamkit={data.canSeeStreamkit} active={active} role={membershipRole} financeRole={financeRole} inboxCount={inboxCount ?? 0} approvalCount={approvalCount ?? 0} ticketCount={ticketCount ?? 0}/>
           <div className="mobile-navigation-search">
-            <QuickCreate role={membershipRole} financeRole={financeRole}/>
+            <QuickCreate role={membershipRole} financeRole={financeRole} capabilities={data.capabilities ?? []}/>
             <Link className="context-help-link" href={helpHref(active)}>
               <CircleHelp size={17}/>Help bij deze pagina
             </Link>
@@ -458,7 +464,7 @@ export function PersistentAppShell({ children, initialData }: { children: ReactN
           <form action={signOut}><button><LogOut size={16}/>Uitloggen</button></form>
         </div>
       </details>
-      <section className="workspace"><SectionTabs active={active} role={membershipRole}/>{children}</section>
+      <section className="workspace"><SectionTabs active={active} role={membershipRole} capabilities={data.capabilities ?? []}/>{children}</section>
     </main>
     </PageContext.Provider>
   );
