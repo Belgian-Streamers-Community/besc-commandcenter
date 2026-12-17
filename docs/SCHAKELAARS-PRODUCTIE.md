@@ -1,7 +1,7 @@
 # Schakelaars: stand op DEV en keuze voor productie
 
 Stand gelezen op 17/12/2026 met `schakelaars-lezen.py` (alleen naam en aan/uit). Niet vermeld in de uitlezing = **uit** (elke schakelaar staat pas aan bij exact `true`).
-Kolom *Voorstel* is het voorstel van Claude; kolom *Besluit* is het besluit van Linda (17/12/2026: akkoord met de voorstellen; de AI-hub met zijn agent- en MCP-schakelaars gaat uit, zie notitieboek #7). Een schakelaar zet nooit rechten open: de database controleert altijd zelf.
+Kolom *Voorstel* is het voorstel van Claude; kolom *Besluit* is het besluit van Linda (17/12/2026: akkoord met de voorstellen; de AI-hub gaat weg (notitieboek #7); de MCP-koppeling blijft, zodat ieder zijn eigen ChatGPT/Claude kan gebruiken). Een schakelaar zet nooit rechten open: de database controleert altijd zelf.
 
 Legende voorstel: **aan** · **uit** · **lancering** (aan op de dag van de publieke opening) · **later** (aan zodra de functie echt gebruikt wordt; tot dan uit).
 
@@ -45,10 +45,10 @@ Legende voorstel: **aan** · **uit** · **lancering** (aan op de dag van de publ
 | BESC_EVENT_RSVP_ENABLED | "Ik kom" bij events | aan | aan | aan |
 | BESC_STREAMKIT_ENABLED | StreamKit-module | aan | aan als StreamKit in gebruik is | aan als StreamKit in gebruik is |
 | BESC_STREAMERBOT_REFERENCES_ENABLED | Streamer.bot-verwijzingen bij campagnes | uit | later | later |
-| BESC_AGENT_WORKFLOWS_ENABLED | Agentwerkstromen (AI Hub) | aan | uit (AI-hub verdwijnt, kosten) | uit |
-| COMMANDCENTER_MCP_ENABLED | MCP-koppeling (ChatGPT/Claude) | aan | uit (AI-hub verdwijnt, kosten) | uit |
-| COMMANDCENTER_AGENT_RESULTS_ENABLED | Agentresultaten opslaan | aan | uit (AI-hub verdwijnt, kosten) | uit |
-| SOCIAL_MCP_ENABLED | MCP voor socials | aan | uit (AI-hub verdwijnt, kosten) | uit |
+| BESC_AGENT_WORKFLOWS_ENABLED | Uitgebreide agentwerkstromen (meerdere agents, budget) | aan | uit (verzenden naar ChatGPT-agents is weg) | uit |
+| COMMANDCENTER_MCP_ENABLED | MCP-koppeling (eigen ChatGPT/Claude) | aan | aan (blijft na het weghalen van de AI-hub) | aan |
+| COMMANDCENTER_AGENT_RESULTS_ENABLED | AI-opdrachten: resultaten via MCP opslaan | aan | aan | aan |
+| SOCIAL_MCP_ENABLED | MCP voor socials (eigen ChatGPT/Claude) | aan | aan | aan |
 | BESC_DISCORD_EVENTS_ENABLED | Discord Scheduled Events vanuit de CC | uit sinds 17/12 (was aan) | uit (bot staat ook uit; samen aanzetten) | uit (bot staat ook uit; samen aanzetten) |
 | BESC_CAMPAIGNS_ENABLED | Campagnemodule | uit | later | later |
 | BESC_CAMPAIGNS_BOT_ENABLED | Campagne-API voor de bot | uit sinds 17/12 (was aan) | uit (botcommando's staan uit; samen aanzetten) | uit (botcommando's staan uit; samen aanzetten) |

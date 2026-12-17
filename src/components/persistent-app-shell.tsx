@@ -98,7 +98,7 @@ const navigationGroups: NavigationGroup[] = [
     icon: BarChart3,
     items: [
       { label: "Rapportage", href: "/app/rapportage", memberHref: "/app/rapportage/social", icon: BarChart3, roles: ["admin", "board", "member"], aliases: ["Rapportage & KPI", "Social inzichten", "Management overzicht", "Sponsorrapportage", "Streamerrapportage"] },
-      { label: "AI Hub", href: "/app/ai-hub", icon: Bot, roles: ["admin", "board", "member"] },
+      { label: "AI-opdrachten", href: "/app/ai-hub/agents", icon: Bot, roles: ["admin", "board"] },
     ],
   },
   {
@@ -203,7 +203,7 @@ const helpSearchByActive: Record<string, string> = {
   Content: "Content",
   "Shop & merchandise": "Shop",
   Nieuwsbrieven: "Nieuwsbrieven",
-  "AI Hub": "AI Hub",
+  "AI-opdrachten": "AI-opdrachten AI Hub agents",
   "Vergaderingen & besluiten": "Vergaderingen",
   "VZW-administratie": "VZW-administratie",
   "Financiën": "Financien",

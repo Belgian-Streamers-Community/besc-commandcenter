@@ -5,9 +5,8 @@ import { requireActiveMembership } from "@/lib/auth-context";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canReadMcpCommandCenter } from "@/lib/commandcenter-mcp-store";
 import { AGENT_COMBINED_SCOPE } from "@/lib/commandcenter-mcp-oauth";
-import { createAgentJob, reviewAgentResult, dispatchAgentJob, manageAgentWorkflow } from "./actions";
+import { createAgentJob, reviewAgentResult, manageAgentWorkflow } from "./actions";
 import {agentCatalog,agentKeys,configuredAgent,dispatchFeedback,type DispatchErrorCode} from '@/lib/agent-workflows';
-import { technicalChannelConfig } from "@/lib/commandcenter-agent-trigger";
 
 export const dynamic="force-dynamic";
 type Result={payload:{summary:string;kind:string;findings:{statement:string;classification:string}[]}};
@@ -24,10 +23,9 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   const ready=process.env.COMMANDCENTER_MCP_DATA_STATE==="ready";
   const expanded=process.env.BESC_AGENT_WORKFLOWS_ENABLED==='true';
   const availableAgents=agentKeys.filter(key=>configuredAgent(key,process.env));
-  const channelReady=expanded?availableAgents.length>0:Boolean(technicalChannelConfig(process.env));
   const manager=await canReadMcpCommandCenter(user.id,membership.organization_id);
-  const base=<><h1>BESC-agentopdrachten</h1><p>Opdrachten en antwoorden van je bestaande agents. {expanded?'De bestaande BESC-agents; iedere uitvoering blijft een afzonderlijke opdracht.':'Eerste proef: BESC Technical Agent v1.'}</p><Link href="/app/ai-hub">Terug naar AI Hub</Link></>;
-  if(!enabled || !manager)return <AppShell active="AI Hub"><div className="module-body">{base}<p>{!manager?"Alleen actieve beheerders en bestuursleden hebben toegang.":"De tweewegkoppeling is nog niet geactiveerd."}</p></div></AppShell>;
+  const base=<><h1>BESC-agentopdrachten</h1><p>Opdrachten en antwoorden van je bestaande agents. {expanded?'De bestaande BESC-agents; iedere uitvoering blijft een afzonderlijke opdracht.':'Eerste proef: BESC Technical Agent v1.'}</p></>;
+  if(!enabled || !manager)return <AppShell active="AI-opdrachten"><div className="module-body">{base}<p>{!manager?"Alleen actieve beheerders en bestuursleden hebben toegang.":"De tweewegkoppeling is nog niet geactiveerd."}</p></div></AppShell>;
   const admin=createAdminClient();
   const entity=q.entity==="events"?"events":"projects";
   const choices=ready?await admin.from(entity).select("id,title").eq("organization_id",membership.organization_id).is("deleted_at",null).order("title").limit(100):null;
@@ -39,8 +37,6 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   ]);
   const {data:caps}=expanded?await (await import('@/lib/supabase/server')).createClient().then(db=>db.rpc('f1_capabilities',{p_organization_id:membership.organization_id})):{data:null};
   const chair=Boolean(caps?.chair);
-  const controls=expanded?await admin.from('agent_execution_controls').select('paused').eq('organization_id',membership.organization_id).maybeSingle():null;
-  const paused=expanded&&(controls?.error||controls?.data?.paused!==false);
   type Source={id:string;title:string;updated_at:string;description?:string;start_at?:string;end_at?:string;location?:string;is_online?:boolean;start_date?:string;due_date?:string};
   let source:Source|null=null;
   if(ready && /^[0-9a-f-]{36}$/i.test(q.source??"")){
@@ -51,17 +47,13 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   const sections=[...(q.description==='1'?['description']:[]),...(q.schedule==='1'?['schedule']:[])];
   const focused=q.job&&/^[0-9a-f-]{36}$/i.test(q.job)?rows.find(j=>j.id===q.job):null;
   const visible=focused?[focused]:rows;
-  return <AppShell active="AI Hub"><div className="module-body agent-workflows">{base}
+  return <AppShell active="AI-opdrachten"><div className="module-body agent-workflows">{base}
     <p>{expanded?'Je kiest per opdracht welke dossieronderdelen meegaan. Bestuurs-, persoons- en financiële registraties worden niet automatisch opgehaald. Controleer geselecteerde tekst zelf op gevoelige gegevens.':'We delen uitsluitend de titel, status en versie van het geselecteerde dossier. Inhoud en documenten ontbreken.'} Resultaten zijn voorstellen; accepteren wijzigt geen dossier.</p>
     {q.melding&&<p role="alert" className="error-note">{q.melding.slice(0,500)}</p>}
-    {expanded&&<section className="panel"><h2>Uitvoering en kosten</h2><p>{paused?'Nieuwe verzendingen zijn gepauzeerd.':'Handmatige verzending is beschikbaar na jouw akkoord per opdracht.'}</p><p>Maximale toewijzing: 5 credits per opdracht. Het werkelijke verbruik is niet via de API beschikbaar; CC kan geen hard providerplafond afdwingen. Controleer de externe kostenlimiet en registreer het werkelijke verbruik achteraf. Een overschrijding pauzeert nieuwe verzendingen.</p>
-      {chair&&<form action={manageAgentWorkflow}><input type="hidden" name="operation" value={paused?'resume':'pause'}/>{paused&&<label><input type="checkbox" name="confirmed" required/> Ik heb de externe kostenlimiet gecontroleerd en wil handmatige verzending beschikbaar maken.</label>}<button className="secondary" type="submit">{paused?'Handmatige verzending beschikbaar maken':'Nieuwe verzendingen pauzeren'}</button></form>}
-      <details><summary>Bestaande agents en kanaalconfiguratie</summary><ul>{agentKeys.map(k=><li key={k}>{agentCatalog[k]}: {availableAgents.includes(k)?'geconfigureerd; actuele toegang apart verifiëren':'nog niet geconfigureerd; er wordt geen vervangende agent aangemaakt'}</li>)}</ul></details>
-    </section>}
     {(jobs.error || grants.error) && <p role="alert">De opslag kon niet worden gelezen. Controleer de database-inrichting.</p>}
     {q.fout && <p role="alert">De actie is geweigerd. Controleer toegang, bronversie en ingevulde velden; probeer bij bronwijziging met een nieuwe opdracht.</p>}
     {q.succes && <p role="status">{q.succes==='hergebruikt'?'Dezelfde actuele opdracht bestaat al en is hergebruikt. Er is niets dubbel aangemaakt.':q.succes==='beheer'?'De beheerhandeling is opgeslagen. Er is geen dossier gewijzigd.':q.succes==="opdracht"?"Opdracht opgeslagen. Zij is nog niet naar de agent verstuurd.":q.succes==="verzonden"?"De agentdienst heeft de opdracht ontvangen. Het inhoudelijke resultaat wordt afzonderlijk teruggeschreven.":"Review opgeslagen. Het dossier is niet gewijzigd."}</p>}
-    {!channelReady && <p>Het API-kanaal van de bestaande Technical Agent is nog niet aangesloten. Opdrachten kunnen worden voorbereid; verzenden blijft uitgeschakeld.</p>}
+    <section className="panel"><h2>Zo werk je met je eigen AI</h2><p>Het CC verstuurt zelf niets naar een AI-dienst: dat kost BESC niets. Bereid hier een opdracht voor en open daarna je eigen ChatGPT of Claude met de BESC-koppeling (MCP). Vraag: <q>Lees CC-opdracht &lt;nummer&gt; met get_commandcenter_agent_job</q>. Het antwoord komt hier terug ter controle.</p></section>
     {!ready && <p role="alert">Dossiercontext en nieuwe opdrachten blijven geblokkeerd zolang de gegevens niet zijn vrijgegeven.</p>}
     {!grants.data?.length && <p>Er is nog geen verbinding met toestemming voor resultaatopslag. <Link href="/mcp/commandcenter/authorize">Bekijk je verbindingen</Link>. Verbind opnieuw vanuit ChatGPT met de aanvullende toestemming.</p>}
     {ready && !jobs.error && !grants.error && <section className="panel"><h2>Nieuwe opdracht voorbereiden</h2>
@@ -84,8 +76,6 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
       const title=j.source_snapshot?.title??'Dossier';
       const expired=Date.parse(j.expires_at)<=renderedAt;
       const result=Array.isArray(j.agent_results)?j.agent_results[0]:j.agent_results;
-      const needsBudget=expanded&&!j.budget_credits&&!j.result_received_at&&!j.cancelled_at&&!expired;
-      const available=expanded?Boolean(configuredAgent(j.agent_key??'technical',process.env)):channelReady;
       return <section className="panel agent-job" key={j.id} id={'job-'+j.id}>
       <h3>{title} · {agentCatalog[j.agent_key??'technical']}</h3>
       <p><strong>Opdracht {j.id.slice(0,8)}</strong> · {new Date(j.created_at).toLocaleString('nl-BE',{timeZone:'Europe/Brussels'})} · {j.source_entity==='events'?'Event':'Project'}</p>
@@ -96,14 +86,10 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
       {j.conversation_url&&/^https:\/\/chatgpt\.com\/c\/[A-Za-z0-9_-]+$/.test(j.conversation_url)&&<p><a href={j.conversation_url} target="_blank" rel="noopener noreferrer">Open bestaand agentgesprek</a></p>}
       {expanded&&<><p>Pogingen: {j.dispatch_attempts??0} / {j.max_attempts??1} · Toewijzing: {j.budget_credits??'nog niet goedgekeurd'} credits · Werkelijk verbruik: {j.actual_credits??'onbekend'}</p>
         {j.provider_status&&<p>Agentstatus: {({queued:'In wachtrij',in_progress:'Bezig',suspended:'Wacht op een handeling of tool',completed:'Agent klaar; CC-resultaat afzonderlijk controleren',failed:'Agentuitvoering mislukt'} as Record<string,string>)[j.provider_status]} · gecontroleerd {j.provider_status_checked_at&&new Date(j.provider_status_checked_at).toLocaleString('nl-BE',{timeZone:'Europe/Brussels'})}</p>}
-        {j.provider_run_id&&j.created_by===user.id&&!expired&&<form action={manageAgentWorkflow}><input type="hidden" name="operation" value="status"/><input type="hidden" name="job_id" value={j.id}/><button className="secondary">Agentstatus lezen (geen nieuwe verzending)</button></form>}
-        {chair&&!j.result_received_at&&!j.cancelled_at&&!expired&&j.dispatch_state!=='accepted'&&j.dispatch_state!=='dispatching'&&<details><summary>{needsBudget?'Kosten en pogingen goedkeuren':'Goedkeuring en pogingen bijstellen'}</summary><form action={manageAgentWorkflow}><input type="hidden" name="operation" value="budget"/><input type="hidden" name="job_id" value={j.id}/><p>Maximaal 5 credits toegewezen. Het providerverbruik wordt hiermee niet automatisch begrensd.</p><label>Controle externe kostenlimiet (datum en verwijzing; geen geheimen)<input name="provider_limit_reference" minLength={5} maxLength={300} required/></label><label>Maximaal verzendpogingen voor dezelfde opdracht<select name="max_attempts" defaultValue="1"><option>1</option><option>2</option><option>3</option></select></label><label><input name="confirmed" type="checkbox" required/> Ik keur deze inzet goed en heb de externe kostenlimiet gecontroleerd.</label><button className="secondary">Goedkeuring vastleggen</button></form></details>}
       </>}
-      {available&&ready&&j.created_by===user.id&&!j.result_received_at&&!j.cancelled_at&&!expired&&j.dispatch_state!=='accepted'&&(j.dispatch_state!=='dispatching'||!j.dispatch_lease_until||Date.parse(j.dispatch_lease_until)<=renderedAt)&&(!expanded||(!paused&&Boolean(j.budget_credits)&&(j.dispatch_attempts??0)<(j.max_attempts??1)))&&<form action={dispatchAgentJob}><input type="hidden" name="job_id" value={j.id}/><p>Deze agentuitvoering kan betaalde credits verbruiken. Bij onzekerheid gebruik je deze bestaande opdracht, niet een nieuwe opdracht.</p><button className="primary" type="submit">{j.dispatch_state==='prepared'?'Deze opdracht naar agent sturen':'Dezelfde verzending opnieuw aanbieden'}</button></form>}
       {expanded&&j.created_by===user.id&&!j.result_received_at&&!j.cancelled_at&&<details><summary>Opdracht intrekken</summary><p>Dit blokkeert nieuwe verzendingen en resultaatopslag in CC. Het stopt geen al lopende agentuitvoering bij ChatGPT; beëindig die zo nodig ook daar.</p><form action={manageAgentWorkflow}><input type="hidden" name="operation" value="cancel"/><input type="hidden" name="job_id" value={j.id}/><button className="secondary">Deze opdracht in CC intrekken</button></form></details>}
       {result&&<div><h4>Ontvangen voorstel</h4><p>{result.payload.summary}</p><ol>{result.payload.findings.map((f,i)=><li key={i}>{({confirmed:'Bevestigd door agent',uncertain:'Onzeker',proposal:'Voorstel'} as Record<string,string>)[f.classification]}: {f.statement}</li>)}</ol></div>}
       {j.result_received_at&&j.review==='pending'&&(!expanded||chair)&&<form action={reviewAgentResult}><input type="hidden" name="job_id" value={j.id}/><button className="primary" name="review" value="accepted">Resultaat accepteren</button><button className="secondary" name="review" value="rejected">Resultaat afwijzen</button></form>}
-      {expanded&&chair&&j.budget_credits&&<details><summary>Werkelijke kosten registreren</summary><p>Neem uitsluitend het gecontroleerde verbruik uit ChatGPT over. Onbekend blijft onbekend. Boven 5 credits worden nieuwe verzendingen gepauzeerd.</p><form action={manageAgentWorkflow}><input type="hidden" name="operation" value="cost"/><input type="hidden" name="job_id" value={j.id}/><label>Werkelijk verbruik in credits<input name="actual_credits" type="number" min="0" max="99999999" step="0.01" required/></label><button className="secondary">Kosten vastleggen</button></form></details>}
       {expanded&&result&&j.review==='accepted'&&<p><Link href={'/app/ai-hub/agents/'+j.id+'/overdracht'}>Conceptdocument en handmatige overdracht voorbereiden</Link></p>}
     </section>})}
   </div></AppShell>;

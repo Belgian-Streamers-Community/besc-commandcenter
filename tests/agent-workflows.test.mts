@@ -3,8 +3,7 @@ import test from 'node:test';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
-import {agentKeys,configuredAgent,existingAgentIds,workflowInput,selectedContext,AgentDispatchError} from '../src/lib/agent-workflows.ts';
-import {triggerTechnicalAgent,readAgentRun} from '../src/lib/commandcenter-agent-trigger.ts';
+import {agentKeys,configuredAgent,existingAgentIds,workflowInput,selectedContext} from '../src/lib/agent-workflows.ts';
 import {buildAgentDocument,sourceTimestamp} from '../src/lib/agent-document.ts';
 
 const migration='20261104095559_step11_agent_workflows.sql';
@@ -32,34 +31,6 @@ test('all nine existing agents reuse IDs; unset channels and replacements remain
     assert.equal(configuredAgent(key,env)?.agentId,existingAgentIds[key]);
     assert.equal(configuredAgent(key,{...env,[`BESC_${key.toUpperCase()}_AGENT_ID`]:'agt_replacement'}),null);
   }
-});
-
-test('sanitized dispatch errors distinguish refusal, unknown receipt, timeout and rate limit',async()=>{
-  const channel={channelId:'agtch_fixture',token:'SECRET_MUST_NEVER_BE_IN_ERROR'},job=randomUUID();
-  for(const [status,code] of [[401,'credential'],[403,'permission'],[404,'channel'],[409,'not_runnable'],[429,'rate_limited'],[503,'provider_unavailable']] as const){
-    await assert.rejects(()=>triggerTechnicalAgent(channel,job,async()=>Response.json({error:{message:channel.token}},{status})),e=>e instanceof AgentDispatchError&&e.code===code&&!e.message.includes(channel.token));
-  }
-  await assert.rejects(()=>triggerTechnicalAgent(channel,job,async()=>{throw new DOMException('SECRET','TimeoutError');}),e=>e instanceof AgentDispatchError&&e.code==='timeout');
-  await assert.rejects(()=>triggerTechnicalAgent(channel,job,async()=>Response.json({conversation_url:'https://evil.example'},{status:202})),e=>e instanceof AgentDispatchError&&e.code==='receipt');
-});
-
-test('stable old trigger is retained and new prompt preserves a recoverable proposal',async()=>{
-  const channel={channelId:'agtch_fixture',token:'fixture'},job=randomUUID();const bodies:string[]=[];
-  const fetcher:typeof fetch=async(_u,init)=>{assert.equal((init?.headers as Record<string,string>)['Idempotency-Key'],job);bodies.push(String(init?.body));return Response.json({conversation_url:'https://chatgpt.com/c/fixture'},{status:202});};
-  await triggerTechnicalAgent(channel,job,fetcher,1);await triggerTechnicalAgent(channel,job.toUpperCase(),fetcher,1);
-  assert.equal(bodies[0],bodies[1]);assert.ok(!bodies[0].includes('volledige payload'));
-  await triggerTechnicalAgent(channel,job,fetcher,2);assert.ok(bodies[2].includes('volledige payload-object'));
-});
-
-test('status check is read-only and validates run and channel before storing state',async()=>{
-  const config={channelId:'agtch_fixture',token:'fixture'};
-  for(const status of ['queued','in_progress','suspended','completed','failed']){
-    const result=await readAgentRun(config,'apirun_fixture',async(url,init)=>{
-      assert.ok(String(url).endsWith('/runs/apirun_fixture'));assert.equal(init?.method,'GET');assert.equal(init?.body,undefined);
-      return Response.json({id:'apirun_fixture',api_trigger_id:config.channelId,status});
-    });assert.equal(result,status);
-  }
-  await assert.rejects(()=>readAgentRun(config,'apirun_fixture',async()=>Response.json({id:'apirun_other',api_trigger_id:config.channelId,status:'completed'})));
 });
 
 test('document export is deterministic, accepted-only, source-bound and XML-escaped',()=>{

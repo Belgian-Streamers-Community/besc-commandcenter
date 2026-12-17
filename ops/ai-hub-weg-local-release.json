@@ -1,0 +1,18 @@
+{
+  "work_item": "ai-hub-weg",
+  "base_commit": "8528763",
+  "date": "2026-12-17",
+  "decision": "Linda 17/12/2026 (notitieboek #7): de AI-hub verdwijnt; iedereen gebruikt zijn eigen AI-account. Weg: tekst genereren via de AI Gateway en het starten van ChatGPT-werkruimte-agents (kosten voor BESC). Blijft: MCP-koppeling en agentopdrachten voor je eigen ChatGPT/Claude. Promptsjablonen mogen weg.",
+  "migration": {
+    "file": "20261217200000_ai_hub_verwijderd.sql",
+    "sha256_lf": "7eb19676d751dfe0d7e1819dba8fea695ba4834a74ad05b5d2f17af219645814"
+  },
+  "dropped_tables": ["public.ai_generations", "public.ai_prompt_templates"],
+  "rows_on_cloud_dev_before": {"ai_generations": 0, "ai_prompt_templates": 0},
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 181,
+  "expected_history_after_separate_apply": 182,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}

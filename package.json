@@ -16,7 +16,6 @@
     "merch:local": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/merch-local-preview.mts --local-merch-fixture"
   },
   "dependencies": {
-    "@ai-sdk/react": "3.0.236",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@streamdown/cjk": "^1.0.3",
     "@streamdown/code": "^1.1.1",
@@ -31,7 +30,6 @@
     "@tiptap/pm": "3.31.4",
     "@tiptap/react": "3.31.4",
     "@tiptap/starter-kit": "3.31.4",
-    "ai": "6.0.234",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.24.0",
