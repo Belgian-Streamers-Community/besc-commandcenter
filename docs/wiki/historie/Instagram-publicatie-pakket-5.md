@@ -1,6 +1,6 @@
 # Pakket 5 — Instagram met één verplichte afbeelding
 
-Aanvulling 15 november 2026: [pakket 12: inrichting en beperkte praktijkproef](../meta/Instagram-publicatie-inrichting-en-praktijkproef.md) beschrijft de actuele lokale controle, ontbrekende bevestigingen en grenzen voor een latere afzonderlijk goedgekeurde uitvoering. Deze oorspronkelijke pakket-5-notitie blijft historisch; migratietellingen hieronder zijn geen actuele Cloud-status.
+Aanvulling 15 november 2026: [pakket 12: inrichting en beperkte praktijkproef](../../meta/Instagram-publicatie-inrichting-en-praktijkproef.md) beschrijft de actuele lokale controle, ontbrekende bevestigingen en grenzen voor een latere afzonderlijk goedgekeurde uitvoering. Deze oorspronkelijke pakket-5-notitie blijft historisch; migratietellingen hieronder zijn geen actuele Cloud-status.
 
 De gebruiker koos Instagram als eerste publicatieplatform. Dit pakket bouwt en test de keten lokaal met fictieve gegevens en nagebootste Meta-antwoorden. Het verandert geen bestaande koppeling, token, planning, Cloud DEV-database of server. Er is geen echte publicatie uitgevoerd.
 
@@ -64,4 +64,4 @@ Een nieuwe CI-job herhaalt de native keten en zes races. De definitieve aantalle
 
 De live proef met een tweede beoordelaar blijft volgens het gebruikersbesluit overgeslagen; de onderliggende scheiding tussen aanvrager en goedkeurder blijft bestaan en wordt lokaal met fictieve eigen accounts getest. Dit document markeert pakket 5 niet als live geaccepteerd. Eerst volgen review/release, afzonderlijk toegelaten migratie en uitrol, exacte Meta/media-inrichting en afzonderlijk toegelaten publicatie van één gekozen bericht.
 
-[← Interne socialbeoordeling](Social-interne-beoordeling.md)
+[← Interne socialbeoordeling](../Social-interne-beoordeling.md)

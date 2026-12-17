@@ -45,7 +45,7 @@ Het Page-token en de app-secret blijven in de bestaande serveropslag/configurati
 
 ## Voorbereiding van pakket 10
 
-Het aparte [Meta-inrichtings- en proefplan](../meta/Inbox-inrichting-en-beperkte-leesproef.md) beschrijft wat nog moet worden ingevuld en gecontroleerd. De lege template `ops/meta-inbox-read-pilot.template.json` is een bewijsformulier en geen uitvoerbaar script of vrijgave.
+Het aparte [Meta-inrichtings- en proefplan](../../meta/Inbox-inrichting-en-beperkte-leesproef.md) beschrijft wat nog moet worden ingevuld en gecontroleerd. De lege template `ops/meta-inbox-read-pilot.template.json` is een bewijsformulier en geen uitvoerbaar script of vrijgave.
 
 Een echte proef vereist eerst bevestigde Page-/Instagram-binding, toegangsrechten, appniveau, privacy-/bewaarafspraken en toestemming voor één concrete selectie. Het huidige pakket heeft geen live accountmetadata of credentials uitgelezen en kan die dus niet als gecontroleerd aanmerken.
 

@@ -38,4 +38,4 @@ De tests voeren de echte SQL, rechten, triggerloze inboxfuncties, fixtureadapter
 
 Dit pakket wordt niet als live geaccepteerd aangemerkt. Eerst volgen afzonderlijke review en releasebesluiten. Daarna zijn actuele Meta-rechten en accounttoegang, een nauwkeurig begrensde live leesproef, privacy/bewaartermijnen, veilige verwerking van bijlagen/verwijderingen en een geverifieerde provideradapter nog nodig. Live ontvangst, antwoorden en moderatie zijn afzonderlijke beslissingen; dit pakket verleent daar geen toestemming voor.
 
-[← Socialbeoordeling](Social-interne-beoordeling.md)
+[← Socialbeoordeling](../Social-interne-beoordeling.md)
