@@ -4,7 +4,7 @@
 
 ## Uitkomst en ontbrekende inrichting
 
-De bestaande keten voor één feedbericht met één JPEG is aanwezig. Pakket 12 breidt de lokale onderbrekings-, rechten- en grensproeven uit; het voegt geen runtime, migratie, timer of OAuth-rechten toe. De [oorspronkelijke ketenbeschrijving](../wiki/Instagram-publicatie-pakket-5.md) blijft van toepassing. Het oude releasemanifest beschrijft de voorbereiding van pakket 5; de daarin genoemde migratietellingen zijn geen actuele Cloud-inventaris.
+De bestaande keten voor één feedbericht met één JPEG is aanwezig. Pakket 12 breidt de lokale onderbrekings-, rechten- en grensproeven uit; het voegt geen runtime, migratie, timer of OAuth-rechten toe. De [oorspronkelijke ketenbeschrijving](../wiki/historie/Instagram-publicatie-pakket-5.md) blijft van toepassing. Het oude releasemanifest beschrijft de voorbereiding van pakket 5; de daarin genoemde migratietellingen zijn geen actuele Cloud-inventaris.
 
 | Onderdeel | Lokaal vastgesteld | Vóór een praktijkproef nog bevestigen |
 | --- | --- | --- |
