@@ -10,10 +10,10 @@ export default async function Page({params,searchParams}:{params:Promise<{jobId:
   const {jobId}=await params,q=await searchParams;
   let context:Awaited<ReturnType<typeof loadAgentDocument>>|null=null;
   try{context=await loadAgentDocument(jobId);}catch{/* Fail closed without exposing the underlying store. */}
-  if(!context)return <AppShell active="AI Hub"><div className="module-body"><h1>Overdracht niet beschikbaar</h1><p>Controleer je toegang en of het eigen agentresultaat is geaccepteerd.</p><Link href="/app/ai-hub/agents">Terug naar opdrachten</Link></div></AppShell>;
+  if(!context)return <AppShell active="AI-opdrachten"><div className="module-body"><h1>Overdracht niet beschikbaar</h1><p>Controleer je toegang en of het eigen agentresultaat is geaccepteerd.</p><Link href="/app/ai-hub/agents">Terug naar opdrachten</Link></div></AppShell>;
   const {job,artifact,membership,stale}=context;
   const {data:handoffs,error}=await createAdminClient().from('agent_document_handoffs').select('id,kind,reference,period,evidence_layer,created_at').eq('organization_id',membership.organization_id).eq('job_id',jobId).order('created_at',{ascending:false}).limit(50);
-  return <AppShell active="AI Hub"><div className="module-body agent-workflows">
+  return <AppShell active="AI-opdrachten"><div className="module-body agent-workflows">
     <h1>Conceptdocument en overdracht</h1><p>{job.source_snapshot.title} · Opdracht {job.id.slice(0,8)}</p><Link href={'/app/ai-hub/agents?job='+jobId}>Terug naar dit voorstel</Link>
     {q.fout&&<p role="alert">De overdracht is niet bevestigd. Controleer de actuele bron, documentlink en ingevulde velden.</p>}
     {q.succes&&<p role="status">De handmatige overdracht is geregistreerd. Er is niets automatisch naar Google of Assist Online verstuurd.</p>}

@@ -52,7 +52,6 @@ export const auditEntityGroups = {
       "integration_connections",
       "social_accounts",
       "social_sync_runs",
-      "ai_prompt_templates",
     ],
   },
 } as const;
@@ -91,7 +90,6 @@ export const auditEntityLabels: Record<string, string> = {
   integration_connections: "Integratie",
   social_accounts: "Social account",
   social_sync_runs: "Social synchronisatie",
-  ai_prompt_templates: "AI-template",
 };
 
 const auditRoutes: Record<string, string> = {

@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import test from "node:test";
+const root = new URL("../", import.meta.url);
+test("AI-hub is weg: geen AI-SDK, geen gateway, geen ChatGPT-trigger; MCP en agentopdrachten blijven", () => {
+  const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
+  assert.equal(pkg.dependencies?.ai, undefined); assert.equal(pkg.dependencies?.["@ai-sdk/react"], undefined);
+  assert.ok(pkg.dependencies?.["@modelcontextprotocol/sdk"], "MCP blijft");
+  for (const gone of ["src/app/app/ai-hub/actions.ts", "src/lib/commandcenter-agent-trigger.ts", "src/components/ai-elements/message.tsx"]) assert.equal(existsSync(new URL(gone, root)), false, gone);
+  const hub = readFileSync(new URL("src/app/app/ai-hub/page.tsx", root), "utf8");
+  assert.match(hub, /redirect\("\/app\/ai-hub\/agents"\)/);
+  const agents = readFileSync(new URL("src/app/app/ai-hub/agents/page.tsx", root), "utf8") + readFileSync(new URL("src/app/app/ai-hub/agents/actions.ts", root), "utf8");
+  assert.doesNotMatch(agents, /api\.chatgpt\.com|AI_GATEWAY|generateText|dispatchAgentJob|readAgentRun/);
+  assert.match(agents, /get_commandcenter_agent_job/);
+  const shell = readFileSync(new URL("src/components/persistent-app-shell.tsx", root), "utf8");
+  assert.match(shell, /label: "AI-opdrachten", href: "\/app\/ai-hub\/agents", icon: Bot, roles: \["admin", "board"\]/);
+  assert.doesNotMatch(shell, /label: "AI Hub"/);
+  const sql = readFileSync(new URL("supabase/migrations/20261217200000_ai_hub_verwijderd.sql", root), "utf8");
+  assert.match(sql, /drop table if exists public\.ai_generations;/); assert.match(sql, /drop table if exists public\.ai_prompt_templates;/);
+});

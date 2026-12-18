@@ -31,7 +31,7 @@ test("zijnavigatie volgt herkenbare werkstromen", () => {
     ['label: "Vergaderingen & besluiten"', 'label: "VZW-administratie"'],
     ['label: "Financiën"', 'label: "Materialen & resources"'],
     ['label: "Materialen & resources"', 'label: "Kennis & documenten"'],
-    ['label: "Rapportage"', 'label: "AI Hub"'],
+    ['label: "Rapportage"', 'label: "AI-opdrachten"'],
     ['label: "Integraties & systeemstatus"', 'label: "Gebruikers & rechten"'],
     ['label: "Gebruikers & rechten"', 'label: "Instellingen & import"'],
     ['label: "Instellingen & import"', 'label: "Historiek & archief"'],

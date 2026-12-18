@@ -6,7 +6,6 @@ import { PGlite } from "@electric-sql/pglite";
 import { TECHNICAL_AGENT_ID, agentResultInput } from "../src/lib/commandcenter-agent-contract.ts";
 import { parseAuthorization, oauthMetadata, issueMcpCode, AGENT_COMBINED_SCOPE, type OAuthStore } from "../src/lib/commandcenter-mcp-oauth.ts";
 import { handleCommandCenterMcp, type Dependencies } from "../src/lib/commandcenter-mcp-server.ts";
-import { technicalChannelConfig,triggerTechnicalAgent } from "../src/lib/commandcenter-agent-trigger.ts";
 import { createAgentJobForm } from "../src/lib/commandcenter-agent-job-form.ts";
 import { z } from "zod";
 
@@ -161,22 +160,6 @@ test("durable PostgreSQL job, result, audit and access boundaries",async t=>{
       }
     });
   }finally{await db.close();}
-});
-
-test("existing-agent trigger uses official endpoint, stable keys, safe receipt and no answer-text assumptions",async()=>{
-  assert.equal(technicalChannelConfig({}),null);
-  assert.equal(technicalChannelConfig({BESC_TECHNICAL_AGENT_CHANNEL_ID:TECHNICAL_AGENT_ID,BESC_WORKSPACE_AGENT_ACCESS_TOKEN:"fixture"}),null);
-  const job=randomUUID(),channel={channelId:"agtch_fixture",token:"fixture-not-a-real-token"};
-  const fetcher:typeof fetch=async(url,init)=>{
-    assert.equal(url,"https://api.chatgpt.com/v1/workspace_agents/agtch_fixture/trigger");assert.equal(init?.redirect,"error");
-    assert.equal((init?.headers as Record<string,string>)["Idempotency-Key"],job);
-    const input=JSON.parse(init?.body as string);assert.equal(input.conversation_key,`besc-cc-${job}`);
-    assert.ok(input.input.includes("submit_commandcenter_agent_result"));assert.equal(input.input.includes(channel.token),false);
-    return Response.json({conversation_url:"https://chatgpt.com/c/fixture",agent_trigger_run_id:"apirun_fixture"},{status:202});
-  };
-  const result=await triggerTechnicalAgent(channel,job,fetcher);assert.equal(result.providerRunId,"apirun_fixture");assert.equal("answer" in result,false);
-  await assert.rejects(()=>triggerTechnicalAgent(channel,job,async()=>Response.json({error:"fixture"},{status:429})));
-  await assert.rejects(()=>triggerTechnicalAgent(channel,job,async()=>Response.json({conversation_url:"https://chatgpt.com.evil.example/c/fixture"},{status:202})));
 });
 
 test("MCP discovers enabled write tools but requires explicit consent before any agent operation",async()=>{

@@ -83,7 +83,7 @@ export const accessPolicies: AreaPolicy[] = [
   { key: "content", label: "Content", manageCapability: "manageContent", activeMemberView: true, managerExport: true, approvalEntity: "content", dataScope: "Contentitems, publicatieplanning en gekoppelde dossiers." },
   { key: "shop", label: "Shop & merchandise", manageCapability: "manageOrganization", activeMemberView: true, dataScope: "Producten, lanceringen en merchandiseplanning." },
   { key: "newsletters", label: "Nieuwsbrieven", manageCapability: "manageOrganization", managerExport: true, approvalEntity: "newsletter", dataScope: "Mailinglijsten, abonnees en nieuwsbrieven; beperkt tot bestuur/beheer." },
-  { key: "ai", label: "AI Hub", manageCapability: "manageAiTemplates", activeMemberView: true, activeMemberCreate: true, dataScope: "Promptbibliotheek en AI-output binnen BESC." },
+  { key: "ai", label: "AI-opdrachten", manageCapability: "manageAiTemplates", activeMemberView: false, activeMemberCreate: false, dataScope: "Opdrachten voor je eigen ChatGPT of Claude via de MCP-koppeling; het CC roept zelf geen AI-dienst aan." },
   { key: "meetings", label: "Vergaderingen & besluiten", manageCapability: "manageOrganization", activeMemberView: true, approvalEntity: "document", dataScope: "Vergaderingen, besluiten, actiepunten en notulenlinks." },
   { key: "administration", label: "VZW-administratie", manageCapability: "manageOrganization", dataScope: "Formele VZW-administratie; beperkt tot bestuur/beheer." },
   { key: "finance", label: "Financiën", manageCapability: "manageFinance", viewCapability: "viewFinance", activeMemberCreate: true, financeExport: true, approvalEntity: "expense", dataScope: "Kosten, budgetten en inkomsten volgens finance-rol." },
