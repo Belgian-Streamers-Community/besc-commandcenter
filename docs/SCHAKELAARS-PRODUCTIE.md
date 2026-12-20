@@ -34,6 +34,7 @@ Legende voorstel: **aan** · **uit** · **lancering** (aan op de dag van de publ
 | BESC_SITE_REDIRECTS_ENABLED | Doorverwijzingen beheren | aan | aan | aan |
 | BESC_PUBLICATION_STAGING_ENABLED | Publicatie-API voor de website (artikels, events) | aan | aan | aan |
 | BESC_PUBLIC_WEBSITE_READ_ENABLED | Publieke lees-API voor de website | uit | lancering | lancering |
+| BESC_WEBSITE_ACCOUNT_ENABLED | Mijn BESC op de website: eigen tickets en eigen Bucks (nieuw 20/12, spoor 3) | uit | lancering | lancering |
 | BESC_PUBLIC_WEBSITE_ADMIN_ENABLED | Beheer van de publieke website | aan | aan | aan |
 | BESC_CREATOR_PLATFORM_ENABLED | Creatorbeheer | aan | aan (beheer kan al, de website volgt later) | aan (beheer kan al, de website volgt later) |
 | BESC_PARTNER_PLATFORM_ENABLED | Partnermodule | aan | uit | uit |
