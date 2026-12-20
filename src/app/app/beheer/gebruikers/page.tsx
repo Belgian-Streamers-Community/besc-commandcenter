@@ -18,6 +18,7 @@ type MemberRow = {
   finance_role: FinanceRole;
   access_role_id: string | null;
   joined_at: string;
+  access_requested_at: string | null;
   profiles: { display_name: string | null; avatar_url: string | null } | null;
 };
 
@@ -41,7 +42,7 @@ export default async function UsersPage({
   const query = await searchParams;
   const { supabase, membership } = await requirePermission("manageUsers");
   const [{data},{data:accessRows},{data:partners},{data:people,error:peopleError},{data:customRoles}] = await Promise.all([
-    supabase.from("organization_members").select("user_id,role,status,finance_role,access_role_id,joined_at,profiles(display_name,avatar_url)").eq("organization_id", membership.organization_id).order("joined_at", { ascending: false }),
+    supabase.from("organization_members").select("user_id,role,status,finance_role,access_role_id,joined_at,access_requested_at,profiles(display_name,avatar_url)").eq("organization_id", membership.organization_id).order("joined_at", { ascending: false }),
     supabase.from("portal_access").select("id,user_id,access_type,status,partner_id,community_person_id,partners(name),community_people(display_name)").eq("organization_id",membership.organization_id).neq("status","revoked"),
     supabase.from("partners").select("id,name").eq("organization_id",membership.organization_id).is("deleted_at",null).order("name"),
     supabase.from("community_people").select("id,display_name,account_user_id").eq("organization_id",membership.organization_id).is("deleted_at",null).order("display_name"),
@@ -52,6 +53,10 @@ export default async function UsersPage({
   const contactUser = query.contact ? members.find(member => member.user_id === query.contact) : null;
   const missingContacts = peopleError ? [] : members.filter(member => (member.status === "active" || (accessRows ?? []).some(row => row.user_id === member.user_id && row.status === "active")) && !(people ?? []).some(person => person.account_user_id === member.user_id));
   const portalUser=query.portaal?members.find(member=>member.user_id===query.portaal):null;
+  // Wachtende accounts zonder eigen aanvraag (websitebezoekers, ticketindieners) staan apart en ingeklapt.
+  const isQuiet = (member: MemberRow) => member.status === "pending" && !member.access_requested_at;
+  const shown = members.filter(member => !isQuiet(member));
+  const quiet = members.filter(isQuiet);
 
   return (
     <AppShell active="Gebruikers & toegang" role="Admin">
@@ -71,7 +76,15 @@ export default async function UsersPage({
         {portalUser&&<FormModal title={`Portaaltoegang · ${portalUser.profiles?.display_name||"Naamloos account"}`}><div className="relation-list">{(accessRows??[]).filter(item=>item.user_id===portalUser.user_id).map(item=>{const partner=item.partners as unknown as {name?:string}|null,person=item.community_people as unknown as {display_name?:string}|null;return <article key={item.id}><div><strong>{item.access_type==="sponsor"?"Sponsor":"Streamteam"}</strong><span>{partner?.name||person?.display_name||"Onbekend dossier"} · {statusLabels[item.status] || item.status}</span></div><form action={revokePortalAccess}><input type="hidden" name="id" value={item.id}/><input type="hidden" name="user_id" value={portalUser.user_id}/><button>Intrekken</button></form></article>})}</div><form action={savePortalAccess}><input type="hidden" name="user_id" value={portalUser.user_id}/><input type="hidden" name="access_type" value="sponsor"/><label>Sponsor toevoegen<select name="target_id" required><option value="">Kies sponsor</option>{(partners??[]).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label><button>Toegang geven</button></form><form action={savePortalAccess}><input type="hidden" name="user_id" value={portalUser.user_id}/><input type="hidden" name="access_type" value="streamer"/><label>Streamteam toevoegen<select name="target_id" required><option value="">Kies persoon</option>{(people??[]).map(item=><option key={item.id} value={item.id}>{item.display_name}</option>)}</select></label><button>Toegang geven</button></form></FormModal>}
 
         <div className="member-grid">
-          {members.map((member) => (
+          {shown.map((member) => renderMember(member))}
+        </div>
+        {quiet.length > 0 && <details className="member-quiet"><summary>{quiet.length} {quiet.length === 1 ? "account" : "accounts"} zonder toegangsaanvraag (websitebezoekers en ticketindieners)</summary><p className="form-hint">Deze mensen hebben zich aangemeld op de website of voor een ticket, maar vroegen geen toegang tot het Command Center. Je kunt ze hier toch toegang geven.</p><div className="member-grid">{quiet.map((member) => renderMember(member))}</div></details>}
+      </div>
+    </AppShell>
+  );
+
+  function renderMember(member: MemberRow) {
+    return (
             <article key={member.user_id} className="member-access-row">
               <div className="member-info">
                 <div className="avatar">
@@ -115,9 +128,6 @@ export default async function UsersPage({
                 </div>
               </form>
             </article>
-          ))}
-        </div>
-      </div>
-    </AppShell>
-  );
+    );
+  }
 }

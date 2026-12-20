@@ -3698,7 +3698,8 @@
           "moderator",
           "guest",
           "external",
-          "functional_account"
+          "functional_account",
+          "website_visitor"
         ],
         "reference": null
       },
