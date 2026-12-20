@@ -12,7 +12,7 @@ test('Public read is default closed and rejects keys or private routes without r
  let calls=0;const deps={config,rpc:async()=>{calls++;return [];},bytes:async()=>new Uint8Array(),rateLimit:()=>true};
  assert.equal((await handlePublicWebsiteRequest(request('news'),['news'],{...deps,config:{...config,enabled:false}})).status,404);
  assert.equal((await handlePublicWebsiteRequest(request('news','wrong'),['news'],deps)).status,401);
- for(const path of ['intake','representation','account','tickets','creators'])assert.equal((await handlePublicWebsiteRequest(request(path),[path],deps)).status,404);
+ for(const path of ['intake','representation','account','tickets','me','workflow'])assert.equal((await handlePublicWebsiteRequest(request(path),[path],deps)).status,404);
  assert.equal(calls,0);
 });
 
@@ -44,4 +44,15 @@ test('Rate and write bounds remain enforced; administrative inputs cannot smuggl
  assert.equal((await handlePublicWebsiteRequest(request('news'),['news'],deps)).status,429);
  const write=new Request('https://cc.example.invalid/api/v1/public-website/news',{method:'POST'});assert.equal((await handlePublicWebsiteRequest(write,['news'],deps)).status,405);
  const valid={channel_id:id,expected_version:1,enabled:true,reason:'TESTFIXTURE'};assert(publicWebsiteOperations['channel.state'].safeParse(valid).success);assert(!publicWebsiteOperations['channel.state'].safeParse({...valid,actor:id}).success);assert(!publicWebsiteOperations['channel.state'].safeParse({...valid,expected_version:0}).success);
+});
+
+test('Creators (spoor 3, stap 4): alleen toegelaten profielen via het publieke kanaal, zonder filters',async()=>{
+ const creator={schema_version:'besc-platform-publication-v1',type:'creator',public_id:id,revision:1,published_at:'2026-12-20T10:00:00Z',valid_until:null,slug:'testfixture-creator',locale:'nl-BE',display_name:'TESTFIXTURE Creator',bio:'TESTFIXTURE',platform_links:[],disciplines:[],languages:[]};
+ const seen:Record<string,unknown>[]=[];const deps={config,rpc:async(name:string,args:Record<string,unknown>)=>{assert.equal(name,'f6_public_read');seen.push(args);return [creator];},bytes:async()=>new Uint8Array(),rateLimit:()=>true};
+ const list=await handlePublicWebsiteRequest(request('creators'),['creators'],deps);assert.equal(list.status,200);const body=await list.json();assert.equal(body.items[0].display_name,'TESTFIXTURE Creator');
+ assert.equal(seen[0].p_kind,'creator');assert.equal(seen[0].p_channel_id,id);assert.equal(seen[0].p_server_key,key);
+ assert.equal((await handlePublicWebsiteRequest(request('creators/testfixture-creator'),['creators','testfixture-creator'],deps)).status,200);
+ for(const q of ['platform=twitch','language=nl','discipline=x','search=x'])assert.equal((await handlePublicWebsiteRequest(request('creators?'+q),['creators'],deps)).status,400,q);
+ const leak=await handlePublicWebsiteRequest(request('creators'),['creators'],{...deps,rpc:async()=>[{...creator,email:'prive@example.invalid'}]});assert.equal(leak.status,503);assert(!(await leak.text()).includes('prive@'));
+ assert.equal((await handlePublicWebsiteRequest(request('creators/me'),['creators','me'],{...deps,rpc:async()=>[]})).status,404);
 });

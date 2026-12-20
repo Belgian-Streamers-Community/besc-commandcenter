@@ -1,0 +1,18 @@
+{
+  "work_item": "publieke-creatorlijst",
+  "base_commit": "0bcf709",
+  "date": "2026-12-20",
+  "decision": "Linda 20/12/2026 (bouwplan spoor 3, P4): de creatorlijst is publiek zichtbaar zonder login, alleen voor creators die zelf toestemming gaven en alleen na uitdrukkelijke toelating per profielversie door het bestuur.",
+  "migration": {
+    "file": "20261220200000_publieke_creators.sql",
+    "sha256_lf": "d681ee135fc0871c06dc23fe8d23160237eceaf456ebd911f55e00dce3bae437"
+  },
+  "changed_functions": ["private.f6_public_projection", "public.f6_public_read", "public.f6_public_media", "public.f6_public_workflow", "public.f6_public_status"],
+  "changed_constraints": ["private.public_website_grants.kind: + creator"],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 184,
+  "expected_history_after_separate_apply": 185,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}

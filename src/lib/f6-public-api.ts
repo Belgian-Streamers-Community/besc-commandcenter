@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import {handleF2Request,f2Headers} from './f2-api.ts';
 import {handleSiteContentRequest} from './f4-content-api.ts';
+import {handleCreatorRequest} from './f4-api.ts';
 
 const mediaSchema=z.object({path:z.string().regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.(png|webp)$/),sha256:z.string().regex(/^[a-f0-9]{64}$/),mime:z.enum(['image/png','image/webp']),bytes:z.number().int().min(1).max(2097152)}).strict();
 type Media=z.infer<typeof mediaSchema>;
@@ -17,7 +18,7 @@ export async function handlePublicWebsiteRequest(request:Request,path:string[],d
   if(!deps.config.enabled)return failure(404);
   if(request.method!=='GET')return failure(405);
   if(!z.string().uuid().safeParse(deps.config.channelId).success||!/^[a-f0-9]{64}$/.test(deps.config.keyHash))return failure(503);
-  if(!['news','events','pages','media'].includes(path[0])||path.length>2)return failure(404);
+  if(!['news','events','pages','creators','media'].includes(path[0])||path.length>2)return failure(404);
   if(new URL(request.url).searchParams.has('search'))return failure(400);
   if(!deps.rateLimit())return failure(429);
   const key=request.headers.get('X-BESC-Publication-Key')??'';
@@ -33,6 +34,13 @@ export async function handlePublicWebsiteRequest(request:Request,path:string[],d
    if(firstMedia&&JSON.stringify(firstMedia)!==JSON.stringify(parsed.data))return null;
    firstMedia=parsed.data;return parsed.data;
   };
+  // Creators (spoor 3, stap 4): alleen uitdrukkelijk toegelaten profielen; geen filters of zoeken op het publieke kanaal.
+  if(path[0]==='creators'){
+   for(const name of new URL(request.url).searchParams.keys())if(!['locale','limit','cursor'].includes(name))return failure(400);
+   return await handleCreatorRequest(internal,['publications','creators',...path.slice(1)],{config,verify:async(token)=>token===internalToken,rpc:async(_token,name,args)=>{
+    if(name!=='f4_creators')throw Error('unsupported_public_operation');return read(args,'creator');
+   },bytes:deps.bytes});
+  }
   if(path[0]==='pages')return await handleSiteContentRequest(internal,['publications','pages',...path.slice(1)],{config,verify:async(token)=>token===internalToken,rpc:async(_token,name,args)=>{
    if(name!=='f4_pages')throw Error('unsupported_public_operation');return read(args,'page');
   },bytes:deps.bytes});

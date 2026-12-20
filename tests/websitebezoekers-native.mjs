@@ -68,4 +68,16 @@ assert.equal(none.bucks, 0); assert.deepEqual(none.ledger, []);
 assert.match(fails(as(a, "select public.website_bucks_me(-1)")) ?? "", /invalid_offset/);
 assert.match(fails("begin; set local role anon; select public.website_bucks_me(0); commit;") ?? "", /permission denied/);
 
+// 9. Publieke creatorlijst (migratie 20261220200000): soort 'creator' toegelaten; zonder toelating niets zichtbaar.
+const site = sql(`insert into public.publication_sites(organization_id,host,key_sha256,created_by) select '${org}','website-dev.belgianstreamerscommunity.be',repeat('a',64),'${a}' where not exists(select 1 from public.publication_sites where host='website-dev.belgianstreamerscommunity.be'); select id from public.publication_sites where host='website-dev.belgianstreamerscommunity.be'`).split("\n").pop();
+const publicKey = "TESTFIXTURE-public-channel-key-0123456789";
+const channel = sql(`insert into private.public_website_channels(organization_id,site_id,origin,key_sha256,enabled,created_by) values('${org}','${site}','https://www.example.test',encode(sha256(convert_to('${publicKey}','UTF8')),'hex'),true,'${a}') returning id`);
+assert.equal(sql(`select public.f6_public_read('${channel}','${publicKey}','creator')`), "[]", "geen toegelaten creators = lege lijst");
+assert.match(fails(`select public.f6_public_read('${channel}','${publicKey}','person')`) ?? "", /f6_invalid_input/);
+assert.match(fails(`insert into private.public_website_grants(organization_id,channel_id,kind,entry_id,revision_id,entry_epoch,granted_by,reason) values('${org}','${channel}','person',gen_random_uuid(),gen_random_uuid(),1,'${a}','TESTFIXTURE')`) ?? "", /public_website_grants_kind_check/);
+// Een toelating voor een niet-bestaand of ongeldig profiel levert niets op (projectie geeft null).
+sql(`insert into private.public_website_grants(organization_id,channel_id,kind,entry_id,revision_id,entry_epoch,granted_by,reason) values('${org}','${channel}','creator',gen_random_uuid(),gen_random_uuid(),1,'${a}','TESTFIXTURE')`);
+assert.equal(sql(`select public.f6_public_read('${channel}','${publicKey}','creator')`), "[]");
+assert.match(fails(`select public.f6_public_read('${channel}','fout-fout-fout-fout-fout-fout-fout-fout','creator')`) ?? "", /f6_not_authorized/);
+
 console.log("Websitebezoekers: alle controles geslaagd.");
