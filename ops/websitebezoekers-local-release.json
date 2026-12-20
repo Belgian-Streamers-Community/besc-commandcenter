@@ -5,16 +5,23 @@
   "decision": "Linda 20/12/2026 (bouwplan spoor 3, P1 en P5): iedereen met Discord mag inloggen; wie geen actief CC-lidmaatschap heeft, krijgt automatisch een persoonsfiche 'Websitebezoeker' zonder CC-rechten. Het wachtende lidmaatschap van een nieuw account telt pas als aanvraag wanneer de gebruiker zelf toegang tot het CC aanvraagt.",
   "migration": {
     "file": "20261220140000_websitebezoekers.sql",
-    "sha256_lf": "cee29290492fe98a22d4005e934c8635a7e99aa4f69b67fa4737c48be456e660"
+    "sha256_lf": "f39cd92161575feac76c2aee8921c29776f87ed20a7196f2590b92ba4fc42766"
   },
-  "new_functions": ["private.ensure_website_visitor(uuid)", "private.website_visitor_on_identity()", "public.cc_access_request()"],
+  "new_functions": [
+    "private.ensure_website_visitor(uuid)",
+    "private.website_visitor_on_identity()",
+    "public.cc_access_request()"
+  ],
   "new_trigger": "besc_website_visitor after insert on auth.identities",
-  "new_columns": ["public.organization_members.access_requested_at"],
+  "new_columns": [
+    "public.organization_members.access_requested_at"
+  ],
   "access_effect": false,
   "historical_rows_backfilled": true,
   "backfill": "Bestaande wachtende leden krijgen access_requested_at = joined_at (blijven zichtbaar als aanvraag). Bestaande Discord-accounts zonder actief lidmaatschap en zonder fiche krijgen een bezoekersfiche.",
   "required_history_before_separate_apply": 182,
   "expected_history_after_separate_apply": 183,
   "cloud_apply_authorized": false,
-  "server_deploy_authorized": false
+  "server_deploy_authorized": false,
+  "lock_note": "De migratie neemt eerst de F1-vergrendeling (private.f1_lock), zodat ze niet vastloopt op lopende aanvragen die organization_members lezen (gezien op DEV, 20/12)."
 }

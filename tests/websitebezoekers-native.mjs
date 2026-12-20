@@ -56,4 +56,16 @@ assert.match(fails(as(a, `select private.ensure_website_visitor('${a}')`)) ?? ""
 assert.equal(sql(`select count(*) from public.organization_members where user_id='${a}' and status='active'`), "0");
 assert.equal(sql(`select count(*) from public.community_people where organization_id<>'${org}' and account_user_id='${a}'`), "0");
 
+// 8. Mijn Bucks (migratie 20261220170000): alleen het eigen account, zonder lidmaatschap, alleen lezen.
+sql(`insert into public.reward_accounts(organization_id,user_id,xp,bucks,reserved) values('${org}','${a}',120,40,10),('${org}','${c}',999,999,0)`);
+sql(`insert into public.reward_ledger(organization_id,user_id,actor_id,kind,xp_delta,bucks_delta,reason) values('${org}','${a}','${a}','activity',5,1,'Chatactiviteit'),('${org}','${c}','${c}','manual',0,999,'Ander account')`);
+const mine = JSON.parse(sql(as(a, "select public.website_bucks_me(0)")).split("\n").filter(Boolean).pop());
+assert.equal(mine.bucks, 40); assert.equal(mine.available, 30); assert.equal(mine.discord_linked, true);
+assert.deepEqual(mine.ledger.map((l) => l.reason), ["Chatactiviteit"]);
+assert(!JSON.stringify(mine).includes("Ander account"));
+const none = JSON.parse(sql(as(b, "select public.website_bucks_me(0)")).split("\n").filter(Boolean).pop());
+assert.equal(none.bucks, 0); assert.deepEqual(none.ledger, []);
+assert.match(fails(as(a, "select public.website_bucks_me(-1)")) ?? "", /invalid_offset/);
+assert.match(fails("begin; set local role anon; select public.website_bucks_me(0); commit;") ?? "", /permission denied/);
+
 console.log("Websitebezoekers: alle controles geslaagd.");

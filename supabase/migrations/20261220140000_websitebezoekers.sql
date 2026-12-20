@@ -1,4 +1,7 @@
 begin;
+-- Eerst de F1-werkstroomvergrendeling nemen (zelfde volgorde als lopende aanvragen), anders deadlock
+-- tussen de ALTER op organization_members en de F1-trigger.
+select private.f1_lock();
 -- Websitebezoekers (bouwplan spoor 3, Linda 20/12/2026).
 --
 -- 1. Iedereen die met Discord inlogt (website, ticketportaal of CC) en geen actief CC-lidmaatschap

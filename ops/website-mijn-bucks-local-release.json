@@ -1,0 +1,18 @@
+{
+  "work_item": "website-mijn-besc-tickets-bucks",
+  "base_commit": "7a9e3b1",
+  "date": "2026-12-20",
+  "decision": "Linda 20/12/2026 (bouwplan spoor 3, P3): iedereen die inlogt kan op de website tickets indienen en opvolgen en het eigen BESC Bucks-saldo raadplegen. Alleen lezen voor Bucks; geen winkel.",
+  "migration": {
+    "file": "20261220170000_website_mijn_bucks.sql",
+    "sha256_lf": "cd1f04266d614bd4f11ddb595b59b9ee02f1ec22fd4ae941d2d784e8ca48e4c6"
+  },
+  "new_functions": ["public.website_bucks_me(integer)"],
+  "new_api": "/api/v1/platform/account/{tickets,tickets/<id>,tickets/workflow,bucks} achter BESC_WEBSITE_ACCOUNT_ENABLED",
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 183,
+  "expected_history_after_separate_apply": 184,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}
