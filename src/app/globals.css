@@ -609,3 +609,4 @@
 .discord-access-switch label{display:grid;gap:4px}
 .discord-access-audit{margin-top:12px}
 .discord-access-audit p{margin:4px 0;font-size:.9rem}
+.member-quiet{margin-top:18px}.member-quiet>summary{cursor:pointer;font-size:12px;color:var(--muted);padding:8px 0}.member-quiet .member-grid{margin-top:8px}

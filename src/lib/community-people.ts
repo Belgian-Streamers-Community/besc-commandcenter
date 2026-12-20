@@ -4,6 +4,7 @@ export const communityProfileTypes = {
   crew: "Crew", streamer: "Streamer", creator: "Creator", volunteer: "Vrijwilliger",
   moderator: "Moderator", guest: "Gast", external: "Extern",
   functional_account: "Functioneel account",
+  website_visitor: "Websitebezoeker",
 } as const;
 
 // Classification only: never use this to grant or revoke account permissions.
