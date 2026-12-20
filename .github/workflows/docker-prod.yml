@@ -1,0 +1,91 @@
+name: Build PRODUCTIE Docker Image
+
+# Bouwt het Command Center voor de productieserver. Next.js zet de NEXT_PUBLIC_*-waarden vast
+# tijdens de build, dus productie heeft een eigen image nodig met de productiewaarden.
+# Alleen handmatig te starten; de waarden staan in de GitHub-omgeving "productie".
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit (volledige SHA) van main die naar productie mag"
+        required: true
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    environment: productie
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Commit controleren
+        shell: bash
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if ! [[ "$REF" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ERROR: geef de volledige commit-SHA (40 tekens)"; exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Commit moet op main staan
+        shell: bash
+        run: |
+          git fetch --quiet origin main
+          git merge-base --is-ancestor HEAD origin/main || { echo "ERROR: deze commit staat niet op main"; exit 1; }
+
+      - name: Productie-instellingen controleren
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          for v in SUPABASE_URL SITE_URL SUPABASE_PUBLISHABLE_KEY; do
+            [ -n "${!v}" ] || { echo "ERROR: $v ontbreekt in de omgeving 'productie'"; exit 1; }
+          done
+          case "$SUPABASE_URL$SITE_URL" in
+            *sjvzrsmrtcxxtmaxigtn*|*-dev.*) echo "ERROR: dit zijn DEV-adressen"; exit 1 ;;
+          esac
+          case "$SUPABASE_URL" in https://*) ;; *) echo "ERROR: NEXT_PUBLIC_SUPABASE_URL moet https zijn"; exit 1 ;; esac
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bepaal imagenaam (GHCR vereist kleine letters)
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push PRODUCTIE image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          push: true
+          labels: |
+            be.besc.omgeving=productie
+            org.opencontainers.image.revision=${{ inputs.ref }}
+          build-args: |
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          tags: |
+            ${{ steps.image.outputs.name }}:productie-${{ inputs.ref }}
+
+      - name: Digest voor de uitrol
+        run: |
+          echo "### Productie-image klaar" >> "$GITHUB_STEP_SUMMARY"
+          echo "Uitrollen met: \`sudo besc-deploy cc ${{ steps.build.outputs.digest }}\`" >> "$GITHUB_STEP_SUMMARY"
