@@ -1,12 +1,12 @@
 /* Initiatieven: projecten, events en campagnes in één overzicht. */
 .initiatives-table .operations-head,.initiatives-table article{grid-template-columns:minmax(220px,1.7fr) 110px minmax(130px,.9fr) minmax(130px,1fr) minmax(110px,.8fr) 72px}
-.initiatives-table article[data-kind="project"]{background:color-mix(in srgb,var(--besc-yellow,#fada0b) 6%,transparent)}
+.initiatives-table article[data-kind="project"]{background:color-mix(in srgb,var(--besc-yellow,#e2a307) 6%,transparent)}
 .initiative-kind{display:inline-flex;align-items:center;gap:6px}
 .initiative-phase{display:grid;justify-items:start;gap:3px}
 .initiative-phase small{color:var(--muted);font-size:10px}
 .initiative-phase .badge{display:inline-flex}
 .badge.phase-idee{background:rgb(120 120 120 / 14%);color:inherit}
-.badge.phase-voorbereiding{background:rgb(250 218 11 / 22%);color:inherit}
+.badge.phase-voorbereiding{background:rgb(226 163 7 / 22%);color:inherit}
 .badge.phase-uitvoering{background:rgb(255 121 0 / 20%);color:inherit}
 .badge.phase-nazorg{background:rgb(115 87 214 / 18%);color:inherit}
 .badge.phase-afgerond{background:rgb(47 143 119 / 18%);color:inherit}
