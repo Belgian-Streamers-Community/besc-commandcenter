@@ -46,6 +46,9 @@ RUN groupadd --system --gid 1001 nodejs \
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# Databasemigraties meeleveren (alleen-lezen, eigendom van root). Op de productieserver past
+# besc-migratie ze toe vanuit het image dat draait: alleen gereviewde, door CI gebouwde migraties.
+COPY --from=builder /app/supabase/migrations ./supabase/migrations
 
 USER nextjs
 EXPOSE 3000
