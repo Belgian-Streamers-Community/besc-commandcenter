@@ -2756,6 +2756,61 @@
         "reference": null
       }
     ],
+    "campaign_materials": [
+      {
+        "name": "asset_id",
+        "type": "uuid",
+        "required": true,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "required": true,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "starts_at",
+        "type": "timestamptz",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "ends_at",
+        "type": "timestamptz",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "required": false,
+        "default": "arranged",
+        "options": [
+          "arranged",
+          "in_use",
+          "returned",
+          "cancelled"
+        ],
+        "reference": null
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      }
+    ],
     "budget_envelopes": [
       {
         "name": "name",
@@ -4763,6 +4818,61 @@
         "reference": "profiles"
       }
     ],
+    "content_materials": [
+      {
+        "name": "asset_id",
+        "type": "uuid",
+        "required": true,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "required": true,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "starts_at",
+        "type": "timestamptz",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "ends_at",
+        "type": "timestamptz",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "required": false,
+        "default": "arranged",
+        "options": [
+          "arranged",
+          "in_use",
+          "returned",
+          "cancelled"
+        ],
+        "reference": null
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      }
+    ],
     "record_links": [
       {
         "name": "document_id",
@@ -6498,7 +6608,7 @@
           "planned",
           "active",
           "maintenance",
-          "loaned",
+          "returned_to_owner",
           "retired",
           "lost",
           "archived"
@@ -6512,17 +6622,11 @@
         "default": null,
         "options": [
           "purchased",
-          "borrowed",
-          "gifted"
+          "gifted",
+          "borrowed_crew",
+          "borrowed_lender",
+          "borrowed_partner"
         ],
-        "reference": null
-      },
-      {
-        "name": "serial_number",
-        "type": "text",
-        "required": false,
-        "default": null,
-        "options": [],
         "reference": null
       },
       {
@@ -6534,7 +6638,47 @@
         "reference": "community_people"
       },
       {
+        "name": "owner_partner_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "available_from",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "available_until",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "holder_person_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
         "name": "location",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "serial_number",
         "type": "text",
         "required": false,
         "default": null,
@@ -6560,6 +6704,14 @@
       {
         "name": "current_value",
         "type": "numeric(12,2)",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "purchase_expense_id",
+        "type": "uuid",
         "required": false,
         "default": null,
         "options": [],

@@ -12,7 +12,7 @@ if(!checking){
  if(path.resolve(target)===path.resolve(historicTarget)||!fs.existsSync(target)||fs.statSync(target).size!==0)throw Error('Alleen een bestaand leeg, nieuw migratiebestand mag worden gevuld.');
 }
 const {tables,catalog}=require('./build-dossier-editor-schema.cjs');
-const referenceOverrides={person_id:'community_people',responsible_person_id:'community_people',community_person_id:'community_people',asset_id:'assets',owner_person_id:'community_people',repair_asset_id:'assets',member_id:'association_members'};
+const referenceOverrides={person_id:'community_people',responsible_person_id:'community_people',community_person_id:'community_people',asset_id:'assets',owner_person_id:'community_people',holder_person_id:'community_people',owner_partner_id:'partners',purchase_expense_id:'expenses',repair_asset_id:'assets',member_id:'association_members'};
 function definition(cfg,capability){
  const columns=tables[cfg.table];
  return {...cfg,capability:cfg.capability??capability,key:cfg.key??'id',org:!!columns.organization_id,soft:!!columns.deleted_at,

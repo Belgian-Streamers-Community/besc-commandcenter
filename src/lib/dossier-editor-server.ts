@@ -1,5 +1,5 @@
 import { isNaturalPersonContact } from "./community-people";
-import type {AssetFollowup,AssetUse,AssetRepair,AssetProjectUse} from "./asset-followup";
+import type {AssetFollowup,AssetUse,AssetRepair,AssetProjectUse,AssetCampaignUse,AssetContentUse} from "./asset-followup";
 import {assetTypes} from "./asset-followup";
 import {randomUUID} from "node:crypto";
 import {notFound,redirect} from "next/navigation";
@@ -42,13 +42,16 @@ export async function loadDossierEditor(kind:string,id?:string,preset:EditorReco
  }));
  let assetFollowup:AssetFollowup|undefined;
  if(kind==="asset"&&id){
-  const [uses,repairs,projectUses]=await Promise.all([
+  const [uses,repairs,projectUses,campaignUses,contentUses]=await Promise.all([
    supabase.from("event_materials").select("id,event_id,name,status,pickup_at,return_at,events(title,status,start_at,end_at,start_date,end_date)").eq("organization_id",membership.organization_id).eq("asset_id",id).order("pickup_at",{ascending:false}),
    supabase.from("tasks").select("id,title,status,due_at").eq("organization_id",membership.organization_id).eq("repair_asset_id",id).is("deleted_at",null).order("created_at",{ascending:false}),
-   supabase.from("project_materials").select("id,project_id,name,status,starts_at,ends_at,projects(title,start_date,due_date)").eq("organization_id",membership.organization_id).eq("asset_id",id).order("created_at",{ascending:false})
+   supabase.from("project_materials").select("id,project_id,name,status,starts_at,ends_at,projects(title,start_date,due_date)").eq("organization_id",membership.organization_id).eq("asset_id",id).order("created_at",{ascending:false}),
+   supabase.from("campaign_materials").select("id,campaign_id,name,status,starts_at,ends_at,campaigns(title,start_date,end_date)").eq("organization_id",membership.organization_id).eq("asset_id",id).order("created_at",{ascending:false}),
+   supabase.from("content_materials").select("id,content_id,name,status,starts_at,ends_at,content_items(title,content_type)").eq("organization_id",membership.organization_id).eq("asset_id",id).order("starts_at",{ascending:false})
   ]);
-  if(uses.error||repairs.error||projectUses.error)throw Error("De materiaalplanning kan niet worden geladen. Controleer de migratie voor hersteltaken.");
-  assetFollowup={uses:((uses.data??[]) as unknown as AssetUse[]).filter(row=>row.events!==null),repairs:(repairs.data??[]) as AssetRepair[],projectUses:((projectUses.data??[]) as unknown as AssetProjectUse[]).filter(row=>row.projects!==null)};
+  if(uses.error||repairs.error||projectUses.error||campaignUses.error||contentUses.error)throw Error("De materiaalplanning kan niet worden geladen. Controleer de migraties voor materiaalreserveringen.");
+  assetFollowup={uses:((uses.data??[]) as unknown as AssetUse[]).filter(row=>row.events!==null),repairs:(repairs.data??[]) as AssetRepair[],projectUses:((projectUses.data??[]) as unknown as AssetProjectUse[]).filter(row=>row.projects!==null),
+   campaignUses:((campaignUses.data??[]) as unknown as AssetCampaignUse[]).filter(row=>row.campaigns!==null),contentUses:((contentUses.data??[]) as unknown as AssetContentUse[]).filter(row=>row.content_items!==null)};
  }
  let naturalPersonOptions:EditorOption[]=[];
  const options:Record<string,EditorOption[]>=choiceEditorOptions(await loadManagedChoices(supabase,membership.organization_id));
@@ -57,13 +60,16 @@ export async function loadDossierEditor(kind:string,id?:string,preset:EditorReco
   const {data,error}=await supabase.rpc("asset_booking_calendar",{p_organization_id:membership.organization_id});
   if(error)throw Error("De materiaalbeschikbaarheid kan niet worden gecontroleerd.");
   assetCalendar=data;
+ }else if(kind==="campaign"||kind==="content"){
+  // Alleen een hulp in de kiezer: de database weigert dubbele of ongeldige reserveringen altijd zelf.
+  try{const {data,error}=await supabase.rpc("asset_booking_calendar",{p_organization_id:membership.organization_id});if(!error)assetCalendar=data;}catch{assetCalendar=undefined;}
  }
  const refs=new Set([cfg.table,...cfg.collections.map(part=>part.table)].flatMap(table=>editorFields(kind,table).flatMap(field=>field.reference?[field.reference]:[])));
  if(cfg.collections.some(part=>part.table==="record_relationships"))for(const target of ["projects","events","campaigns","content_items","partners","community_people","tasks"])refs.add(target);
  if(cfg.fields.includes("repair_asset_id"))refs.add("assets");
  if(kind==="expense"&&!permissions.manageFinance)refs.delete("budget_envelopes");
  // Composite foreign keys are represented explicitly rather than guessed from labels.
- for(const [field,target] of Object.entries({person_id:"community_people",responsible_person_id:"community_people",community_person_id:"community_people",owner_person_id:"community_people",asset_id:"assets",repair_asset_id:"assets"})){
+ for(const [field,target] of Object.entries({person_id:"community_people",responsible_person_id:"community_people",community_person_id:"community_people",owner_person_id:"community_people",holder_person_id:"community_people",owner_partner_id:"partners",purchase_expense_id:"expenses",asset_id:"assets",repair_asset_id:"assets"})){
    if([cfg,...cfg.collections].some(def=>def.fields.includes(field)))refs.add(target);
  }
  await Promise.all([...refs].map(async table=>{
@@ -85,7 +91,7 @@ export async function loadDossierEditor(kind:string,id?:string,preset:EditorReco
      options.natural_person_contacts=naturalPersonOptions;
    }
  }));
- for(const [field,target] of Object.entries({person_id:"community_people",responsible_person_id:"community_people",community_person_id:"community_people",owner_person_id:"community_people",asset_id:"assets",repair_asset_id:"assets"}))options[field]=target==="community_people"?naturalPersonOptions:options[target]??[];
+ for(const [field,target] of Object.entries({person_id:"community_people",responsible_person_id:"community_people",community_person_id:"community_people",owner_person_id:"community_people",holder_person_id:"community_people",owner_partner_id:"partners",purchase_expense_id:"expenses",asset_id:"assets",repair_asset_id:"assets"}))options[field]=target==="community_people"?naturalPersonOptions:options[target]??[];
  const typeOptions=options["choices:assets.asset_type"];
  if(typeOptions)options["choices:assets.asset_type"]=typeOptions.map(option=>({...option,label:assetTypes[option.id]&&option.label===option.id.replaceAll("_"," ")?assetTypes[option.id]:option.label}));
  return {kind,id:id??randomUUID(),record,parts,options,permissions,preset,assetFollowup,assetCalendar};

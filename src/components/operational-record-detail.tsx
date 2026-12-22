@@ -21,6 +21,7 @@ import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { loadDossierConnections, loadRelationOptions } from "@/lib/dossier-relations";
 import { hasPermission } from "@/lib/permissions";
 import { communityRoleLabels } from "@/lib/community-people";
+import { dossierChoiceLabel } from "@/lib/dossier-editor-labels";
 
 type Row = {
   id: string;
@@ -101,6 +102,9 @@ export async function OperationalRecordDetail({
   const isTabbedDossier = isContactDossier || module === "campagnes";
   const activeTab = isTabbedDossier ? resolveContactTab(module,query) : "";
   const tabQuery = isTabbedDossier ? `tab=${activeTab}&` : "";
+  const campaignMaterials = module === "campagnes" && activeTab === "materialen"
+    ? await supabase.from("campaign_materials").select("id,asset_id,name,starts_at,ends_at,status,notes").eq("organization_id", org).eq("campaign_id", id).order("starts_at", { ascending: true, nullsFirst: false })
+    : null;
   const connectionEntity = module === "campagnes" ? "campaign" : module === "sponsors" ? "partner" : module === "community" ? "community_person" : null;
   const [connections, relationOptions] = connectionEntity ? await Promise.all([
     loadDossierConnections(supabase, org, connectionEntity, id),
@@ -185,6 +189,11 @@ export async function OperationalRecordDetail({
               <details className="contact-dossier-actions"><summary>Dossieracties</summary><RecordLifecyclePanel entity="campaign" id={id} label="Campagne" isArchived={record.status==="archived"} canManage={hasPermission(membership,"manageOrganization")}/></details>
             </>}
             {(activeTab === "deliverables" || activeTab === "publicaties") && <CampaignSections section={activeTab} id={id} deliverables={(deliverablesResult.data ?? []) as RelatedRow[]} social={(socialResult.data ?? []) as RelatedRow[]} content={(contentResult.data ?? []).filter(item => item.campaign_id === id) as RelatedRow[]} people={(communityOptionsResult.data ?? []) as RelatedRow[]}/>}
+            {activeTab === "materialen" && <section className="form-card"><div className="form-heading"><h2>Materiaalreserveringen</h2></div>
+              {campaignMaterials?.error ? <p className="error-note" role="alert">De materiaalreserveringen konden niet worden geladen.</p>
+              : !(campaignMaterials?.data ?? []).length ? <p>Nog geen materiaal gereserveerd. Reserveer via Bewerken → Materialen; zonder eigen periode geldt de looptijd van de campagne.</p>
+              : <ul className="plain-list">{(campaignMaterials?.data ?? []).map(row => <li key={row.id}><Link href={`/app/materialen?bewerken=${row.asset_id}`}>{row.name}</Link> · {row.starts_at ? formatDateTime(row.starts_at) : "looptijd campagne"}{row.ends_at ? ` → ${formatDateTime(row.ends_at)}` : ""} · {dossierChoiceLabel(row.status)}</li>)}</ul>}
+            </section>}
             {activeTab === "financien" && <><section className="form-card"><div className="form-heading"><h2>Budget en waarde</h2></div><RecordMetadata items={campaignMetadata.filter(item=>["Budget","Waarde"].includes(item.label))}/></section><FinancialSummaryPanel budgets={budgetResult.data ?? []} expenses={expenseResult.data ?? []} income={incomeResult.data ?? []}/></>}
             {activeTab === "resultaten" && <section className="form-card record-notes"><div className="form-heading"><h2>Resultaten en evaluatie</h2></div><RecordMetadata items={campaignMetadata.filter(item=>["Rapportage","Impressies","Kliks"].includes(item.label))}/>{record.results_summary ? <MarkdownContent>{String(record.results_summary)}</MarkdownContent> : <p>Nog geen evaluatie toegevoegd.</p>}</section>}
             {activeTab === "dossiers" && <section className="form-card"><div className="form-heading"><h2>Hoofdkoppelingen</h2></div><RecordMetadata items={campaignMetadata.filter(item=>["Project","Event","Partner"].includes(item.label))}/></section>}

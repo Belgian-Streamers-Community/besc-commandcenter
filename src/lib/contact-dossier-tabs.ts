@@ -15,7 +15,7 @@ export const projectTabs = [
   {id:"overleg",label:"Overleg & activiteit"},
 ] as const;
 export const campaignTabs = [
-  {id:"algemeen",label:"Overzicht & briefing"}, {id:"deliverables",label:"Deliverables"},
+  {id:"algemeen",label:"Overzicht & briefing"}, {id:"deliverables",label:"Deliverables"}, {id:"materialen",label:"Materialen"},
   {id:"publicaties",label:"Content & publicaties"}, {id:"financien",label:"Financiën"},
   {id:"resultaten",label:"Resultaten & evaluatie"}, {id:"dossiers",label:"Gekoppelde dossiers"},
   {id:"documenten",label:"Documenten & koppelingen"},

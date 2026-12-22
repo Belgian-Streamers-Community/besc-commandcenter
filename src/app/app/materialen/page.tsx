@@ -3,7 +3,7 @@ import { AppShell } from "@/components/app-shell";
 import { requireActiveMembership } from "@/lib/auth-context";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { isManager } from "@/lib/permissions";
-import type {AssetCalendar} from "@/lib/asset-followup";
+import {assetAcquisitions,type AssetCalendar} from "@/lib/asset-followup";
 import {assetStatuses} from "@/lib/asset-bulk";
 import {MaterialsInventory} from "@/components/materials-inventory";
 import "./materials.css";
@@ -16,7 +16,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
   const { supabase, membership } = await requireActiveMembership();
   const org = membership.organization_id;
   const [assetsResult,calendarResult] = await Promise.all([
-    supabase.from("assets").select("*,community_people(display_name),partners(name)").eq("organization_id", org).is("deleted_at", null).order("name"),
+    supabase.from("assets").select("*,holder:community_people!assets_holder_person_org_fk(display_name),owner_person:community_people!assets_owner_person_id_fkey(display_name),owner_partner:partners!assets_owner_partner_org_fk(name)").eq("organization_id", org).is("deleted_at", null).order("name"),
     supabase.rpc("asset_booking_calendar",{p_organization_id:org})
   ]);
   const rows = assetsResult.data ?? [];
@@ -26,9 +26,14 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
     const entry=calendar.find(row=>row.id===item.id);
     if(calendarResult.error)return {relationLabel:"Planning niet beschikbaar",statusLabel:assetStatuses[item.status as keyof typeof assetStatuses]??item.status};
     const current=entry?.bookings.find(row=>(!row.start||Date.parse(row.start)<=now)&&(!row.end||now<Date.parse(row.end)));
-    return {relationLabel:entry?.repair?"Open hersteltaak":current?"In gebruik bij "+(current.table==="event_materials"?"event":"project"):entry?.bookings.length?"Reservering gepland":"Geen reserveringen",statusLabel:entry?.repair?"In herstelling":current?"In gebruik":assetStatuses[item.status as keyof typeof assetStatuses]??item.status};
+    return {relationLabel:entry?.repair?"Open hersteltaak":current?"In gebruik bij "+({event_materials:"event",project_materials:"project",campaign_materials:"campagne",content_materials:"livestream/content"}[current.table]??"activiteit"):entry?.bookings.length?"Reservering gepland":"Geen reserveringen",statusLabel:entry?.repair?"In herstelling":current?"In gebruik":assetStatuses[item.status as keyof typeof assetStatuses]??item.status};
   }
   const canManage = isManager(membership);
+  function originLabel(item:{acquisition_type:string|null;owner_person?:{display_name:string|null}|null;owner_partner?:{name:string|null}|null}){
+    const origin=item.acquisition_type?assetAcquisitions[item.acquisition_type as keyof typeof assetAcquisitions]??item.acquisition_type:"Herkomst nog niet ingevuld";
+    const owner=item.owner_person?.display_name||item.owner_partner?.name;
+    return owner?`${origin} — ${owner}`:origin;
+  }
 
   return (
     <AppShell active="Materialen & resources">
@@ -40,10 +45,10 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
       </header>
       <div className="module-body">
         <p className="lead">
-          Centrale inventaris voor streammateriaal, eventbenodigdheden, hardware,
-          licenties en andere resources. Volg eventgebruik en herstellingen op,
-          zodat iedereen weet wat beschikbaar is,
-          waar het ligt en waarvoor het gebruikt wordt.
+          Inventaris van alles wat BESC kan inzetten: eigen materiaal en toestellen in bruikleen
+          van crewleden, uitleendiensten, sponsors of partners. BESC leent zelf niets uit.
+          Reserveer materiaal voor events, projecten, campagnes en livestreams, zodat je ziet
+          wat gebruikt is, wanneer iets bezet is en bij wie het ligt.
         </p>
         {calendarResult.error&&<p className="error-note">De materiaalplanning kon niet worden gecontroleerd. De inventaris blijft zichtbaar.</p>}
         {q.succes && <div className="success">De materialen- en resourceslijst is bijgewerkt.</div>}
@@ -57,7 +62,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
             </div>
             <span>{rows.length}</span>
           </div>
-          {assetsResult.error?<p className="error-note" role="alert">De materiaallijst kon niet worden geladen. Probeer opnieuw.</p>:<MaterialsInventory canManage={canManage} rows={rows.map(item=>({id:item.id,name:item.name,asset_type:item.asset_type,status:item.status,location:item.location,serial_number:item.serial_number,document_url:item.document_url,ownerLabel:item.community_people?.display_name||"Niet toegewezen",...planning(item),valueLabel:["borrowed","gifted"].includes(item.acquisition_type)?"Niet van toepassing":formatCurrency(item.current_value??item.purchase_value),acquiredLabel:item.acquisition_type==="purchased"&&item.acquired_date?`Sinds ${formatDate(item.acquired_date)}`:""}))}/>}
+          {assetsResult.error?<p className="error-note" role="alert">De materiaallijst kon niet worden geladen. Probeer opnieuw.</p>:<MaterialsInventory canManage={canManage} rows={rows.map(item=>({id:item.id,name:item.name,asset_type:item.asset_type,status:item.status,location:item.location,serial_number:item.serial_number,document_url:item.document_url,ownerLabel:item.holder?.display_name||"Niet ingevuld",originLabel:originLabel(item),...planning(item),valueLabel:item.acquisition_type==="purchased"?formatCurrency(item.current_value??item.purchase_value):"Niet van toepassing",acquiredLabel:item.acquisition_type==="purchased"&&item.acquired_date?`Sinds ${formatDate(item.acquired_date)}`:item.available_until?`Terug tegen ${formatDate(item.available_until)}`:""}))}/>}
         </section>
       </div>
     </AppShell>

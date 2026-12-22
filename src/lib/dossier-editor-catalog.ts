@@ -55,6 +55,7 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
     collection("campaign_deliverables","Deliverables","deliverables","campaign_id","title community_person_id due_date status approval_status notes"),
     collection("content_items","Content","publicaties","campaign_id","title description content_type status priority primary_channel channels deadline publication_at approval_status drive_url canva_url publication_url",{capability:"manageContent"}),
     collection("social_posts","Social posts","publicaties","campaign_id","title post_type platform status scheduled_at copy hashtags call_to_action publication_url",{capability:"manageOrganization"}),
+    collection("campaign_materials","Materiaalreserveringen","materialen","campaign_id","asset_id name starts_at ends_at status notes"),
     ...finance("campaign_id"),documents("campaign"),
   ],"campaign"),
   partner:config("partners","Sponsor / CRM-contact","/app/sponsors","manageOrganization","name partner_type status priority email website sector collaboration_type estimated_value contract_url agreement_summary next_follow_up drive_url notes owner_id",sponsorTabs,[
@@ -69,7 +70,10 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
   social:config("social_posts","Social post","/app/social","manageOrganization","title post_type status scheduled_at notes content_id campaign_id event_id partner_id planning_url canva_url",socialTabs,[
     collection("social_post_variants","Kanalen","kanalen","social_post_id",`platform status scheduled_at copy image_url publication_url notes ${socialStatFields.join(" ")} stats_measured_at`),
   ],"social_post"),
-  content:config("content_items","Content","/app/content","manageContent","title description content_type status priority project_id campaign_id partner_id primary_channel channels deadline publication_at drive_url canva_url publication_url approval_status",commonTabs,[],"content"),
+  content:config("content_items","Content","/app/content","manageContent","title description content_type status priority project_id campaign_id partner_id primary_channel channels deadline publication_at drive_url canva_url publication_url approval_status",commonTabs,[
+    // Livestreams (contentsoort "livestream") en andere content kunnen materiaal reserveren.
+    collection("content_materials","Materiaalreserveringen","planning","content_id","asset_id name starts_at ends_at status notes"),
+  ],"content"),
   meeting:config("meetings","Vergadering","/app/vergaderingen","manageOrganization","title meeting_type status meeting_at ends_at attendees notes decisions action_points minutes_url",commonTabs,[
     collection("meeting_action_items","Actiepunten","planning","meeting_id","title assignee_text status task_id"),documents("meeting"),
   ],"meeting"),
@@ -83,7 +87,7 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
   income:config("income_entries","Inkomst","/app/financien/inkomsten","manageFinance","title budget_id income_type status amount expected_date received_at payer invoice_number proof_url notes project_id event_id campaign_id partner_id merch_launch_id",commonTabs),
   product:config("shop_products","Product","/app/shop/producten","manageOrganization","name product_type status price style platforms description asset_url shop_url owner_id supplier_id producer_id project_id campaign_id",commonTabs,[],"shop_product"),
   launch:config("merch_launches","Lancering","/app/shop/lanceringen","manageOrganization","title collection_name status launch_date timing description drive_url owner_id project_id campaign_id partner_id",commonTabs,[],"merch_launch"),
-  asset:config("assets","Materiaal / resource","/app/materialen","manageOrganization","name asset_type status acquisition_type serial_number owner_person_id location acquired_date purchase_value current_value supplier_id notes",[{id:"algemeen",label:"Algemeen"},{id:"planning",label:"Planning & opvolging"},{id:"documenten",label:"Documenten"}],[collection("asset_document_links","Documentlinks","documenten","asset_id","document_id label url link_type position")]),
+  asset:config("assets","Materiaal / resource","/app/materialen","manageOrganization","name asset_type status acquisition_type owner_person_id owner_partner_id available_from available_until holder_person_id location serial_number acquired_date purchase_value current_value purchase_expense_id supplier_id notes",[{id:"algemeen",label:"Algemeen"},{id:"planning",label:"Planning & opvolging"},{id:"documenten",label:"Documenten"}],[collection("asset_document_links","Documentlinks","documenten","asset_id","document_id label url link_type position")]),
   newsletter:config("newsletters","Nieuwsbrief","/app/nieuwsbrieven","manageContent","title subject body_text mailing_list_id email_template_id",commonTabs),
   member:config("association_members","VZW-lid","/app/administratie","manageOrganization","full_name email membership_type status joined_on left_on member_number voting_right address notes",commonTabs),
   mandate:config("governance_mandates","Bestuursmandaat","/app/administratie","manageOrganization","member_id role role_label start_date end_date status appointment_document_url notes",commonTabs),
