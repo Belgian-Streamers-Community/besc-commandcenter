@@ -83,18 +83,18 @@ for (const name of names) {
 }
 const effects = JSON.parse(sql(readFileSync(new URL("../ops/foundation-effects-catalog.sql", import.meta.url), "utf8")));
 assert.equal(effects.read_only, "on");
-assert.equal(effects.tables.length,232); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue, the Discord role catalogue, the Discord role mappings with audit, the Discord member sync with events, the Discord access audit and the four Streamkit tables, minus seven removed Discord-ticket tables (December 2026). Mijn BESC automatisch adds one private auto-access setting table (229). Blok 2 adds one private notification-refresh table (230). Materialen stap A adds campaign_materials and content_materials (228 -> 230 in this count). Give-aways stap B replaces event_giveaways with giveaway_items, giveaway_awards and private giveaway_codes (232).
+assert.equal(effects.tables.length,233); // All 212 historical tables plus eleven private CRM tables, one newsletter delivery table, the web-ticket notification queue, the Discord role catalogue, the Discord role mappings with audit, the Discord member sync with events, the Discord access audit and the four Streamkit tables, minus seven removed Discord-ticket tables (December 2026). Mijn BESC automatisch adds one private auto-access setting table (229). Blok 2 adds one private notification-refresh table (230). Materialen stap A adds campaign_materials and content_materials (228 -> 230 in this count). Give-aways stap B replaces event_giveaways with giveaway_items, giveaway_awards and private giveaway_codes (232). Stap C adds giveaway_award_tickets (233).
 {
  // Give-aways stap B: codes zijn voor geen enkele rol rechtstreeks leesbaar, ook niet voor service_role.
  const codes=effects.tables.find(t=>t.schema==='private'&&t.name==='giveaway_codes');assert.ok(codes?.rls,'giveaway_codes has RLS');
  for(const role of ['anon','authenticated','service_role'])assert.ok(Object.values(codes.grants[role]).every(v=>v===false),`giveaway_codes: no ${role} grants`);
- for(const [name,privileges] of [['giveaway_items',['insert','select','update']],['giveaway_awards',['delete','insert','select','update']]]){
+ for(const [name,privileges] of [['giveaway_award_tickets',['select']],['giveaway_items',['insert','select','update']],['giveaway_awards',['delete','insert','select','update']]]){
   const table=effects.tables.find(t=>t.schema==='public'&&t.name===name);assert.ok(table?.rls,`${name} has RLS`);
   assert.ok(Object.values(table.grants.anon).every(v=>v===false),`${name}: no anon grants`);
   assert.deepEqual(Object.entries(table.grants.authenticated).filter(([,v])=>v).map(([k])=>k).sort(),privileges,name);
  }
  assert.equal(effects.tables.some(t=>t.name==='event_giveaways'),false,'event_giveaways replaced');
- for(const name of ['giveaway_stock','giveaway_code_operation']){const fn=effects.functions.find(f=>f.schema==='private'&&f.name===name);assert.ok(fn?.security_definer,name);assert.equal(fn.anon_execute,false,name);}
+ for(const name of ['giveaway_stock','giveaway_code_operation','giveaway_ticket_operation','web_ticket_prizes','web_ticket_prize_open']){const fn=effects.functions.find(f=>f.schema==='private'&&f.name===name);assert.ok(fn?.security_definer,name);assert.equal(fn.anon_execute,false,name);}
 }
 {
  // Materialen stap A: reserveringen voor campagnes en content; leden lezen en beheerders schrijven via RLS, anon niets.

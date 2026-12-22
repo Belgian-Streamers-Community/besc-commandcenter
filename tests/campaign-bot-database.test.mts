@@ -51,6 +51,8 @@ test('F5 machine read: own accepted participation, exact projection, grants and 
     await f.actor(f.ids.admin,'service_role');
     const reading=read();let waiting=false;
     for(let attempt=0;attempt<100;attempt++){
+     // Binnen een transactie onthoudt PostgreSQL de eerste activiteitsmomentopname; zonder wissen faalt deze test willekeurig.
+     await blocker.query('select pg_stat_clear_snapshot()');
      const status=await blocker.query("select exists(select 1 from pg_stat_activity where datname=current_database() and pid<>pg_backend_pid() and wait_event_type='Lock' and query like '%f5_bot_own_campaigns%') yes");
      if(status.rows[0].yes){waiting=true;break;}await new Promise(resolve=>setTimeout(resolve,20));
     }

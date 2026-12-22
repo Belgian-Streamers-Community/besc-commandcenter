@@ -29,9 +29,21 @@ Een uitreiking voeg je toe op de fiche van het item of op het tabblad Give-aways
 | Uitgedeeld zonder winnaar | Goodies die je vrij uitdeelt |
 | Vervallen | Gaat niet door; de stuks zijn weer vrij |
 
-De winnaar is een persoonsfiche. Wie zich met Discord aanmeldt op de website, krijgt automatisch zo'n fiche. Zich als winnaar melden via een ticket volgt in een latere stap.
+De winnaar is een persoonsfiche. Wie zich met Discord aanmeldt op de website, krijgt automatisch zo'n fiche. Zie hieronder hoe een winnaar zich meldt.
 
 Er kan nooit meer uitgereikt worden dan er in voorraad is, ook niet als twee mensen tegelijk werken.
+
+## De winnaar meldt zich via een ticket
+
+1. De winnaar meldt zich met Discord aan op de ticketpagina en dient een ticket in, bij voorkeur van het type "Ik heb gewonnen".
+2. Open het ticket en controleer of de melder echt gewonnen heeft. Een ticket maakt nooit vanzelf iemand winnaar.
+3. Kies bij **Give-away koppelen** de juiste uitreiking. De melder wordt als winnaar ingevuld. Staat er al een andere winnaar, dan vraagt het Command Center eerst een bevestiging.
+4. Gaat het om een code? Dan kiest een beheerder **Code vrijgeven**. De winnaar krijgt een bericht in het ticket en een Discord-DM, en kiest **Toon mijn code** in zijn ticket. De code zelf staat in geen van beide berichten.
+5. Gaat het om een fysieke prijs? Spreek de levering af in het ticket en zet de uitreiking daarna op Verzonden of Afgegeven. Zet een adres alleen in het ticket, nooit op de uitreiking of de persoonsfiche: ticketgesprekken worden 180 dagen na het sluiten verwijderd.
+
+Koppelen vraagt ticketrechten én rechten op de uitreiking. Zolang de winnaar de code niet bekeek, kan een beheerder de vrijgave intrekken.
+
+Met **Melden tot** zet je een herinnering op een uitreiking. Is die datum voorbij zonder ticket, dan toont de voorraadlijst een waarschuwing. Er vervalt niets automatisch.
 
 ## Overzicht per sponsor
 

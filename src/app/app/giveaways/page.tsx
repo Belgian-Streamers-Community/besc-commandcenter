@@ -5,18 +5,22 @@ import {dossierEditorGate} from "@/components/dossier-editor-gate";
 import {requireActiveMembership} from "@/lib/auth-context";
 import {formatCurrency,formatDate} from "@/lib/format";
 import {hasPermission} from "@/lib/permissions";
-import {brusselsToday,giveawayAvailable,giveawayExpiry,giveawayItemStatuses,giveawayItemTypes,giveawayPerSponsor,giveawayStockMap,giveawayTotals,noGiveawayStock,type GiveawayItem} from "@/lib/giveaways";
+import {brusselsToday,giveawayAvailable,giveawayClaimOverdue,giveawayExpiry,giveawayItemStatuses,giveawayItemTypes,giveawayPerSponsor,giveawayStockMap,giveawayTotals,noGiveawayStock,type GiveawayItem} from "@/lib/giveaways";
 import "./giveaways.css";
 
 export default async function GiveawaysPage({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
  const query=await searchParams;
  const editor=await dossierEditorGate({kind:"giveaway",query});if(editor)return editor;
  const {supabase,membership}=await requireActiveMembership(),org=membership.organization_id,canManage=hasPermission(membership,"manageOrganization");
- const [items,stockResult]=await Promise.all([
+ const [items,stockResult,claims,links]=await Promise.all([
   supabase.from("giveaway_items").select("*,sponsor:partners(name),expense:expenses(title),holder:community_people(display_name)").eq("organization_id",org).is("deleted_at",null).order("name"),
   supabase.rpc("giveaway_stock",{p_organization_id:org}),
+  canManage?supabase.from("giveaway_awards").select("id,item_id,status,claim_until").eq("organization_id",org).not("claim_until","is",null).in("status",["reserved","winner_known"]):Promise.resolve({data:[],error:null}),
+  canManage?supabase.from("giveaway_award_tickets").select("award_id").eq("organization_id",org):Promise.resolve({data:[],error:null}),
  ]);
  const failed=Boolean(items.error||stockResult.error),all=(items.data??[]) as unknown as GiveawayItem[],stock=giveawayStockMap(stockResult.data),today=brusselsToday();
+ const linked=new Set((links.data??[]).map(row=>String(row.award_id))),overdue=new Map<string,number>();
+ for(const claim of (claims.data??[]) as {id:string;item_id:string;status:string;claim_until:string|null}[])if(giveawayClaimOverdue(claim,linked.has(claim.id),today))overdue.set(claim.item_id,(overdue.get(claim.item_id)??0)+1);
  const search=(query.zoek??"").trim().toLocaleLowerCase("nl-BE"),type=query.soort??"",show=query.toon??"";
  const rows=all.filter(item=>(show==="archief"?item.status==="archived":item.status!=="archived")&&(show!=="vrij"||giveawayAvailable(item,stock.get(item.id))>0)&&(!type||item.item_type===type)&&(!search||[item.name,item.platform,item.sponsor?.name,item.expense?.title].filter(Boolean).join(" ").toLocaleLowerCase("nl-BE").includes(search)));
  const total=giveawayTotals(all,stock),sponsors=giveawayPerSponsor(all,stock);
@@ -39,7 +43,7 @@ export default async function GiveawaysPage({searchParams}:{searchParams:Promise
       <td><Link href={`/app/giveaways/${item.id}`}><strong>{item.name}</strong></Link><small>{giveawayItemTypes[item.item_type]}{item.platform?` · ${item.platform}`:""}</small></td>
       <td>{item.source==="sponsor"?item.sponsor?.name??"Sponsor niet meer beschikbaar":<>Zelf aangekocht<small>{item.expense?.title??"Nog geen factuur gekoppeld"}</small></>}</td>
       <td className="number">{formatCurrency(item.unit_cost,"Niet ingevuld")}</td><td className="number">{item.quantity}{codes&&<small>{row.codes_total} {row.codes_total===1?"code":"codes"}</small>}</td><td className="number">{row.delivered}{row.allocated>row.delivered&&<small>{row.allocated-row.delivered} voorzien</small>}</td><td className="number"><strong>{giveawayAvailable(item,row)}</strong></td>
-      <td><span className="badge">{giveawayItemStatuses[item.status]}</span>{expiry&&<small>{expiry==="expired"?"Vervallen op":"Geldig tot"} {formatDate(item.valid_until)}</small>}</td>
+      <td><span className="badge">{giveawayItemStatuses[item.status]}</span>{expiry&&<small>{expiry==="expired"?"Vervallen op":"Geldig tot"} {formatDate(item.valid_until)}</small>}{overdue.has(item.id)&&<small className="giveaway-warning">{overdue.get(item.id)===1?"1 winnaar meldde zich niet op tijd":`${overdue.get(item.id)} winnaars meldden zich niet op tijd`}</small>}</td>
      </tr>;})}
     </tbody></table>{!rows.length&&<p className="empty">{all.length?"Geen items voor deze selectie.":canManage?"Nog geen give-aways. Voeg het eerste item toe met Nieuw item.":"Nog geen give-aways geregistreerd."}</p>}</div>
     {sponsors.length>0&&<section className="project-task-section"><div className="section-heading"><div><h2>Per sponsor</h2></div><span>{sponsors.length}</span></div>

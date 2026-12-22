@@ -34,7 +34,8 @@ export async function checkF5Extensions(f:Awaited<ReturnType<typeof f1Database>>
   try{
    await one.query('set role service_role');await two.query('set role service_role');await f.db.exec('begin;select private.f1_lock();');
    const same=snow(11),pending=[one.query(submitSql(same,'clip:TESTFIXTURE_Race')),two.query(submitSql(same,'clip:TESTFIXTURE_Race'))];let waited=false;
-   for(let i=0;i<100;i++){const r=await f.db.query<{n:number}>("select count(*)::int n from pg_stat_activity where datname=current_database() and pid<>pg_backend_pid() and wait_event_type='Lock' and query like '%f5_bot_submit%'");if(r.rows[0].n===2){waited=true;break;}await new Promise(resolve=>setTimeout(resolve,20));}
+   // Binnen een transactie onthoudt PostgreSQL de eerste activiteitsmomentopname; eerst wissen.
+   for(let i=0;i<100;i++){await f.db.query("select pg_stat_clear_snapshot()");const r=await f.db.query<{n:number}>("select count(*)::int n from pg_stat_activity where datname=current_database() and pid<>pg_backend_pid() and wait_event_type='Lock' and query like '%f5_bot_submit%'");if(r.rows[0].n===2){waited=true;break;}await new Promise(resolve=>setTimeout(resolve,20));}
    await f.db.exec('commit');assert(waited,'Both identical writes must overlap behind the lock');const results=await Promise.all(pending);assert.equal(results[0].rows[0].v.id,results[1].rows[0].v.id);assert.deepEqual(results.map(r=>r.rows[0].v.replay).sort(),[false,true]);
   }finally{await f.db.exec('rollback');await one.end();await two.end();}
  }

@@ -38,3 +38,6 @@
 .giveaway-codes form p{margin:0}
 .giveaway-codes .primary{font-size:13px;padding:10px 14px}
 .giveaway-code-count{color:var(--muted);font-size:13px}
+.giveaway-ticket{grid-column:1/-1}
+.giveaway-ticket .primary,.giveaway-award-code .primary{font-size:13px;padding:9px 13px}
+.giveaway-warning{color:var(--besc-red)!important;font-weight:600}

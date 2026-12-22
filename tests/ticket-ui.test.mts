@@ -22,7 +22,7 @@ function fixture(denied=false){
  },async rpc(...args:unknown[]){seen.push(["rpc",...args]);return{data:[]};}};
  const dependencies={"@/lib/auth-context":{async requirePermission(capability:string){assert.equal(capability,"manageTickets");if(denied)throw Error("denied");return{supabase:db,membership:{organization_id:org}};}},
   "@/components/app-shell":{AppShell:({children}:{children:React.ReactNode})=>React.createElement("main",null,children)},
-  "@/components/workspace-archive-form":{WorkspaceArchiveForm:()=>null},"@/lib/workspace-archive":archiveMessages,
+  "@/components/giveaway-ticket-panel":{GiveawayTicketPanel:()=>null},"@/components/workspace-archive-form":{WorkspaceArchiveForm:()=>null},"@/lib/workspace-archive":archiveMessages,
   "@/lib/permissions":{hasPermission:()=>false},"@/lib/tickets":labels,"../actions":{updateTicket:()=>{}},"./actions":{setTicketNoticeChannel:()=>{}},
   "next/link":{default:({children,...props}:{children:React.ReactNode})=>React.createElement("a",props,children)},"next/navigation":{notFound:()=>{throw Error("not_found");}}};
  return{seen,dependencies};

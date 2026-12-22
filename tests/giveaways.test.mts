@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {giveawayAvailable,giveawayErrors,giveawayExpiry,giveawayFieldVisible,giveawayPerSponsor,giveawayStockMap,giveawayTotals,type GiveawayItem} from "../src/lib/giveaways.ts";
+import {giveawayAvailable,giveawayClaimOverdue,giveawayErrors,giveawayExpiry,giveawayFieldVisible,giveawayPerSponsor,giveawayStockMap,giveawayTotals,type GiveawayItem} from "../src/lib/giveaways.ts";
 import {auditOperationLabel} from "../src/lib/audit.ts";
 import {editorLoader} from "./helpers/editor-loader.mts";
 
@@ -30,6 +30,17 @@ test("overzicht per sponsor laat eigen aankopen weg",()=>{
 test("vervaldatum: vandaag is nog geldig",()=>{
  assert.equal(giveawayExpiry("2026-12-22","2026-12-22"),"soon");assert.equal(giveawayExpiry("2026-12-21","2026-12-22"),"expired");assert.equal(giveawayExpiry("2027-02-01","2026-12-22"),null);assert.equal(giveawayExpiry(null,"2026-12-22"),null);
 });
+test("melden tot is een signaal: niet op de dag zelf, niet na een ticket of uitreiking",()=>{
+ const award={status:"reserved",claim_until:"2026-12-21"};
+ assert.equal(giveawayClaimOverdue(award,false,"2026-12-22"),true);assert.equal(giveawayClaimOverdue(award,false,"2026-12-21"),false);
+ assert.equal(giveawayClaimOverdue(award,true,"2026-12-22"),false);assert.equal(giveawayClaimOverdue({...award,status:"shipped"},false,"2026-12-22"),false);
+ assert.equal(giveawayClaimOverdue({...award,claim_until:null},false,"2026-12-22"),false);
+});
+test("de code van een prijs gaat alleen via de afgeschermde functie naar de winnaar",()=>{
+ const action=readFileSync("src/app/tickets/prize-actions.ts","utf8");assert.match(action,/web_ticket_prize_open/);assert.doesNotMatch(action,/console\.|redirect\(/);
+ const migration=readFileSync("supabase/migrations/20261222180000_giveaways_tickets.sql","utf8");
+ assert.match(migration,/t\.requester_user_id=uid and p\.account_user_id=uid/);assert.doesNotMatch(migration,/grant (?:insert|update|delete|all)[^;]*giveaway_award_tickets/);
+});
 test("velden volgen herkomst en soort",()=>{
  assert.equal(giveawayFieldVisible("sponsor_partner_id",{source:"sponsor"}),true);assert.equal(giveawayFieldVisible("purchase_expense_id",{source:"sponsor"}),false);
  assert.equal(giveawayFieldVisible("platform",{item_type:"physical"}),false);assert.equal(giveawayFieldVisible("platform",{item_type:"gift_card"}),true);
@@ -43,7 +54,7 @@ test("editor: sponsor, winnaar en één activiteit",()=>{
  assert.match(validateEditorIssues(bundle({source:"purchased"},[{event_id:id(2),project_id:id(3)}]))[0].message,/hoogstens één/);
 });
 test("elke databankfout van give-aways heeft een Nederlandse uitleg",()=>{
- const sql=readFileSync("supabase/migrations/20261222160000_giveaways_voorraad.sql","utf8");
+ const sql=["20261222160000_giveaways_voorraad.sql","20261222180000_giveaways_tickets.sql"].map(file=>readFileSync(`supabase/migrations/${file}`,"utf8")).join("\n");
  const raised=[...new Set([...sql.matchAll(/raise exception '(giveaway_[a-z_]+)'/g)].map(match=>match[1]))].filter(name=>name!=="giveaway_unknown_operation");
  assert.ok(raised.length>20);
  for(const name of raised)assert.ok(giveawayErrors[name],name);

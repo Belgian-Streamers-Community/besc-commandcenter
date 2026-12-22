@@ -34,3 +34,14 @@
 .web-ticket-message.from-team{justify-self:start;background:#eef3f0}
 .web-ticket-message time{margin-left:.6rem;color:var(--muted);font-size:.75rem}
 .web-ticket-message p{margin:.35rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Gewonnen give-aways in het eigen ticket */
+.web-ticket-prizes article{display:grid;gap:.4rem;padding:.8rem 0;border-top:1px solid #eee9dd}
+.web-ticket-prizes article:first-of-type{border-top:0;padding-top:0}
+.web-ticket-prizes article>span{color:var(--muted);font-size:.85rem}
+.web-ticket-prizes p{margin:0}
+.web-ticket-prizes .primary{justify-self:start;margin-top:.3rem}
+.web-ticket-code{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.web-ticket-code code{padding:.6rem .8rem;border:1px solid #d9d3c4;border-radius:.6rem;background:#fffdf5;color:#010100;font-size:1.05rem;overflow-wrap:anywhere;user-select:all}
+.web-ticket-code button{padding:.55rem .8rem;border:1px solid #d9d3c4;border-radius:.6rem;background:transparent;color:inherit;font:inherit;cursor:pointer}
+/* De algemene stijl verbergt knoptekst op kleine schermen (bedoeld voor knoppen met een icoon). */
+.web-tickets .primary{font-size:1rem;padding:.7rem 1.1rem}

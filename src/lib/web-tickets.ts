@@ -36,6 +36,12 @@ export type WebTicketType = {
   subjectQuestionId: string | null; questions: WebTicketQuestion[];
 };
 
+/** Prijs die het team aan dit ticket koppelde. Bevat nooit de code zelf. */
+export type WebTicketPrize = {
+  awardId: string; name: string; itemType: string; platform: string | null; quantity: number;
+  status: string; validUntil: string | null; codeReady: boolean; openedAt: string | null;
+};
+
 /** Zet formuliervelden (q_<vraag-id>) om naar het antwoordformaat van de tickettypes. */
 export function answersFromForm(type: WebTicketType, form: Pick<FormData, "get" | "getAll">): Record<string, string | string[]> {
   const answers: Record<string, string | string[]> = {};

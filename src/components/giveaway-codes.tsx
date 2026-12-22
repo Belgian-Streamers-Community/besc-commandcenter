@@ -9,7 +9,7 @@ const unknown:Feedback={ok:false,message:"De actie kon niet worden bevestigd. Ve
 function Message({value}:{value:Feedback}){return value?<div className={value.ok?"success":"error-note"} role={value.ok?"status":"alert"}>{value.message}</div>:null;}
 
 /** Toont de code van één uitreiking. De eerste keer wordt een vrije code vast toegewezen. */
-export function GiveawayAwardCode({awardId,assigned}:{awardId:string;assigned:boolean}){
+export function GiveawayAwardCode({awardId,assigned,released=false}:{awardId:string;assigned:boolean;released?:boolean}){
  const router=useRouter(),[codes,setCodes]=useState<string[]>([]),[feedback,setFeedback]=useState<Feedback>(null),[pending,start]=useTransition();
  function reveal(){
   if(!assigned&&!window.confirm("Een vrije code aan deze winnaar toewijzen en tonen? Daarna ligt de winnaar vast tot je de code weer vrijmaakt. De handeling komt in de historiek, de code zelf niet."))return;
@@ -24,7 +24,7 @@ export function GiveawayAwardCode({awardId,assigned}:{awardId:string;assigned:bo
   {codes.map(code=><code key={code}>{code}</code>)}
   {codes.length?<><button type="button" className="row-action" onClick={copy}><Copy size={14}/> Kopiëren</button><button type="button" className="row-action" onClick={()=>{setCodes([]);setFeedback(null);}}><EyeOff size={14}/> Verbergen</button></>
    :<button type="button" className="row-action" disabled={pending} onClick={reveal}><Eye size={14}/> {assigned?"Code opnieuw tonen":"Code toewijzen en tonen"}</button>}
-  {assigned&&<button type="button" className="row-action" disabled={pending} onClick={release}><Unlock size={14}/> Code vrijmaken</button>}
+  {assigned&&!released&&<button type="button" className="row-action" disabled={pending} onClick={release}><Unlock size={14}/> Code vrijmaken</button>}
   <Message value={feedback}/>
  </div>;
 }

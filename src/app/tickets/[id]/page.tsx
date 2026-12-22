@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { webTicketErrors, webTicketStatus } from "@/lib/web-tickets";
+import { webTicketErrors, webTicketStatus, type WebTicketPrize } from "@/lib/web-tickets";
+import { WebTicketPrizes } from "@/components/web-ticket-prizes";
 import { replyWebTicket } from "../actions";
 
 type Detail = { id: string; subject: string; status: string; createdAt: string; closedAt: string | null; typeName: string | null;
@@ -15,7 +16,8 @@ export default async function WebTicket({ params, searchParams }: { params: Prom
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/tickets");
-  const result = await supabase.rpc("web_ticket_get", { p_ticket: id });
+  const [result, prizeResult] = await Promise.all([supabase.rpc("web_ticket_get", { p_ticket: id }), supabase.rpc("web_ticket_prizes", { p_ticket: id })]);
+  const prizes = (Array.isArray(prizeResult.data) ? prizeResult.data : []) as WebTicketPrize[];
   const ticket = result.data as Detail | null;
   if (result.error) throw Error("web_ticket_unavailable");
   if (!ticket || ticket.error) notFound();
@@ -28,7 +30,8 @@ export default async function WebTicket({ params, searchParams }: { params: Prom
     {query.ingediend && <p className="success" role="status">Je ticket is ingediend. Je krijgt een Discord-bericht zodra we je antwoord nodig hebben of het ticket afsluiten.</p>}
     {query.verstuurd && <p className="success" role="status">Je antwoord is verstuurd.</p>}
     {query.fout && <p className="error-note" role="alert">{webTicketErrors[query.fout] ?? webTicketErrors.upstream_unavailable}</p>}
-    {ticket.status === "waiting_requester" && <p className="web-ticket-waiting">Het BESC-team wacht op jouw antwoord.</p>}
+    {ticket.status === "waiting_requester" && <p className="web-ticket-waiting">{prizes.some(prize => prize.codeReady && !prize.openedAt) ? "Je prijs staat klaar. Kies Toon mijn code." : "Het BESC-team wacht op jouw antwoord."}</p>}
+    {prizes.length > 0 && <WebTicketPrizes ticketId={ticket.id} prizes={prizes} />}
     {ticket.intake.length > 0 && <details className="portal-panel web-ticket-intake"><summary>Jouw antwoorden bij het indienen</summary>
       <dl>{ticket.intake.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value || "Niet ingevuld"}</dd></div>)}</dl></details>}
     <section className="portal-panel web-ticket-thread" aria-label="Gesprek">

@@ -10,12 +10,12 @@ import {RecordMetadata,type MetadataItem} from "@/components/record-metadata";
 import {requireActiveMembership} from "@/lib/auth-context";
 import {formatCurrency,formatDate} from "@/lib/format";
 import {hasPermission} from "@/lib/permissions";
-import {brusselsToday,giveawayAvailable,giveawayAwardStatuses,giveawayExpiry,giveawayItemStatuses,giveawayItemTypes,giveawaySources,giveawayStockMap,noGiveawayStock,type GiveawayItem} from "@/lib/giveaways";
+import {brusselsToday,giveawayAvailable,giveawayAwardStatuses,giveawayClaimOverdue,giveawayExpiry,giveawayItemStatuses,giveawayItemTypes,giveawaySources,giveawayStockMap,noGiveawayStock,type GiveawayItem} from "@/lib/giveaways";
 import {deleteGiveawayItem,type GiveawayCode} from "../actions";
 import "../giveaways.css";
 
 type Linked={id:string;title:string}|null;
-type Award={id:string;quantity:number;status:keyof typeof giveawayAwardStatuses;awarded_on:string|null;notes:string|null;winner_person_id:string|null;winner:{display_name:string|null}|null;event:Linked;campaign:Linked;project:Linked;content:Linked};
+type Award={id:string;quantity:number;status:keyof typeof giveawayAwardStatuses;claim_until:string|null;awarded_on:string|null;notes:string|null;winner_person_id:string|null;winner:{display_name:string|null}|null;event:Linked;campaign:Linked;project:Linked;content:Linked};
 type Detail=GiveawayItem&{product_url:string|null;description:string|null;notes:string|null;holder_person_id:string|null};
 const webUrl=(value:string|null)=>value&&/^https?:\/\//i.test(value)?value:null;
 
@@ -24,10 +24,11 @@ export default async function GiveawayDetail({params,searchParams}:{params:Promi
  if(!/^[0-9a-f-]{36}$/i.test(id))notFound();
  const editor=await dossierEditorGate({kind:"giveaway",id,query});if(editor)return editor;
  const {supabase,membership}=await requireActiveMembership(),org=membership.organization_id,canManage=hasPermission(membership,"manageOrganization");
- const [itemResult,awardsResult,stockResult]=await Promise.all([
+ const [itemResult,awardsResult,stockResult,ticketResult]=await Promise.all([
   supabase.from("giveaway_items").select("*,sponsor:partners(name),expense:expenses(title),holder:community_people(display_name)").eq("organization_id",org).eq("id",id).is("deleted_at",null).maybeSingle(),
-  supabase.from("giveaway_awards").select("id,quantity,status,awarded_on,notes,winner_person_id,winner:community_people(display_name),event:events(id,title),campaign:campaigns(id,title),project:projects(id,title),content:content_items(id,title)").eq("organization_id",org).eq("item_id",id).order("created_at"),
+  supabase.from("giveaway_awards").select("id,quantity,status,claim_until,awarded_on,notes,winner_person_id,winner:community_people(display_name),event:events(id,title),campaign:campaigns(id,title),project:projects(id,title),content:content_items(id,title)").eq("organization_id",org).eq("item_id",id).order("created_at"),
   supabase.rpc("giveaway_stock",{p_organization_id:org}),
+  supabase.from("giveaway_award_tickets").select("award_id,ticket_id,released_at,opened_at").eq("organization_id",org),
  ]);
  if(itemResult.error)throw Error("De give-away kan niet worden geladen.");
  if(!itemResult.data)notFound();
@@ -35,7 +36,8 @@ export default async function GiveawayDetail({params,searchParams}:{params:Promi
  const hasCodes=item.item_type!=="physical";
  const codesResult=hasCodes&&canManage?await supabase.rpc("giveaway_code_operation",{p_organization_id:org,p_operation:"list",p_id:id,p_codes:null}):null;
  const codes=(Array.isArray(codesResult?.data)?codesResult.data:[]) as GiveawayCode[],assigned=new Set(codes.map(code=>code.award_id).filter(Boolean));
- const expiry=giveawayExpiry(item.valid_until,brusselsToday()),link=webUrl(item.product_url);
+ const today=brusselsToday(),tickets=new Map((ticketResult.data??[]).map(row=>[String(row.award_id),row as {ticket_id:string;released_at:string|null;opened_at:string|null}])),seesTickets=hasPermission(membership,"manageTickets");
+ const expiry=giveawayExpiry(item.valid_until,today),link=webUrl(item.product_url);
  const metadata:MetadataItem[]=[
   {label:"Soort",value:giveawayItemTypes[item.item_type]},
   ...(hasCodes?[{label:"Platform / winkel",value:item.platform??"Niet ingevuld"}]:[]),
@@ -65,8 +67,8 @@ export default async function GiveawayDetail({params,searchParams}:{params:Promi
    <section className="form-card"><div className="form-heading"><h2>Uitreikingen</h2></div>
     {awardsResult.error?<p className="error-note" role="alert">De uitreikingen konden niet worden geladen.</p>:!awards.length?<p className="empty-inline">Nog niets voorzien of uitgereikt.</p>:<div className="giveaway-awards">{awards.map(award=><article key={award.id}>
      <div>{award.winner_person_id?<Link href={`/app/community/${award.winner_person_id}`}><strong>{award.winner?.display_name??"Winnaar"}</strong></Link>:<strong>{award.status==="distributed"?"Vrij uitgedeeld":"Nog geen winnaar"}</strong>}<span>{award.quantity} {award.quantity===1?"stuk":"stuks"}{award.awarded_on?` · ${formatDate(award.awarded_on)}`:""}</span>{award.notes&&<p>{award.notes}</p>}</div>
-     <div>{activity(award)}</div><span className="giveaway-status">{giveawayAwardStatuses[award.status]}</span>
-     {canManage&&hasCodes&&!codesResult?.error&&award.winner_person_id&&["winner_known","handed_over","shipped"].includes(award.status)&&(assigned.has(award.id)||stock.codes_free>0)&&<GiveawayAwardCode awardId={award.id} assigned={assigned.has(award.id)}/>}
+     <div>{activity(award)}{award.claim_until&&["reserved","winner_known"].includes(award.status)&&!tickets.has(award.id)&&<span className={giveawayClaimOverdue(award,false,today)?"giveaway-warning":undefined}>{giveawayClaimOverdue(award,false,today)?"Niet gemeld tegen":"Melden tot"} {formatDate(award.claim_until)}</span>}{tickets.has(award.id)&&<span>{seesTickets?<Link href={`/app/tickets/${tickets.get(award.id)!.ticket_id}#giveaways`}>Ticket van de winnaar</Link>:"Gemeld via een ticket"}{tickets.get(award.id)!.opened_at?" · code bekeken":tickets.get(award.id)!.released_at?" · code vrijgegeven":""}</span>}</div><span className="giveaway-status">{giveawayAwardStatuses[award.status]}</span>
+     {canManage&&hasCodes&&!codesResult?.error&&award.winner_person_id&&["winner_known","handed_over","shipped"].includes(award.status)&&(assigned.has(award.id)||stock.codes_free>0)&&<GiveawayAwardCode awardId={award.id} assigned={assigned.has(award.id)} released={Boolean(tickets.get(award.id)?.released_at)}/>}
     </article>)}</div>}
    </section>
    {hasCodes&&(canManage?<section className="form-card"><div className="form-heading"><h2>Codes</h2><span className="giveaway-code-count">{stock.codes_free} vrij van {stock.codes_total}</span></div>{codesResult?.error?<p className="error-note" role="alert">De codes konden niet worden geladen.</p>:<GiveawayCodesPanel itemId={id} codes={codes} room={item.quantity-codes.length} winners={Object.fromEntries(awards.map(award=>[award.id,award.winner?.display_name??"een winnaar"]))}/>}</section>
