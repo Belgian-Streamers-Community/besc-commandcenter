@@ -535,6 +535,13 @@ jobs:
           PGDATABASE: besc_foundation_fixture
           PGUSER: postgres
           PGPASSWORD: fixture-only
+      - name: Give-aways via tickets, vrijgave en eigen prijs
+        run: node tests/giveaway-tickets-native.mjs
+        env:
+          PGHOST: 127.0.0.1
+          PGDATABASE: besc_foundation_fixture
+          PGUSER: postgres
+          PGPASSWORD: fixture-only
       - name: Alleen synthetisch schemabewijs bewaren
         uses: actions/upload-artifact@v4
         with:

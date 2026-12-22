@@ -195,7 +195,7 @@ export function auditApprovalTransition(entityType: string, metadata?: Record<st
 /** Codes van give-aways: de historiek toont de handeling, nooit de code zelf. */
 export function auditOperationLabel(entityType: string, metadata?: Record<string, unknown> | null) {
   if (entityType !== "giveaway_items") return null;
-  const labels: Record<string, string> = {"codes.add": "Codes toegevoegd", "codes.remove": "Vrije code verwijderd", "codes.reveal": "Code getoond voor een winnaar", "codes.release": "Code vrijgemaakt"};
+  const labels: Record<string, string> = {"codes.add": "Codes toegevoegd", "codes.remove": "Vrije code verwijderd", "codes.reveal": "Code getoond voor een winnaar", "codes.release": "Code vrijgemaakt", "ticket.link": "Winnaar gekoppeld via een ticket", "ticket.unlink": "Ticket losgekoppeld", "ticket.release": "Code vrijgegeven aan de winnaar", "ticket.withdraw": "Vrijgave van de code ingetrokken", "ticket.opened": "Winnaar bekeek de code"};
   const operation = metadata?.operation;
   return typeof operation === "string" && Object.hasOwn(labels, operation) ? labels[operation] : null;
 }

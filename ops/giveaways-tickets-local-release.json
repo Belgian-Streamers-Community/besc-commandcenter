@@ -1,0 +1,43 @@
+{
+  "work_item": "giveaways-tickets",
+  "base_commit": "0ab680a",
+  "date": "2026-12-22",
+  "decision": "Linda 22/12/2026 (W1-W3): de winnaar meldt zich via een webticket. Het team koppelt het ticket aan een uitreiking, bestuur/beheer geeft de code vrij en alleen de gekoppelde winnaar kan ze in zijn eigen ticket openen. Melden tot is een herinnering; er vervalt niets automatisch.",
+  "migrations": [
+    {
+      "file": "20261222180000_giveaways_tickets.sql",
+      "sha256_lf": "1577949481ce069758b9e7a864ecd7c12031e8d802a6484aa2e7d21fe31b4071"
+    },
+    {
+      "file": "20261222180100_giveaways_tickets_editor_catalog.sql",
+      "sha256_lf": "ecb31e1029471467ec6a33cb33ca75e2beb8133bfa58436be735693d90f1297e"
+    }
+  ],
+  "new_tables": [
+    "public.giveaway_award_tickets"
+  ],
+  "changed_functions": [
+    "private.guard_giveaway_award",
+    "public.save_dossier_bundle"
+  ],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 189,
+  "expected_history_after_separate_apply": 191,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "new_functions": [
+    "private.guard_giveaway_award_ticket",
+    "private.guard_giveaway_code_release",
+    "private.assign_giveaway_codes",
+    "private.giveaway_ticket_operation",
+    "public.giveaway_ticket_operation",
+    "private.web_ticket_prizes",
+    "public.web_ticket_prizes",
+    "private.web_ticket_prize_open",
+    "public.web_ticket_prize_open"
+  ],
+  "new_columns": [
+    "public.giveaway_awards.claim_until"
+  ]
+}

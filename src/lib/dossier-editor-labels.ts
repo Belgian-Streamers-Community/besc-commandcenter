@@ -40,4 +40,4 @@ Object.assign(labels,{copy:"Tekst",image_url:"Link naar afbeelding of video",pub
 Object.assign(choices,{copy_needed:"Tekst nodig",visual_needed:"Visual nodig",scheduled:"Ingepland",published:"Gepubliceerd",repurpose:"Hergebruiken",teaser:"Teaser",publication:"Publicatie",reminder:"Reminder",recap:"Recap",clip:"Clip",story:"Story",carousel:"Carousel"});
 
 // Give-aways
-Object.assign(labels,{item_id:"Give-awayitem",unit_cost:"Kostprijs per stuk (€)",sponsor_partner_id:"Sponsor",received_on:"Ontvangen op",winner_person_id:"Winnaar",awarded_on:"Uitgereikt op",product_url:"Productlink"});
+Object.assign(labels,{item_id:"Give-awayitem",unit_cost:"Kostprijs per stuk (€)",sponsor_partner_id:"Sponsor",received_on:"Ontvangen op",winner_person_id:"Winnaar",claim_until:"Melden tot (herinnering)",awarded_on:"Uitgereikt op",product_url:"Productlink"});

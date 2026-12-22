@@ -22,7 +22,7 @@ const finance=(parentField:string):EditorCollection[]=>[
 const documents=(entity:string)=>collection("google_resource_links","Documentregistraties","documenten","entity_id","name google_id resource_type mime_type web_url",{entityField:"entity_type",entityValue:entity});
 const assignments=(parentField:string,tab:string)=>collection("community_assignments","Betrokkenen en inzet",tab,parentField,"person_id role_name status starts_at notes");
 // Uitreiking uit de centrale give-awayvoorraad, vanuit een event, campagne, project of livestream.
-const giveaways=(parentField:string,tab:string)=>collection("giveaway_awards","Give-aways",tab,parentField,"item_id quantity status winner_person_id awarded_on notes");
+const giveaways=(parentField:string,tab:string)=>collection("giveaway_awards","Give-aways",tab,parentField,"item_id quantity status winner_person_id claim_until awarded_on notes");
 const tasks=(parentField:string,tab:string)=>collection("tasks","Taken",tab,parentField,"title description status priority due_at");
 function config(table:string,label:string,path:string,capability:string,columns:string,tabs:readonly EditorTab[]=commonTabs,collections:EditorCollection[]=[],entity?:string):EditorConfig {
   return {table,label,path,capability,fields:fields(columns),tabs,collections:[...collections,...(entity?links(entity):[])],entity};
@@ -93,7 +93,7 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
   launch:config("merch_launches","Lancering","/app/shop/lanceringen","manageOrganization","title collection_name status launch_date timing description drive_url owner_id project_id campaign_id partner_id",commonTabs,[],"merch_launch"),
   asset:config("assets","Materiaal / resource","/app/materialen","manageOrganization","name asset_type status acquisition_type owner_person_id owner_partner_id available_from available_until holder_person_id location serial_number acquired_date purchase_value current_value purchase_expense_id supplier_id notes",[{id:"algemeen",label:"Algemeen"},{id:"planning",label:"Planning & opvolging"},{id:"documenten",label:"Documenten"}],[collection("asset_document_links","Documentlinks","documenten","asset_id","document_id label url link_type position")]),
   giveaway:config("giveaway_items","Give-away","/app/giveaways","manageOrganization","name item_type platform status quantity unit_cost source sponsor_partner_id purchase_expense_id received_on valid_until holder_person_id location product_url description notes",[{id:"algemeen",label:"Voorraad"},{id:"uitreikingen",label:"Uitreikingen"}],[
-    collection("giveaway_awards","Uitreikingen","uitreikingen","item_id","quantity status winner_person_id event_id campaign_id project_id content_id awarded_on notes"),
+    collection("giveaway_awards","Uitreikingen","uitreikingen","item_id","quantity status winner_person_id event_id campaign_id project_id content_id claim_until awarded_on notes"),
   ]),
   newsletter:config("newsletters","Nieuwsbrief","/app/nieuwsbrieven","manageContent","title subject body_text mailing_list_id email_template_id",commonTabs),
   member:config("association_members","VZW-lid","/app/administratie","manageOrganization","full_name email membership_type status joined_on left_on member_number voting_right address notes",commonTabs),

@@ -498,6 +498,14 @@
         "reference": "community_people"
       },
       {
+        "name": "claim_until",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
         "name": "awarded_on",
         "type": "date",
         "required": false,
@@ -1726,6 +1734,14 @@
         "reference": "community_people"
       },
       {
+        "name": "claim_until",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
         "name": "awarded_on",
         "type": "date",
         "required": false,
@@ -2879,6 +2895,14 @@
         "default": null,
         "options": [],
         "reference": "community_people"
+      },
+      {
+        "name": "claim_until",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
       },
       {
         "name": "awarded_on",
@@ -4998,6 +5022,14 @@
         "default": null,
         "options": [],
         "reference": "community_people"
+      },
+      {
+        "name": "claim_until",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
       },
       {
         "name": "awarded_on",
@@ -7132,6 +7164,14 @@
         "default": null,
         "options": [],
         "reference": "content_items"
+      },
+      {
+        "name": "claim_until",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
       },
       {
         "name": "awarded_on",
