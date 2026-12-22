@@ -4,6 +4,7 @@ import { ContactDossierPanels } from "@/components/contact-dossier-panels";
 import { DossierTabContent } from "@/components/dossier-tab-content";
 import { contactTabs, resolveContactTab } from "@/lib/contact-dossier-tabs";
 import Link from "next/link";
+import { GiveawayAwardsPanel } from "@/components/giveaway-awards-panel";
 import { SocialApprovalPanel } from "@/components/social-approval-panel";
 import { InstagramPublicationPanel } from "@/components/instagram-publication-panel";
 import { ExternalLink } from "lucide-react";
@@ -194,6 +195,7 @@ export async function OperationalRecordDetail({
               : !(campaignMaterials?.data ?? []).length ? <p>Nog geen materiaal gereserveerd. Reserveer via Bewerken → Materialen; zonder eigen periode geldt de looptijd van de campagne.</p>
               : <ul className="plain-list">{(campaignMaterials?.data ?? []).map(row => <li key={row.id}><Link href={`/app/materialen?bewerken=${row.asset_id}`}>{row.name}</Link> · {row.starts_at ? formatDateTime(row.starts_at) : "looptijd campagne"}{row.ends_at ? ` → ${formatDateTime(row.ends_at)}` : ""} · {dossierChoiceLabel(row.status)}</li>)}</ul>}
             </section>}
+            {activeTab === "giveaways" && <GiveawayAwardsPanel supabase={supabase} org={org} field="campaign_id" id={id} editHref={hasPermission(membership,"manageOrganization") ? "?tab=giveaways&bewerken=1" : undefined}/>}
             {activeTab === "financien" && <><section className="form-card"><div className="form-heading"><h2>Budget en waarde</h2></div><RecordMetadata items={campaignMetadata.filter(item=>["Budget","Waarde"].includes(item.label))}/></section><FinancialSummaryPanel budgets={budgetResult.data ?? []} expenses={expenseResult.data ?? []} income={incomeResult.data ?? []}/></>}
             {activeTab === "resultaten" && <section className="form-card record-notes"><div className="form-heading"><h2>Resultaten en evaluatie</h2></div><RecordMetadata items={campaignMetadata.filter(item=>["Rapportage","Impressies","Kliks"].includes(item.label))}/>{record.results_summary ? <MarkdownContent>{String(record.results_summary)}</MarkdownContent> : <p>Nog geen evaluatie toegevoegd.</p>}</section>}
             {activeTab === "dossiers" && <section className="form-card"><div className="form-heading"><h2>Hoofdkoppelingen</h2></div><RecordMetadata items={campaignMetadata.filter(item=>["Project","Event","Partner"].includes(item.label))}/></section>}

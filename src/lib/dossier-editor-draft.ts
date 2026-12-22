@@ -85,6 +85,11 @@ export function validateEditorIssues(bundle:EditorBundle,config:EditorConfig=dos
       if(String(all.location??"").length>300)add("De locatie mag maximaal 300 tekens bevatten.","location");
       if(String(all.notes??"").length>4000)add("De praktische afspraken mogen maximaal 4000 tekens bevatten.","notes");
     }
+    if(table==="giveaway_items"&&all.source==="sponsor"&&!all.sponsor_partner_id&&(change.new||"source" in change.values||"sponsor_partner_id" in change.values))add("Kies van welke sponsor je dit item kreeg.","sponsor_partner_id");
+    if(table==="giveaway_awards"){
+      if(["winner_known","handed_over","shipped"].includes(String(all.status))&&!all.winner_person_id&&(change.new||"status" in change.values||"winner_person_id" in change.values))add("Kies wie de winnaar is.","winner_person_id");
+      if(["event_id","campaign_id","project_id","content_id"].filter(field=>all[field]).length>1)add("Koppel een uitreiking aan hoogstens één event, campagne, project of livestream.","event_id");
+    }
     if(table==="events"){const timingError=eventEditorTimingError(all);if(timingError)add(timingError,"end_date");}
     for(const field of editorFields(bundle.kind,table)){
       const value=all[field.name];

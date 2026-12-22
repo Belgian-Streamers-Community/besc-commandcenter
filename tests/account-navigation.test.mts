@@ -30,7 +30,8 @@ test("zijnavigatie volgt herkenbare werkstromen", () => {
     ['label: "Community & vrijwilligers", href: "/app/community"', 'label: "Sponsors & CRM", href: "/app/sponsors"'],
     ['label: "Vergaderingen & besluiten"', 'label: "VZW-administratie"'],
     ['label: "Financiën"', 'label: "Materialen & resources"'],
-    ['label: "Materialen & resources"', 'label: "Kennis & documenten"'],
+    ['label: "Materialen & resources"', 'label: "Give-aways"'],
+    ['label: "Give-aways"', 'label: "Kennis & documenten"'],
     ['label: "Rapportage"', 'label: "AI-opdrachten"'],
     ['label: "Integraties & systeemstatus"', 'label: "Gebruikers & rechten"'],
     ['label: "Gebruikers & rechten"', 'label: "Instellingen & import"'],
@@ -53,6 +54,7 @@ test("zijnavigatie volgt herkenbare werkstromen", () => {
   assert.match(shell, /\{ label: "Sponsors", href: "\/app\/rapportage\/sponsors", matches: \["Sponsorrapportage"\], roles: \["admin", "board", "member"\] \}/);
   assert.match(shell, /\{ label: "Streamers", href: "\/app\/rapportage\/creators", matches: \["Streamerrapportage"\], roles: \["admin", "board", "member"\] \}/);
   assert.match(shell, /\{ label: "Materialen & resources", href: "\/app\/materialen", icon: Boxes, roles: \["admin", "board", "member"\], capabilities: \["manageEvents"\] \}/);
+  assert.match(shell, /\{ label: "Give-aways", href: "\/app\/giveaways", icon: Gift, roles: \["admin", "board", "member"\], capabilities: \["manageEvents"\] \}/);
   assert.match(shell, /\{ label: "Gebruikers & toegang", href: "\/app\/beheer\/gebruikers", matches: \["Gebruikers & toegang"\], roles: \["admin"\] \}/);
   assert.ok(shell.indexOf("<Navigation active={active}") < shell.indexOf("<GlobalSearchTrigger active={active"), "Zoeken moet onder de gegroepeerde navigatie staan");
 });

@@ -4,6 +4,7 @@ import { projectTabs, resolveContactTab } from "@/lib/contact-dossier-tabs";
 import { toPersonPickerOptions } from "@/lib/person-picker";
 import { missingProjectOutcomes, projectOutcomeLabels, type ProjectOutcomes } from "@/lib/project-outcomes";
 import Link from "next/link";
+import { GiveawayAwardsPanel } from "@/components/giveaway-awards-panel";
 import { ExternalLink, FolderInput, FolderPlus, Link2, Pencil, Plus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ActivityTimeline } from "@/components/activity-timeline";
@@ -210,6 +211,7 @@ export default async function ProjectPage({ params, searchParams }: {
         {activeTab === "dossiers" && <RecordConnectionsPanel entityType="project" entityId={id} links={connections.links} documents={connections.documents} relationships={connections.relationships} options={relationOptions} canManage={canManage} modal={query.koppeling} selectedLinkId={query.link} queryContext="tab=dossiers" view="relationships"/>}
         {activeTab === "documenten" && <RecordConnectionsPanel entityType="project" entityId={id} links={connections.links} documents={connections.documents} relationships={connections.relationships} options={relationOptions} canManage={canManage} modal={query.koppeling} selectedLinkId={query.link} queryContext="tab=documenten" view="documents"/>}
 
+        {activeTab === "giveaways" && <GiveawayAwardsPanel supabase={supabase} org={membership.organization_id} field="project_id" id={id} editHref={canManage ? "?tab=giveaways&bewerken=1" : undefined}/>}
         {activeTab === "financien" && <FinancialSummaryPanel budgets={budgetRows ?? []} expenses={expenseRows ?? []} income={incomeRows ?? []}/>}
 
         {activeTab === "documenten" && <>

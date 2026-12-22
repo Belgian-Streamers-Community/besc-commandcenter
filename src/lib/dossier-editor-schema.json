@@ -457,6 +457,63 @@
         "reference": null
       }
     ],
+    "giveaway_awards": [
+      {
+        "name": "item_id",
+        "type": "uuid",
+        "required": true,
+        "default": null,
+        "options": [],
+        "reference": "giveaway_items"
+      },
+      {
+        "name": "quantity",
+        "type": "integer",
+        "required": false,
+        "default": 1,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "required": false,
+        "default": "reserved",
+        "options": [
+          "reserved",
+          "winner_known",
+          "handed_over",
+          "shipped",
+          "distributed",
+          "cancelled"
+        ],
+        "reference": null
+      },
+      {
+        "name": "winner_person_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "community_people"
+      },
+      {
+        "name": "awarded_on",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      }
+    ],
     "project_milestones": [
       {
         "name": "title",
@@ -1628,36 +1685,20 @@
         "reference": null
       }
     ],
-    "event_giveaways": [
+    "giveaway_awards": [
       {
-        "name": "name",
-        "type": "text",
+        "name": "item_id",
+        "type": "uuid",
         "required": true,
         "default": null,
         "options": [],
-        "reference": null
+        "reference": "giveaway_items"
       },
       {
-        "name": "quantity_planned",
-        "type": "integer",
-        "required": true,
-        "default": null,
-        "options": [],
-        "reference": null
-      },
-      {
-        "name": "quantity_received",
+        "name": "quantity",
         "type": "integer",
         "required": false,
-        "default": null,
-        "options": [],
-        "reference": null
-      },
-      {
-        "name": "quantity_distributed",
-        "type": "integer",
-        "required": false,
-        "default": null,
+        "default": 1,
         "options": [],
         "reference": null
       },
@@ -1665,40 +1706,28 @@
         "name": "status",
         "type": "text",
         "required": false,
-        "default": "needed",
+        "default": "reserved",
         "options": [
-          "needed",
-          "arranged",
-          "received",
-          "distributing",
-          "completed",
+          "reserved",
+          "winner_known",
+          "handed_over",
+          "shipped",
+          "distributed",
           "cancelled"
         ],
         "reference": null
       },
       {
-        "name": "responsible_person_id",
+        "name": "winner_person_id",
         "type": "uuid",
         "required": false,
         "default": null,
         "options": [],
-        "reference": null
+        "reference": "community_people"
       },
       {
-        "name": "source",
-        "type": "text",
-        "required": false,
-        "default": "own",
-        "options": [
-          "own",
-          "supplied",
-          "purchased"
-        ],
-        "reference": null
-      },
-      {
-        "name": "provider",
-        "type": "text",
+        "name": "awarded_on",
+        "type": "date",
         "required": false,
         "default": null,
         "options": [],
@@ -2800,6 +2829,63 @@
           "returned",
           "cancelled"
         ],
+        "reference": null
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      }
+    ],
+    "giveaway_awards": [
+      {
+        "name": "item_id",
+        "type": "uuid",
+        "required": true,
+        "default": null,
+        "options": [],
+        "reference": "giveaway_items"
+      },
+      {
+        "name": "quantity",
+        "type": "integer",
+        "required": false,
+        "default": 1,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "required": false,
+        "default": "reserved",
+        "options": [
+          "reserved",
+          "winner_known",
+          "handed_over",
+          "shipped",
+          "distributed",
+          "cancelled"
+        ],
+        "reference": null
+      },
+      {
+        "name": "winner_person_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "community_people"
+      },
+      {
+        "name": "awarded_on",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
         "reference": null
       },
       {
@@ -4873,6 +4959,63 @@
         "reference": null
       }
     ],
+    "giveaway_awards": [
+      {
+        "name": "item_id",
+        "type": "uuid",
+        "required": true,
+        "default": null,
+        "options": [],
+        "reference": "giveaway_items"
+      },
+      {
+        "name": "quantity",
+        "type": "integer",
+        "required": false,
+        "default": 1,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "required": false,
+        "default": "reserved",
+        "options": [
+          "reserved",
+          "winner_known",
+          "handed_over",
+          "shipped",
+          "distributed",
+          "cancelled"
+        ],
+        "reference": null
+      },
+      {
+        "name": "winner_person_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "community_people"
+      },
+      {
+        "name": "awarded_on",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      }
+    ],
     "record_links": [
       {
         "name": "document_id",
@@ -6778,6 +6921,231 @@
         "type": "integer",
         "required": false,
         "default": 0,
+        "options": [],
+        "reference": null
+      }
+    ]
+  },
+  "giveaway": {
+    "giveaway_items": [
+      {
+        "name": "name",
+        "type": "text",
+        "required": true,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "item_type",
+        "type": "text",
+        "required": false,
+        "default": "physical",
+        "options": [
+          "physical",
+          "game_key",
+          "software_key",
+          "gift_card"
+        ],
+        "reference": null
+      },
+      {
+        "name": "platform",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "required": false,
+        "default": "in_stock",
+        "options": [
+          "expected",
+          "in_stock",
+          "archived"
+        ],
+        "reference": null
+      },
+      {
+        "name": "quantity",
+        "type": "integer",
+        "required": false,
+        "default": 1,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "unit_cost",
+        "type": "numeric(12,2)",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "source",
+        "type": "text",
+        "required": false,
+        "default": "sponsor",
+        "options": [
+          "sponsor",
+          "purchased"
+        ],
+        "reference": null
+      },
+      {
+        "name": "sponsor_partner_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "partners"
+      },
+      {
+        "name": "purchase_expense_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "expenses"
+      },
+      {
+        "name": "received_on",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "valid_until",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "holder_person_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "community_people"
+      },
+      {
+        "name": "location",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "product_url",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      }
+    ],
+    "giveaway_awards": [
+      {
+        "name": "quantity",
+        "type": "integer",
+        "required": false,
+        "default": 1,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "required": false,
+        "default": "reserved",
+        "options": [
+          "reserved",
+          "winner_known",
+          "handed_over",
+          "shipped",
+          "distributed",
+          "cancelled"
+        ],
+        "reference": null
+      },
+      {
+        "name": "winner_person_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "community_people"
+      },
+      {
+        "name": "event_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "events"
+      },
+      {
+        "name": "campaign_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "campaigns"
+      },
+      {
+        "name": "project_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "projects"
+      },
+      {
+        "name": "content_id",
+        "type": "uuid",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": "content_items"
+      },
+      {
+        "name": "awarded_on",
+        "type": "date",
+        "required": false,
+        "default": null,
+        "options": [],
+        "reference": null
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "required": false,
+        "default": null,
         "options": [],
         "reference": null
       }

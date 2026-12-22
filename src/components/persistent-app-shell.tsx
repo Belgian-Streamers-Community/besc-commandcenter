@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Archive, BarChart3, Bell, BookOpen, Bot, Boxes, CalendarDays, CheckCircle2,
+  Archive, BarChart3, Bell, BookOpen, Bot, Boxes, Gift, CalendarDays, CheckCircle2,
   ChevronDown, CircleDollarSign, CircleUserRound, Clapperboard, CloudCog,
   FolderKanban, Handshake, Inbox, ListChecks, Landmark, LayoutDashboard, LogOut,
   Coins, Mail, Menu, CircleHelp, Plus, Radio, ShieldCheck, ShoppingBag, Sparkles, Ticket, UserRoundSearch, Users,
@@ -90,6 +90,7 @@ const navigationGroups: NavigationGroup[] = [
       { label: "VZW-administratie", href: "/app/administratie", icon: Landmark, roles: ["admin", "board"] },
       { label: "Financiën", href: "/app/financien", icon: CircleDollarSign, roles: ["admin", "board"], financeRoles: ["submitter", "approver", "treasurer", "approver_treasurer"] },
       { label: "Materialen & resources", href: "/app/materialen", icon: Boxes, roles: ["admin", "board", "member"], capabilities: ["manageEvents"] },
+      { label: "Give-aways", href: "/app/giveaways", icon: Gift, roles: ["admin", "board", "member"], capabilities: ["manageEvents"] },
       { label: "Kennis & documenten", href: "/app/kennisbank", icon: BookOpen, aliases: ["Kennisbank", "Documenten & Drive"], paths: ["/app/documenten"] },
     ],
   },
@@ -208,6 +209,7 @@ const helpSearchByActive: Record<string, string> = {
   "VZW-administratie": "VZW-administratie",
   "Financiën": "Financien",
   "Materialen & resources": "Materialen resources inventaris",
+  "Give-aways": "Give-aways",
   Kennisbank: "Start hier",
   "Rapportage & KPI": "Rapportage",
   "Documenten & Drive": "Drive",

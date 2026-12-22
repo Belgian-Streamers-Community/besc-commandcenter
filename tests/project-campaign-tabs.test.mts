@@ -44,7 +44,7 @@ test("Project- en campagnetabs normaliseren oude actielinks en weigeren vreemde 
   assert.equal(tabs.resolveContactTab("campagnes",{nieuw:"content"}),"publicaties");
   assert.equal(tabs.resolveContactTab("campagnes",{succes:"deliverable"}),"deliverables");
   for(const selectedModule of ["projecten","campagnes"]){
-    assert.equal(tabs.contactTabs(selectedModule).length,selectedModule==="campagnes"?8:7);
+    assert.equal(tabs.contactTabs(selectedModule).length,selectedModule==="campagnes"?9:8);
     assert.equal(tabs.resolveContactTab(selectedModule,{tab:"onbekend"}),"algemeen");
     for(const tab of tabs.contactTabs(selectedModule)){
       const fd=new FormData();fd.set("dossier_tab",tab.id);
@@ -87,6 +87,7 @@ for(const selectedModule of ["projecten","campagnes"]){
     dependencies["@/components/financial-summary-panel"]={FinancialSummaryPanel:()=>React.createElement("p",null,"FINANCIEEL OVERZICHT")};
     dependencies["@/components/operational-sections"]={CampaignSections:({section}:{section:string})=>React.createElement("p",null,`CAMPAIGN ${section}`)};
     dependencies["@/components/operational-record-form"]={OperationalRecordForm:({record}:{record:Record<string,unknown>})=>React.createElement("p",null,`FORM ${JSON.stringify(record)}`)};
+    dependencies["@/components/giveaway-awards-panel"]={GiveawayAwardsPanel:({field}:{field:string})=>React.createElement("p",null,`GIVE-AWAYS ${field}`)};
     dependencies["@/components/dossier-editor-gate"]={dossierEditorGate:async()=>null};
     const exports=load(source,dependencies),render=(exports.default||exports.OperationalRecordDetail) as (p:unknown)=>Promise<React.ReactNode>;
     for(const tab of tabs.contactTabs(selectedModule)){
@@ -94,6 +95,7 @@ for(const selectedModule of ["projecten","campagnes"]){
       assert.match(html,new RegExp(`href="\\?tab=${tab.id}" aria-current="page"`));
       for(const view of ["documents","relationships"]){const expected=view==="documents"?"documenten":"dossiers";assert.equal(html.includes(`CONNECTIONS ${view}`),tab.id===expected);}
       assert.equal(html.includes("FINANCIEEL OVERZICHT"),tab.id==="financien");
+      assert.equal(html.includes(`GIVE-AWAYS ${selectedModule==="projecten"?"project_id":"campaign_id"}`),tab.id==="giveaways");
       if(selectedModule==="projecten"){
         assert.equal(html.includes("PROJECTDOEL"),tab.id==="algemeen");
         assert.equal(html.includes("PROJECTTAAK"),tab.id==="planning");

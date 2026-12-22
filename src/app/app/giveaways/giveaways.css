@@ -1,0 +1,40 @@
+.giveaway-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.giveaway-totals div{background:var(--theme-surface,#fff);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.giveaway-totals dt{color:var(--muted);font-size:12px}
+.giveaway-totals dd{margin:6px 0 0;font-size:20px;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+.giveaway-totals small{display:block;margin-top:4px;color:var(--muted);font-size:12px;font-weight:400}
+.giveaway-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:0 0 16px}
+.giveaway-toolbar form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;flex:1 1 320px}
+.giveaway-toolbar label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.giveaway-toolbar input,.giveaway-toolbar select{min-height:38px}
+.giveaway-table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--theme-surface,#fff)}
+.giveaway-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;color:var(--ink)}
+.giveaway-table th{background:var(--theme-control);font-size:12px;font-weight:600}
+.giveaway-table th,.giveaway-table td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.giveaway-table tbody tr:last-child td{border-bottom:0}
+.giveaway-table .number{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.giveaway-table small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.giveaway-awards{display:grid}
+.giveaway-awards article{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:14px;align-items:start;padding:13px 0;border-bottom:1px solid var(--line)}
+.giveaway-awards article:last-child{border-bottom:0}
+.giveaway-awards article>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;font-size:13px}
+.giveaway-awards article span,.giveaway-awards article p{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+.giveaway-awards .giveaway-status{border:1px solid var(--line);border-radius:7px;background:var(--theme-control);color:var(--ink);padding:5px 8px;width:fit-content}
+.giveaway-awards .giveaway-award-code{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.giveaway-award-code code{border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:14px;overflow-wrap:anywhere;user-select:all}
+.giveaway-codes{display:grid;gap:14px}
+.giveaway-codes textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace}
+.giveaway-codes ul{list-style:none;margin:0;padding:0;display:grid}
+.giveaway-codes li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.giveaway-codes li:last-child{border-bottom:0}
+.giveaway-codes li span{color:var(--muted);flex:1 1 160px}
+@media(max-width:850px){.giveaway-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.giveaway-table{min-width:760px}.giveaway-awards article{grid-template-columns:minmax(0,1fr)}}
+.giveaway-toolbar input,.giveaway-toolbar select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--theme-surface,#fff);color:var(--ink)}
+.giveaway-toolbar .row-action{min-height:38px;padding:8px 14px}
+.giveaway-table-scroll+.project-task-section{margin-top:26px}
+.giveaway-awards .row-action,.giveaway-codes .row-action{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.giveaway-codes form{display:grid;gap:10px;justify-items:start}
+.giveaway-codes form label{width:100%}
+.giveaway-codes form p{margin:0}
+.giveaway-codes .primary{font-size:13px;padding:10px 14px}
+.giveaway-code-count{color:var(--muted);font-size:13px}

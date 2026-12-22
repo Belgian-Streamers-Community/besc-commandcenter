@@ -1,0 +1,46 @@
+# Give-aways
+
+**Organisatie → Give-aways** is de enige lijst van alles wat BESC mag weggeven: spullen, gamekeys, softwaresleutels en cadeaubonnen. Materiaal dat BESC zelf gebruikt, hoort bij [Materialen](Materialen-en-bulkacties.md).
+
+## Een item toevoegen
+
+1. Kies **Nieuw item** en vul naam, soort, aantal stuks en kostprijs per stuk in.
+2. Kies hoe we het kregen: van een sponsor (kies de sponsor) of zelf aangekocht (koppel de kost of factuur uit Financiën als die er is).
+3. Bij een key, sleutel of cadeaubon vul je ook het platform of de winkel in, zoals Steam, Xbox of bol.
+4. Kies **Alles opslaan**.
+
+Zet een item dat nog moet toekomen op **Verwacht**. Je kunt het dan al voorzien voor een activiteit, maar nog niet uitreiken.
+
+## Codes
+
+Codes voeg je na het opslaan toe op de fiche van het item, met één code per lijn. Er kunnen niet meer codes zijn dan stuks. De lijst toont hoogstens de laatste vier tekens. De volledige code verschijnt pas via **Code toewijzen en tonen** bij een uitreiking met een winnaar. Vanaf dan ligt de winnaar vast. Kies **Code vrijmaken** alleen als de winnaar de code nog niet kreeg.
+
+Alleen bestuur en beheer kunnen codes toevoegen, tonen, vrijmaken of verwijderen. Elke handeling staat in Activiteit, zonder de code zelf. BESC verstuurt codes niet automatisch.
+
+## Uitreiken
+
+Een uitreiking voeg je toe op de fiche van het item of op het tabblad Give-aways van een event, project of campagne. Bij een livestream (Contentplanning, type livestream) staat ze onder Planning. Een uitreiking hoort bij hoogstens één activiteit.
+
+| Status | Betekenis |
+| --- | --- |
+| Voorzien | Gereserveerd uit de voorraad, nog geen winnaar nodig |
+| Winnaar bekend | De winnaar is gekozen, nog niet uitgereikt |
+| Afgegeven / Verzonden | De winnaar heeft het gekregen of het is onderweg |
+| Uitgedeeld zonder winnaar | Goodies die je vrij uitdeelt |
+| Vervallen | Gaat niet door; de stuks zijn weer vrij |
+
+De winnaar is een persoonsfiche. Wie zich met Discord aanmeldt op de website, krijgt automatisch zo'n fiche. Zich als winnaar melden via een ticket volgt in een latere stap.
+
+Er kan nooit meer uitgereikt worden dan er in voorraad is, ook niet als twee mensen tegelijk werken.
+
+## Overzicht per sponsor
+
+Onder de voorraadlijst zie je per sponsor wat we ontvingen, weggaven en nog hebben, in stuks en in waarde. Hetzelfde overzicht staat op de sponsorfiche onder **Samenwerking**. Items zonder kostprijs tellen niet mee in de bedragen; de lijst vermeldt hoeveel dat er zijn.
+
+## Wie mag wat
+
+- Actieve leden bekijken de voorraad en de uitreikingen.
+- Bestuur en beheer beheren de voorraad, de codes en alle uitreikingen.
+- Wie events, projecten of content beheert, kan uitreikingen toevoegen binnen die activiteiten.
+
+Een item met uitreikingen of codes blijft bewaard. Archiveer het als het op is.

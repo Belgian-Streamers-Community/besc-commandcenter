@@ -10,12 +10,12 @@ export const communityTabs = [
 ] as const;
 export const projectTabs = [
   {id:"algemeen",label:"Overzicht"}, {id:"planning",label:"Planning & taken"},
-  {id:"team",label:"Team & inzet"}, {id:"financien",label:"Financiën"},
+  {id:"team",label:"Team & inzet"}, {id:"giveaways",label:"Give-aways"}, {id:"financien",label:"Financiën"},
   {id:"dossiers",label:"Gekoppelde dossiers"}, {id:"documenten",label:"Documenten & koppelingen"},
   {id:"overleg",label:"Overleg & activiteit"},
 ] as const;
 export const campaignTabs = [
-  {id:"algemeen",label:"Overzicht & briefing"}, {id:"deliverables",label:"Deliverables"}, {id:"materialen",label:"Materialen"},
+  {id:"algemeen",label:"Overzicht & briefing"}, {id:"deliverables",label:"Deliverables"}, {id:"materialen",label:"Materialen"}, {id:"giveaways",label:"Give-aways"},
   {id:"publicaties",label:"Content & publicaties"}, {id:"financien",label:"Financiën"},
   {id:"resultaten",label:"Resultaten & evaluatie"}, {id:"dossiers",label:"Gekoppelde dossiers"},
   {id:"documenten",label:"Documenten & koppelingen"},

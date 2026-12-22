@@ -1,0 +1,43 @@
+{
+  "work_item": "giveaways-voorraad",
+  "base_commit": "6c08f9e",
+  "date": "2026-12-22",
+  "decision": "Linda 22/12/2026: een lijst voor alles wat BESC mag weggeven, met sponsor of factuur, kostprijs, code en platform/winkel. De winnaar is een persoonsfiche (websiteaanmelding met Discord); de meldstap via een ticket volgt later. Koppelen aan event, campagne, project of livestream. Codes zijn alleen via afgeschermde functies zichtbaar voor bestuur/beheer.",
+  "migrations": [
+    {
+      "file": "20261222160000_giveaways_voorraad.sql",
+      "sha256_lf": "2ccee517fb5daea684ac0246c3ac815d81daca101bb409b802d95b1e46d6e2f8"
+    },
+    {
+      "file": "20261222160100_giveaways_editor_catalog.sql",
+      "sha256_lf": "af840b487906465cc8218a69cd2867937bbc029b51d2923a43174f72b986e754"
+    }
+  ],
+  "new_tables": [
+    "public.giveaway_items",
+    "public.giveaway_awards",
+    "private.giveaway_codes"
+  ],
+  "changed_functions": [
+    "private.functional_person_bindings",
+    "public.save_dossier_bundle"
+  ],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 187,
+  "expected_history_after_separate_apply": 189,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false,
+  "dropped_tables": [
+    "public.event_giveaways (leeg; de migratie weigert als er rijen zijn)"
+  ],
+  "new_functions": [
+    "private.can_manage_giveaway_award",
+    "private.guard_giveaway_item",
+    "private.guard_giveaway_award",
+    "private.giveaway_stock",
+    "public.giveaway_stock",
+    "private.giveaway_code_operation",
+    "public.giveaway_code_operation"
+  ]
+}

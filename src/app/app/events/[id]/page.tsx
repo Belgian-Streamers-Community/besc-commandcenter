@@ -3,7 +3,7 @@ import { dossierEditorGate } from "@/components/dossier-editor-gate";
 import {EventSlotBookingsPanel} from "@/components/event-slot-bookings-panel";
 import { EventRegistrationsPanel } from "@/components/event-registrations-panel";
 import { EventFinancePanel } from "@/components/event-finance-panel";
-import { EventGiveawaysPanel } from "@/components/event-giveaways-panel";
+import { GiveawayAwardsPanel } from "@/components/giveaway-awards-panel";
 import { eventDossierTabs, resolveEventDossierTab } from "@/lib/event-dossier-tabs";
 import { EventActivitiesPanel } from "@/components/event-activities-panel";
 import { EventSchedulePanel } from "@/components/event-schedule-panel";
@@ -47,9 +47,6 @@ type CalendarLink = {
 const driveErrors: Record<string, string> = {
   "inschrijving-opslaan": "Inschrijving of instellingen niet opgeslagen. Controleer de velden en of de eigen deelnemerslijst is ingeschakeld.",
   "financieel-opslaan": "Financiële registratie niet opgeslagen. Controleer de velden en bevoegdheden.",
-  "giveaway-velden": "Controleer de itemnaam en aantallen. Uitgedeeld mag niet hoger zijn dan ontvangen.",
-  "giveaway-opslaan": "Het item kon niet worden opgeslagen. Controleer of het event en de verantwoordelijke nog beschikbaar zijn.",
-  "giveaway-verwijderen": "Het item kon niet worden verwijderd. De lijst is mogelijk ondertussen gewijzigd.",
   "activiteit-velden":"Controleer de titel, uitleg en volgorde van de activiteit.",
   "activiteit-opslaan":"De activiteit kon niet worden opgeslagen. Controleer je bevoegdheden en probeer opnieuw.",
   "activiteit-gekoppeld":"Deze activiteit is gekoppeld aan de planning. Koppel haar eerst los; verwijderen is nu geblokkeerd.",
@@ -139,7 +136,7 @@ export default async function Event({
         {eventDossierTabs.map(tab => <Link key={tab.id} href={`?tab=${tab.id}`} scroll={false} aria-current={activeTab === tab.id ? "page" : undefined}>{tab.label}</Link>)}
       </nav>
       <div className="project-detail-body event-dossier">
-        {q.succes && <div className="success">{q.succes === "discord-opgeslagen" ? "Discord-keuze en registratie opgeslagen." : q.succes === "activiteit-opgeslagen" ? "Activiteit opgeslagen." : q.succes === "activiteit-verwijderd" ? "Activiteit verwijderd." : q.succes === "inschrijving-opgeslagen" ? "Inschrijvingen bijgewerkt." : q.succes === "financieel-opgeslagen" ? "Financiële registratie opgeslagen." : q.succes === "giveaway-opgeslagen" ? "Giveaway-item opgeslagen." : q.succes === "giveaway-verwijderd" ? "Giveaway-item verwijderd." : q.succes === "schema-opgeslagen" ? "Schemaonderdeel opgeslagen." : q.succes === "schema-verwijderd" ? "Schemaonderdeel verwijderd." : q.succes === "materiaal-opgeslagen" ? "Materiaal op de eventlijst opgeslagen." : q.succes === "materiaal-verwijderd" ? "Materiaal van de eventlijst verwijderd." : q.succes.startsWith("kalender-") ? `Google Calendar is ${q.succes === "kalender-created" ? "gekoppeld" : "bijgewerkt"}.` : q.succes === "geannuleerd" ? "Event geannuleerd." : q.succes === "drive-geordend" ? "De mapstructuur is gecontroleerd en de eventmap staat onder Google Drive → Events." : q.succes === "drive-al-geordend" ? "De mapstructuur is gecontroleerd. De eventmap stond al onder Google Drive → Events." : q.succes === "drive-aangevuld" ? "Ontbrekende basismappen toegevoegd. De eventmap bleef op haar bestaande plek." : q.succes === "drive" ? "Drive-map gekoppeld." : "Event opgeslagen."}</div>}
+        {q.succes && <div className="success">{q.succes === "discord-opgeslagen" ? "Discord-keuze en registratie opgeslagen." : q.succes === "activiteit-opgeslagen" ? "Activiteit opgeslagen." : q.succes === "activiteit-verwijderd" ? "Activiteit verwijderd." : q.succes === "inschrijving-opgeslagen" ? "Inschrijvingen bijgewerkt." : q.succes === "financieel-opgeslagen" ? "Financiële registratie opgeslagen." : q.succes === "schema-opgeslagen" ? "Schemaonderdeel opgeslagen." : q.succes === "schema-verwijderd" ? "Schemaonderdeel verwijderd." : q.succes === "materiaal-opgeslagen" ? "Materiaal op de eventlijst opgeslagen." : q.succes === "materiaal-verwijderd" ? "Materiaal van de eventlijst verwijderd." : q.succes.startsWith("kalender-") ? `Google Calendar is ${q.succes === "kalender-created" ? "gekoppeld" : "bijgewerkt"}.` : q.succes === "geannuleerd" ? "Event geannuleerd." : q.succes === "drive-geordend" ? "De mapstructuur is gecontroleerd en de eventmap staat onder Google Drive → Events." : q.succes === "drive-al-geordend" ? "De mapstructuur is gecontroleerd. De eventmap stond al onder Google Drive → Events." : q.succes === "drive-aangevuld" ? "Ontbrekende basismappen toegevoegd. De eventmap bleef op haar bestaande plek." : q.succes === "drive" ? "Drive-map gekoppeld." : "Event opgeslagen."}</div>}
         {q.waarschuwing === "kalender-sync" && <div className="error-note">Het event is opgeslagen, maar Google Calendar kon niet automatisch worden bijgewerkt. Gebruik hieronder “Opnieuw synchroniseren”.</div>}
         {q.fout && <div className="error-note">{(q.fout === "discord-niet-bevestigd" ? "De wijziging kon niet worden bevestigd. Controleer de actuele gegevens voordat je opnieuw probeert." : driveErrors[q.fout]) ?? "Opslaan mislukt."}</div>}
 
@@ -170,7 +167,7 @@ export default async function Event({
           <EventSchedulePanel eventId={id} eventTitle={e.title} eventPeriod={{start_date:e.start_date,end_date:e.end_date,start_at:e.start_at,end_at:e.end_at}} selected={q.schema} kind={q.schema_type} people={toPersonPickerOptions(centralPeopleRows ?? [])} peopleError={Boolean(centralPeopleError)}/>
         </>}
         {activeTab === "materialen" && <EventMaterialsPanel eventId={id} selected={q.materiaal} people={toPersonPickerOptions(centralPeopleRows ?? [])} peopleError={Boolean(centralPeopleError)}/>}
-        {activeTab === "giveaways" && <EventGiveawaysPanel eventId={id} selected={q.giveaway} people={toPersonPickerOptions(centralPeopleRows ?? [])} peopleError={Boolean(centralPeopleError)}/>}
+        {activeTab === "giveaways" && <GiveawayAwardsPanel supabase={supabase} org={membership.organization_id} field="event_id" id={id} editHref={canManage ? "?tab=giveaways&bewerken=1" : undefined}/>}
         {activeTab === "inschrijvingen" && <><EventSlotBookingsPanel eventId={id} ownerId={e.owner_id}/><EventRegistrationsPanel eventId={id} legacyUrl={e.eventbrite_url} selected={q.inschrijving}/></>}
         {activeTab === "financien" && <EventFinancePanel eventId={id} eventTitle={e.title} projectId={e.project_id} selected={q.financieel}/>}
         {activeTab === "documenten" && <>

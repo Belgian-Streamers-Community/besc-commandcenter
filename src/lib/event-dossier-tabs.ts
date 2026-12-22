@@ -3,7 +3,7 @@ export const eventDossierTabs = [
   { id: "activiteiten", label: "Activiteiten" },
   { id: "planning", label: "Planning & crew" },
   { id: "materialen", label: "Materialen" },
-  { id: "giveaways", label: "Giveaways" },
+  { id: "giveaways", label: "Give-aways" },
   { id: "inschrijvingen", label: "Inschrijvingen" },
   { id: "financien", label: "Financiën" },
   { id: "documenten", label: "Documenten & koppelingen" },

@@ -88,6 +88,7 @@ export const accessPolicies: AreaPolicy[] = [
   { key: "administration", label: "VZW-administratie", manageCapability: "manageOrganization", dataScope: "Formele VZW-administratie; beperkt tot bestuur/beheer." },
   { key: "finance", label: "Financiën", manageCapability: "manageFinance", viewCapability: "viewFinance", activeMemberCreate: true, financeExport: true, approvalEntity: "expense", dataScope: "Kosten, budgetten en inkomsten volgens finance-rol." },
   { key: "materials", label: "Materialen & resources", manageCapability: "manageOrganization", activeMemberView: true, dataScope: "Streammateriaal, eventresources, hardware, licenties, locaties, waarde en dossierkoppelingen." },
+  { key: "giveaways", label: "Give-aways", manageCapability: "manageOrganization", activeMemberView: true, dataScope: "Voorraad, waarde, sponsor of factuur, uitreikingen en winnaars. Codes: alleen bestuur/beheer." },
   { key: "knowledge", label: "Kennisbank", manageCapability: "manageOrganization", activeMemberView: true, dataScope: "Interne handleidingen en procedures." },
   { key: "reports", label: "Rapportage & KPI", manageCapability: "manageKpis", activeMemberView: true, managerExport: true, dataScope: "KPI’s en rapporten; managementrapporten beperkt tot bestuur/beheer." },
   { key: "documents", label: "Documenten & Drive", manageCapability: "manageOrganization", activeMemberView: true, approvalEntity: "document", dataScope: "Alleen links en metadata; rechten blijven in Google Workspace." },
@@ -113,7 +114,7 @@ function canView(policy: AreaPolicy, membership: MembershipAccess | null): Acces
     campaigns: "/app/campagnes", social: "/app/social", community: "/app/community", sponsors: "/app/sponsors",
     communication: "/app/communicatie", content: "/app/content", shop: "/app/shop", newsletters: "/app/nieuwsbrieven",
     ai: "/app/ai-hub", meetings: "/app/vergaderingen", administration: "/app/administratie", finance: "/app/financien",
-    materials: "/app/materialen", knowledge: "/app/kennisbank", reports: "/app/rapportage", documents: "/app/documenten",
+    materials: "/app/materialen", giveaways: "/app/giveaways", knowledge: "/app/kennisbank", reports: "/app/rapportage", documents: "/app/documenten",
     integrations: "/app/integraties", rights: "/app/beheer/rechten", import: "/app/beheer/import", history: "/app/historiek", users: "/app/beheer/gebruikers",
   };
   if (!canViewInternalPath(paths[policy.key] ?? "/app", membership)) return "no";

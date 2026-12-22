@@ -1,5 +1,6 @@
 import { dossierEditorGate } from "@/components/dossier-editor-gate";
 import Link from "next/link";
+import { GiveawayAwardsPanel } from "@/components/giveaway-awards-panel";
 import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
@@ -95,6 +96,7 @@ export default async function ContentDetail({
             <div><span>Publicatielink</span>{item.publication_url ? <a href={item.publication_url} target="_blank" rel="noreferrer">Open publicatie</a> : <strong>Nog niet gepubliceerd</strong>}</div>
           </div>
         </section>
+        {item.content_type === "livestream" && <GiveawayAwardsPanel supabase={supabase} org={membership.organization_id} field="content_id" id={id} editHref={canManage ? "?tab=planning&bewerken=1" : undefined}/>}
         <RecordConnectionsPanel entityType="content" entityId={id} links={connections.links} documents={connections.documents} relationships={connections.relationships} options={relationOptions} canManage={canManage} modal={query.koppeling} selectedLinkId={query.link}/>
         <RecordLifecyclePanel entity="content" id={id} label="Contentitem" isArchived={item.status === "archived"} canManage={canManage}/>
       </div>}

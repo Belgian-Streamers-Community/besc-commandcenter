@@ -22,6 +22,8 @@ function load(){
     "@/components/record-connections-panel":{RecordConnectionsPanel:({view,queryContext}:{view:string;queryContext:string})=>React.createElement("p",null,`CONNECTIONS ${view} ${queryContext}`)},
     "@/components/operational-sections":{CommunitySections:({section}:{section:string})=>React.createElement("p",null,`COMMUNITY ${section}`),PartnerSections:({section}:{section:string})=>React.createElement("p",null,`SPONSOR ${section}`)},
     "@/components/approval-panel":{ApprovalPanel:()=>React.createElement("p",null,"Goedkeuring sponsorafspraak")},
+    "@/components/giveaway-sponsor-panel":{GiveawaySponsorPanel:()=>React.createElement("p",null,"GIVE-AWAYS SPONSOR")},
+    "@/components/giveaway-awards-panel":{GiveawayAwardsPanel:({field}:{field:string})=>React.createElement("p",null,`GIVE-AWAYS ${field}`)},
     "@/components/sponsor-document-tools":{SponsorDocumentTools:()=>React.createElement("p",null,"Sponsorrapport")},
   };
   const compiled={exports:{} as {ContactDossierPanels:(props:Record<string,unknown>)=>Promise<React.ReactNode>}};

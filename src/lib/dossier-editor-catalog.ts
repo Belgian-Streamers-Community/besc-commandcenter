@@ -21,6 +21,8 @@ const finance=(parentField:string):EditorCollection[]=>[
 ];
 const documents=(entity:string)=>collection("google_resource_links","Documentregistraties","documenten","entity_id","name google_id resource_type mime_type web_url",{entityField:"entity_type",entityValue:entity});
 const assignments=(parentField:string,tab:string)=>collection("community_assignments","Betrokkenen en inzet",tab,parentField,"person_id role_name status starts_at notes");
+// Uitreiking uit de centrale give-awayvoorraad, vanuit een event, campagne, project of livestream.
+const giveaways=(parentField:string,tab:string)=>collection("giveaway_awards","Give-aways",tab,parentField,"item_id quantity status winner_person_id awarded_on notes");
 const tasks=(parentField:string,tab:string)=>collection("tasks","Taken",tab,parentField,"title description status priority due_at");
 function config(table:string,label:string,path:string,capability:string,columns:string,tabs:readonly EditorTab[]=commonTabs,collections:EditorCollection[]=[],entity?:string):EditorConfig {
   return {table,label,path,capability,fields:fields(columns),tabs,collections:[...collections,...(entity?links(entity):[])],entity};
@@ -34,7 +36,7 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
     collection("task_assignees","Verantwoordelijken","planning","task_id","user_id",{key:"user_id"}),
   ],"task"),
   project:config("projects","Project","/app/projecten","manageProjects","title description status priority owner_id start_date due_date drive_url goal deliverables acceptance_criteria closure_evaluation",projectTabs,[
-    tasks("project_id","planning"),collection("project_materials","Materiaalreserveringen","planning","project_id","asset_id name starts_at ends_at status notes"),collection("project_milestones","Mijlpalen","planning","project_id","title due_date is_done"),
+    tasks("project_id","planning"),collection("project_materials","Materiaalreserveringen","planning","project_id","asset_id name starts_at ends_at status notes"),giveaways("project_id","giveaways"),collection("project_milestones","Mijlpalen","planning","project_id","title due_date is_done"),
     collection("project_members","Projectaccounts","team","project_id","user_id",{key:"user_id"}),assignments("project_id","team"),
     collection("campaigns","Campagnes","dossiers","project_id","title campaign_type status priority notes start_date end_date channels",{capability:"manageOrganization"}),
     ...finance("project_id"),documents("project"),
@@ -46,7 +48,7 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
     collection("event_activities","Activiteiten en uitleg","activiteiten","event_id","title description position"),
     collection("event_schedule_items","Programma en inzet","planning","event_id","title kind activity_id starts_at ends_at person_id location status notes"),
     collection("event_materials","Materialen","materialen","event_id","name asset_id quantity source provider location pickup_at return_at status notes responsible_person_id"),
-    collection("event_giveaways","Giveaways","giveaways","event_id","name quantity_planned quantity_received quantity_distributed status responsible_person_id source provider notes"),
+    giveaways("event_id","giveaways"),
     collection("event_registration_settings","Inschrijvingsinstellingen","inschrijvingen","event_id","mode capacity external_url notes",{key:"event_id",singleton:true}),
     collection("event_registrations","Inschrijvingen","inschrijvingen","event_id","name quantity status notes"),
     ...finance("event_id"),documents("event"),
@@ -56,6 +58,7 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
     collection("content_items","Content","publicaties","campaign_id","title description content_type status priority primary_channel channels deadline publication_at approval_status drive_url canva_url publication_url",{capability:"manageContent"}),
     collection("social_posts","Social posts","publicaties","campaign_id","title post_type platform status scheduled_at copy hashtags call_to_action publication_url",{capability:"manageOrganization"}),
     collection("campaign_materials","Materiaalreserveringen","materialen","campaign_id","asset_id name starts_at ends_at status notes"),
+    giveaways("campaign_id","giveaways"),
     ...finance("campaign_id"),documents("campaign"),
   ],"campaign"),
   partner:config("partners","Sponsor / CRM-contact","/app/sponsors","manageOrganization","name partner_type status priority email website sector collaboration_type estimated_value contract_url agreement_summary next_follow_up drive_url notes owner_id",sponsorTabs,[
@@ -73,6 +76,7 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
   content:config("content_items","Content","/app/content","manageContent","title description content_type status priority project_id campaign_id partner_id primary_channel channels deadline publication_at drive_url canva_url publication_url approval_status",commonTabs,[
     // Livestreams (contentsoort "livestream") en andere content kunnen materiaal reserveren.
     collection("content_materials","Materiaalreserveringen","planning","content_id","asset_id name starts_at ends_at status notes"),
+    giveaways("content_id","planning"),
   ],"content"),
   meeting:config("meetings","Vergadering","/app/vergaderingen","manageOrganization","title meeting_type status meeting_at ends_at attendees notes decisions action_points minutes_url",commonTabs,[
     collection("meeting_action_items","Actiepunten","planning","meeting_id","title assignee_text status task_id"),documents("meeting"),
@@ -88,6 +92,9 @@ export const dossierEditorCatalog:Record<string,EditorConfig>={
   product:config("shop_products","Product","/app/shop/producten","manageOrganization","name product_type status price style platforms description asset_url shop_url owner_id supplier_id producer_id project_id campaign_id",commonTabs,[],"shop_product"),
   launch:config("merch_launches","Lancering","/app/shop/lanceringen","manageOrganization","title collection_name status launch_date timing description drive_url owner_id project_id campaign_id partner_id",commonTabs,[],"merch_launch"),
   asset:config("assets","Materiaal / resource","/app/materialen","manageOrganization","name asset_type status acquisition_type owner_person_id owner_partner_id available_from available_until holder_person_id location serial_number acquired_date purchase_value current_value purchase_expense_id supplier_id notes",[{id:"algemeen",label:"Algemeen"},{id:"planning",label:"Planning & opvolging"},{id:"documenten",label:"Documenten"}],[collection("asset_document_links","Documentlinks","documenten","asset_id","document_id label url link_type position")]),
+  giveaway:config("giveaway_items","Give-away","/app/giveaways","manageOrganization","name item_type platform status quantity unit_cost source sponsor_partner_id purchase_expense_id received_on valid_until holder_person_id location product_url description notes",[{id:"algemeen",label:"Voorraad"},{id:"uitreikingen",label:"Uitreikingen"}],[
+    collection("giveaway_awards","Uitreikingen","uitreikingen","item_id","quantity status winner_person_id event_id campaign_id project_id content_id awarded_on notes"),
+  ]),
   newsletter:config("newsletters","Nieuwsbrief","/app/nieuwsbrieven","manageContent","title subject body_text mailing_list_id email_template_id",commonTabs),
   member:config("association_members","VZW-lid","/app/administratie","manageOrganization","full_name email membership_type status joined_on left_on member_number voting_right address notes",commonTabs),
   mandate:config("governance_mandates","Bestuursmandaat","/app/administratie","manageOrganization","member_id role role_label start_date end_date status appointment_document_url notes",commonTabs),

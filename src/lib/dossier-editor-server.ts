@@ -1,6 +1,7 @@
 import { isNaturalPersonContact } from "./community-people";
 import type {AssetFollowup,AssetUse,AssetRepair,AssetProjectUse,AssetCampaignUse,AssetContentUse} from "./asset-followup";
 import {assetTypes} from "./asset-followup";
+import {giveawayAvailable,giveawayStockMap,type GiveawayItem} from "./giveaways.ts";
 import {randomUUID} from "node:crypto";
 import {notFound,redirect} from "next/navigation";
 import {requireActiveMembership} from "./auth-context";
@@ -53,7 +54,7 @@ export async function loadDossierEditor(kind:string,id?:string,preset:EditorReco
   assetFollowup={uses:((uses.data??[]) as unknown as AssetUse[]).filter(row=>row.events!==null),repairs:(repairs.data??[]) as AssetRepair[],projectUses:((projectUses.data??[]) as unknown as AssetProjectUse[]).filter(row=>row.projects!==null),
    campaignUses:((campaignUses.data??[]) as unknown as AssetCampaignUse[]).filter(row=>row.campaigns!==null),contentUses:((contentUses.data??[]) as unknown as AssetContentUse[]).filter(row=>row.content_items!==null)};
  }
- let naturalPersonOptions:EditorOption[]=[];
+ let naturalPersonOptions:EditorOption[]=[],giveawayRows:EditorRecord[]=[],livestreamRows:EditorRecord[]=[];
  const options:Record<string,EditorOption[]>=choiceEditorOptions(await loadManagedChoices(supabase,membership.organization_id));
  let assetCalendar;
  if(kind==="event"||kind==="project"){
@@ -86,11 +87,29 @@ export async function loadDossierEditor(kind:string,id?:string,preset:EditorReco
    const activeRows=(data??[]).filter(row=>!row.deleted_at);
    const toOption=(row:EditorRecord)=>({id:String(row.id),label:String(row.label??row.title??row.name??row.display_name??row.full_name??row.id),searchText:[row.handle,row.discord_handle,row.url].filter(Boolean).join(" "),url:typeof row.url==="string"?row.url:undefined});
    options[table]=activeRows.map(toOption);
+   if(table==="giveaway_items")giveawayRows=activeRows;
+   if(table==="content_items")livestreamRows=activeRows;
    if(table==="community_people"){
      naturalPersonOptions=activeRows.filter(isNaturalPersonContact).map(toOption);
      options.natural_person_contacts=naturalPersonOptions;
    }
  }));
+ if(cfg.collections.some(part=>part.table==="giveaway_awards")){
+  options.winner_person_id=naturalPersonOptions;
+  if(cfg.table!=="giveaway_items"){
+   // Alleen een hulp in de kiezer: de database bewaakt de voorraad altijd zelf.
+   const linked=new Set((parts.giveaway_awards??[]).map(row=>String(row.item_id)));
+   let stock=giveawayStockMap(null);
+   try{const {data,error}=await supabase.rpc("giveaway_stock",{p_organization_id:membership.organization_id});if(!error)stock=giveawayStockMap(data);}catch{stock=giveawayStockMap(null);}
+   options.giveaway_items=giveawayRows.filter(row=>row.status!=="archived"||linked.has(String(row.id))).map(row=>{
+    const item=row as unknown as GiveawayItem,state=stock.get(item.id),available=state?giveawayAvailable(item,state):null;
+    return {id:item.id,label:item.name+(item.platform?` (${item.platform})`:"")+(available===null?"":available?` — nog ${available} vrij`:" — niets meer vrij"),disabled:available===0};
+   });
+  }else{
+   const linked=new Set((parts.giveaway_awards??[]).map(row=>String(row.content_id)));
+   options.content_items=livestreamRows.filter(row=>row.content_type==="livestream"||linked.has(String(row.id))).map(row=>({id:String(row.id),label:String(row.title??row.id)}));
+  }
+ }
  for(const [field,target] of Object.entries({person_id:"community_people",responsible_person_id:"community_people",community_person_id:"community_people",owner_person_id:"community_people",holder_person_id:"community_people",owner_partner_id:"partners",purchase_expense_id:"expenses",asset_id:"assets",repair_asset_id:"assets"}))options[field]=target==="community_people"?naturalPersonOptions:options[target]??[];
  const typeOptions=options["choices:assets.asset_type"];
  if(typeOptions)options["choices:assets.asset_type"]=typeOptions.map(option=>({...option,label:assetTypes[option.id]&&option.label===option.id.replaceAll("_"," ")?assetTypes[option.id]:option.label}));

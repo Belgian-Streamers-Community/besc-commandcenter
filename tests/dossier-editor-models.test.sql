@@ -28,9 +28,10 @@ begin
      milestone_id:=gen_random_uuid();
      perform public.save_dossier_bundle(org,jsonb_build_object('kind','event','root',jsonb_build_object('id',new_id,'new',false,'base',original,'values','{}'::jsonb),'parts',jsonb_build_array(jsonb_build_object('collection','tasks','id',milestone_id,'new',true,'values','{"title":"TESTFIXTURE eventtaak"}'::jsonb))));
      if not exists(select 1 from public.record_relationships where source_id=new_id and target_id=milestone_id) then raise exception 'missing event task relation'; end if;
+     perform public.save_dossier_bundle(org,jsonb_build_object('kind','giveaway','root',jsonb_build_object('id','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','new',true,'values','{"name":"TESTFIXTURE give-away","source":"purchased","quantity":2}'::jsonb),'parts','[]'::jsonb));
      perform public.save_dossier_bundle(org,jsonb_build_object('kind','event','root',jsonb_build_object('id',new_id,'new',false,'base',original,'values','{}'::jsonb),'parts',jsonb_build_array(
        jsonb_build_object('collection','event_materials','id',gen_random_uuid(),'new',true,'values','{"name":"TESTFIXTURE materiaal","quantity":1}'::jsonb),
-       jsonb_build_object('collection','event_giveaways','id',gen_random_uuid(),'new',true,'values','{"name":"TESTFIXTURE giveaway","quantity_planned":2}'::jsonb),
+       jsonb_build_object('collection','giveaway_awards','id',gen_random_uuid(),'new',true,'values','{"item_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","quantity":2}'::jsonb),
        jsonb_build_object('collection','event_schedule_items','id',gen_random_uuid(),'new',true,'values','{"title":"TESTFIXTURE programma","kind":"program","starts_at":"2026-10-09T10:00:00Z","ends_at":"2026-10-09T11:00:00Z"}'::jsonb),
        jsonb_build_object('collection','event_registration_settings','id',new_id,'new',true,'values','{"mode":"internal","capacity":10}'::jsonb),
        jsonb_build_object('collection','event_registrations','id',gen_random_uuid(),'new',true,'values','{"name":"TESTFIXTURE deelnemer","quantity":1}'::jsonb),
