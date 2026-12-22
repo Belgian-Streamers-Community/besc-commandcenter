@@ -1,3 +1,5 @@
+import {giveawayAwardStatuses,giveawayItemStatuses} from "./giveaways.ts";
+
 export const auditActions = {
   created: "aangemaakt",
   updated: "bijgewerkt",
@@ -45,8 +47,10 @@ export const auditEntityGroups = {
     tables: ["knowledge_articles", "knowledge_categories", "kpi_records"],
   },
   system: {
-    label: "Shop & systeem",
+    label: "Give-aways, shop & systeem",
     tables: [
+      "giveaway_items",
+      "giveaway_awards",
       "shop_products",
       "merch_launches",
       "integration_connections",
@@ -74,6 +78,8 @@ export const auditEntityLabels: Record<string, string> = {
   approval_requests: "Goedkeuringsaanvraag",
   meetings: "Vergadering",
   meeting_action_items: "Actiepunt",
+  giveaway_items: "Give-away",
+  giveaway_awards: "Uitreiking van een give-away",
   shop_products: "Shopproduct",
   merch_launches: "Merchlancering",
   budget_envelopes: "Budget",
@@ -103,6 +109,7 @@ const auditRoutes: Record<string, string> = {
   community_people: "/app/community",
   social_posts: "/app/social",
   meetings: "/app/vergaderingen",
+  giveaway_items: "/app/giveaways",
   shop_products: "/app/shop/producten",
   merch_launches: "/app/shop/lanceringen",
   budget_envelopes: "/app/financien/budgetten",
@@ -169,6 +176,10 @@ export function describeChangedFields(fields: string[]) {
 
 export function auditStatusLabel(entityType: string, status: string | null) {
   if (!status) return "—";
+  if (entityType === "giveaway_items" || entityType === "giveaway_awards") {
+    const giveaway: Record<string, string> = entityType === "giveaway_items" ? giveawayItemStatuses : giveawayAwardStatuses;
+    return giveaway[status] ?? status;
+  }
   const labels: Record<string, string> = {todo: "Te doen", doing: "Bezig", review: "In review", approved: "Goedgekeurd", completed: "Afgerond", blocked: "Geblokkeerd", cancelled: "Geannuleerd"};
   return entityType === "campaign_deliverables" && Object.hasOwn(labels, status) ? labels[status] : status;
 }
@@ -179,4 +190,12 @@ export function auditApprovalTransition(entityType: string, metadata?: Record<st
   const labels: Record<string, string> = {not_required: "Geen goedkeuring", pending: "Wacht op goedkeuring", changes_requested: "Aanpassingen nodig", approved: "Goedgekeurd"};
   if (typeof before !== "string" || typeof after !== "string" || before === after || !Object.hasOwn(labels, before) || !Object.hasOwn(labels, after)) return null;
   return `${labels[before]} → ${labels[after]}`;
+}
+
+/** Codes van give-aways: de historiek toont de handeling, nooit de code zelf. */
+export function auditOperationLabel(entityType: string, metadata?: Record<string, unknown> | null) {
+  if (entityType !== "giveaway_items") return null;
+  const labels: Record<string, string> = {"codes.add": "Codes toegevoegd", "codes.remove": "Vrije code verwijderd", "codes.reveal": "Code getoond voor een winnaar", "codes.release": "Code vrijgemaakt"};
+  const operation = metadata?.operation;
+  return typeof operation === "string" && Object.hasOwn(labels, operation) ? labels[operation] : null;
 }

@@ -10,7 +10,7 @@ De eventfiche heeft negen tabbladen. De titel, status en knop **Bewerken** blijv
 | Activiteiten | Activiteiten met uitleg; herbruikbaar bij meerdere programmaonderdelen. |
 | Planning & crew | Dagschema, streams, draaiboek en crew-/vrijwilligersshiften; betrokken personen en rollen; acties voor een taak of campagne. |
 | Materialen | Eventmaterialenlijst met registeritems of zelf omschreven materiaal, aantallen, herkomst, verantwoordelijke en opvolging. |
-| Giveaways | Items, geplande/ontvangen/uitgedeelde aantallen, herkomst, verantwoordelijke en uitdeelafspraken. |
+| Give-aways | Items uit de centrale voorraadlijst die voor dit event voorzien of uitgereikt zijn, met winnaar en waarde. |
 | Inschrijvingen | Boekbare crew-/streamerslots en aanvragen; daarnaast de bestaande algemene inschrijvingsinstellingen en deelnemerslijst. |
 | Financiën | Eventbudgetten, kosten en inkomsten; toevoegen vanuit het event en opvolging via de financiële fiches. |
 | Documenten & koppelingen | Documenten, links, gerelateerde dossiers, eventmap, dossiergeneratie en Google Calendar. |
@@ -38,13 +38,9 @@ De eventagenda heeft een dag- en weekweergave met een urenrooster en dagkolommen
 
 Schemaonderdelen wijzigen geen bestaande dossierrollen, taken of Google Calendar. Draaiboekinstructies kunnen als praktische afspraken worden ingevoerd; bestaande documenten blijven op Documenten & koppelingen staan. Actieve leden kunnen bekijken; Events-bevoegdheid is nodig om te beheren. Verwijderen verwijdert uitsluitend het schemaonderdeel. Migratie `20261007205415_event_schedule.sql` is nodig op Cloud DEV vóór deployment.
 
-## Giveaways per event
+## Give-aways per event
 
-Kies **Item toevoegen** en vul een naam, gepland aantal, herkomst (eigen voorraad, sponsor/partner of aangekocht), eventuele leverancier en verantwoordelijke in. Ontvangen en uitgedeelde aantallen zijn optioneel: leeg betekent onbekend, 0 betekent bevestigd niets. Uitgedeeld mag niet hoger zijn dan ontvangen; voor een positief uitgedeeld aantal moet ontvangen bekend zijn. Het restant wordt alleen berekend als beide aantallen bekend zijn. Ontvangen mag hoger zijn dan gepland.
-
-Opvolging is een handmatige keuze: Nog te regelen, Geregeld, Ontvangen, In uitdeling, Afgerond of Vervallen. Een status bewijst geen aantallen. Uitdeelafspraken en voorwaarden zijn vrije tekst en kunnen in de lijst worden opengeklapt. Deze stap registreert items en totaalaantallen, geen winnaars, persoonlijke deelnemersgegevens of automatische loting. Er wordt niets gepubliceerd en geen voorraad, sponsorafspraak of financieel dossier automatisch gewijzigd.
-
-Actieve leden kunnen de lijst bekijken; Events-bevoegdheid is nodig om toe te voegen, te wijzigen of te verwijderen. Verwijderen verwijdert het item met zijn geregistreerde aantallen uit dit event. Organisatie- en dossiergrenzen blijven gecontroleerd. Voor deployment is migratie `20261008051115_event_giveaways.sql` op Cloud DEV nodig. De migratie gebruikt de bestaande organisatiegebonden sleutels uit de materialenmigratie.
+Kies op het tabblad **Give-aways** voor **Give-aways toevoegen of wijzigen**. Je kiest een item uit de centrale voorraadlijst, het aantal stuks en, zodra die bekend is, de winnaar. De volledige werking staat in [Give-aways](Give-aways.md).
 
 ## Algemene inschrijvingen
 

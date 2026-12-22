@@ -13,7 +13,7 @@
     },
     {
       "path": "src/lib/dossier-editor-catalog.ts",
-      "sha256": "f9f93bca50a23d4cf5f2dabe51197c62cfeca5b9399069758f737165e509594f"
+      "sha256": "3718632d090dcf7c463b86d98ecf2a3e19a1eb577ebcddfe2794b59247d7793b"
     },
     {
       "path": "src/lib/social-connectors.ts",
@@ -76,6 +76,14 @@
       "previous_sha256": "2b67faeb334908ecba53639d02840d789060f640a07598ad07c4afaa3aa06793",
       "sha256": "f9f93bca50a23d4cf5f2dabe51197c62cfeca5b9399069758f737165e509594f",
       "change": "Materialen stap A: herkomstvelden op de materiaalfiche en materiaalreserveringen (campaign_materials, content_materials) als extra onderdeel bij campagne en content. Bestaande campagne-, deliverable-, content- en KPI-velden ongewijzigd; F3-acceptatiegevallen niet geraakt.",
+      "f3_cases_affected": false
+    },
+    {
+      "date": "2026-12-22",
+      "path": "src/lib/dossier-editor-catalog.ts",
+      "previous_sha256": "f9f93bca50a23d4cf5f2dabe51197c62cfeca5b9399069758f737165e509594f",
+      "sha256": "3718632d090dcf7c463b86d98ecf2a3e19a1eb577ebcddfe2794b59247d7793b",
+      "change": "Give-aways stap B: nieuw dossiertype give-away en uitreikingen (giveaway_awards) als onderdeel bij event, campagne, project en content; vervangt event_giveaways. Bestaande campagne-, deliverable-, content- en KPI-velden ongewijzigd; F3-acceptatiegevallen niet geraakt.",
       "f3_cases_affected": false
     }
   ]

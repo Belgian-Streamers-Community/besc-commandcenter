@@ -195,9 +195,9 @@ test("Nieuwe communityrollen krijgen hun echte sleutel, met alle overige profiel
  draft.parts.community_person_roles=[{localId:"nieuw",id:"",values:{role:"volunteer"},base:null,deleted:false}];
  const bundle=library.buildEditorBundle(draft);assert.equal(bundle.parts[0].id,"volunteer");assert.equal(Object.keys(bundle.root.values).length,0);
 });
-test("Alle 22 editors hebben één formulier, één opslaanknop en bereikbare panelen; opslag is niet geactiveerd",()=>{
+test("Alle 23 editors hebben één formulier, één opslaanknop en bereikbare panelen; opslag is niet geactiveerd",()=>{
  const Component=load("src/components/dossier-editor.tsx").DossierEditor as React.ComponentType<Record<string,unknown>>;
- assert.equal(Object.keys(catalog).length,22);
+ assert.equal(Object.keys(catalog).length,23);
  for(const [kind,cfg]of Object.entries(catalog)){
   for(const part of cfg.collections)assert.ok(cfg.tabs.some(tab=>tab.id===part.tab),`${kind}.${part.table}`);
   const html=renderToStaticMarkup(React.createElement(Component,{kind,id,mode:"create",cancelHref:"/app",permissions:{}}));

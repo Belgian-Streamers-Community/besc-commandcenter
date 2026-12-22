@@ -12,6 +12,7 @@ import {
   auditActions,
   auditStatusLabel,
   auditApprovalTransition,
+  auditOperationLabel,
   auditEntityGroups,
   auditEntityHref,
   auditEntityLabels,
@@ -234,6 +235,7 @@ export default async function ActivityPage({
                       {auditStatusLabel(event.entity_type, event.new_status)}
                     </small>
                   )}
+                  {auditOperationLabel(event.entity_type, event.metadata) && <small>{auditOperationLabel(event.entity_type, event.metadata)}</small>}
                   {approvalChanged && <small>Goedkeuring: {approvalChanged}</small>}
                   <time>
                     {new Intl.DateTimeFormat("nl-BE", {
