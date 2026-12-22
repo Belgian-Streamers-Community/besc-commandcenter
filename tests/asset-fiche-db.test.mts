@@ -26,7 +26,7 @@ async function setup(beforeMigrations?:(db:PGlite)=>Promise<void>){
 }
 test("Acquisition preserves unknown history and suppresses non-purchase values",()=>{
  const values={acquisition_type:"gifted",purchase_value:9,current_value:8,acquired_date:"2026-10-12",name:"TESTFIXTURE"};
- assert.deepEqual(assetStorageValues(values),{...values,purchase_value:null,current_value:null,acquired_date:null});
+ assert.deepEqual(assetStorageValues(values),{...values,purchase_value:null,current_value:null,acquired_date:null,purchase_expense_id:null,owner_person_id:null,available_from:null,available_until:null});
  assert.equal(assetStorageValues({...values,acquisition_type:null}).purchase_value,9);
 });
 test("Picker blocks overlapping periods and repair, while allowing other dates",()=>{

@@ -44,7 +44,7 @@ test("Project- en campagnetabs normaliseren oude actielinks en weigeren vreemde 
   assert.equal(tabs.resolveContactTab("campagnes",{nieuw:"content"}),"publicaties");
   assert.equal(tabs.resolveContactTab("campagnes",{succes:"deliverable"}),"deliverables");
   for(const selectedModule of ["projecten","campagnes"]){
-    assert.equal(tabs.contactTabs(selectedModule).length,7);
+    assert.equal(tabs.contactTabs(selectedModule).length,selectedModule==="campagnes"?8:7);
     assert.equal(tabs.resolveContactTab(selectedModule,{tab:"onbekend"}),"algemeen");
     for(const tab of tabs.contactTabs(selectedModule)){
       const fd=new FormData();fd.set("dossier_tab",tab.id);
@@ -69,7 +69,7 @@ for(const selectedModule of ["projecten","campagnes"]){
       return q;
     }};
     const dependencies:Record<string,unknown>={
-      "@/lib/contact-dossier-tabs":tabs,"@/lib/format":format,"@/lib/project-outcomes":outcomes,"@/lib/permissions":{hasPermission},"@/lib/person-picker":{toPersonPickerOptions},"@/lib/community-people":{communityRoleLabels:{}},
+      "@/lib/contact-dossier-tabs":tabs,"@/lib/format":format,"@/lib/dossier-editor-labels":{dossierChoiceLabel:(value:string)=>value},"@/lib/project-outcomes":outcomes,"@/lib/permissions":{hasPermission},"@/lib/person-picker":{toPersonPickerOptions},"@/lib/community-people":{communityRoleLabels:{}},
       "@/lib/auth-context":{requireActiveMembership:async()=>({supabase,membership:{organization_id:"fixture",role:"admin",finance_role:"none",capabilities:[]}})},
       "@/lib/dossier-relations":{loadDossierConnections:async()=>({links:[],documents:[],relationships:[]}),loadRelationOptions:async()=>[]},
       "next/navigation":{notFound:()=>{throw Error("404");}},
@@ -104,6 +104,7 @@ for(const selectedModule of ["projecten","campagnes"]){
         assert.equal(html.includes("CAMPAGNEEVALUATIE"),tab.id==="resultaten");
         assert.equal(html.includes("CAMPAIGN deliverables"),tab.id==="deliverables");
         assert.equal(html.includes("CAMPAIGN publicaties"),tab.id==="publicaties");
+        assert.equal(html.includes("Materiaalreserveringen"),tab.id==="materialen");
       }
     }
     dependencies["@/components/dossier-editor-gate"]={dossierEditorGate:async(props:Record<string,unknown>)=>{assert.equal(props.id,id);assert.equal((props.query as Record<string,string>).tab,"financien");return React.createElement("p",null,"GEZAMENLIJKE EDITOR");}};

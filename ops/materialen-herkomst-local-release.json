@@ -1,0 +1,19 @@
+{
+  "work_item": "materialen-herkomst",
+  "base_commit": "7130a18",
+  "date": "2026-12-22",
+  "decision": "Linda 22/12/2026: de materiaallijst is een inventaris van alles wat BESC kan inzetten (eigendom of bruikleen van crewlid, uitleendienst, sponsor/partner); BESC leent zelf niets uit. Status Uitgeleend vervalt, een geleend toestel terug bij de eigenaar wordt Teruggegeven. Materiaal kan ook voor campagnes en livestreams gereserveerd worden.",
+  "migrations": [
+    {"file": "20261222120000_materialen_herkomst.sql", "sha256_lf": "6ff867c50670c96227383b3c517dae7ba3baf4cf34ede453ffe8685df6c8120c"},
+    {"file": "20261222120100_materialen_editor_catalog.sql", "sha256_lf": "a73e484816a69044c4783ef2b1fb8234e54264b3e3544f4f25713bc72f41ee2f"}
+  ],
+  "new_tables": ["public.campaign_materials", "public.content_materials"],
+  "changed_functions": ["private.normalize_asset_acquisition", "private.asset_bookings", "private.guard_material_reservation", "private.asset_booking_calendar", "public.bulk_asset_action", "public.duplicate_assets", "public.save_dossier_bundle"],
+  "changed_constraints": ["public.assets.acquisition_type", "public.assets.status: loaned -> returned_to_owner"],
+  "access_effect": false,
+  "historical_rows_backfilled": true,
+  "required_history_before_separate_apply": 185,
+  "expected_history_after_separate_apply": 187,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}

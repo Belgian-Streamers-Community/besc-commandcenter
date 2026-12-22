@@ -26,7 +26,7 @@ const schema = z.object({
   id: z.string().uuid().optional().or(z.literal("")),
   name: z.string().trim().max(180).optional(),
   asset_type: z.enum(["equipment", "computer", "streaming", "furniture", "software", "vehicle", "other"]),
-  status: z.enum(["planned", "active", "maintenance", "loaned", "retired", "lost", "archived"]),
+  status: z.enum(["planned", "active", "maintenance", "returned_to_owner", "retired", "lost", "archived"]),
   serial_number: z.string().trim().max(180).optional(),
   owner_person_id: optionalUuid,
   location: z.string().trim().max(300).optional(),
