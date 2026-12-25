@@ -56,3 +56,13 @@ test('Creators (spoor 3, stap 4): alleen toegelaten profielen via het publieke k
  const leak=await handlePublicWebsiteRequest(request('creators'),['creators'],{...deps,rpc:async()=>[{...creator,email:'prive@example.invalid'}]});assert.equal(leak.status,503);assert(!(await leak.text()).includes('prive@'));
  assert.equal((await handlePublicWebsiteRequest(request('creators/me'),['creators','me'],{...deps,rpc:async()=>[]})).status,404);
 });
+
+test('Doorverwijzingen: één lijst met de serversleutel, streng schema en geen filters',async()=>{
+ const items=[{host:'blog.belgianstreamerscommunity.be',path:'/2024/07/',query:'',status:307,target_path:'/nieuws'},{host:'www.belgianstreamerscommunity.be',path:'/weg',query:'',status:410,target_path:null}];
+ let calls=0;const deps={config,rpc:async(name:string,args:Record<string,unknown>)=>{calls++;assert.equal(name,'f6_public_redirects');assert.deepEqual(args,{p_channel_id:id,p_server_key:key});return items as unknown;},bytes:async()=>new Uint8Array(),rateLimit:()=>true};
+ const ok=await handlePublicWebsiteRequest(request('redirects'),['redirects'],deps);assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{schema_version:'besc-public-redirects-v1',items});assert.match(ok.headers.get('cache-control')??'',/no-store/);
+ assert.equal((await handlePublicWebsiteRequest(request('redirects','fout'),['redirects'],deps)).status,401);assert.equal((await handlePublicWebsiteRequest(request('redirects','x'.repeat(40)),['redirects'],deps)).status,401);
+ assert.equal((await handlePublicWebsiteRequest(request('redirects?host=x'),['redirects'],deps)).status,400);assert.equal((await handlePublicWebsiteRequest(request('redirects/x'),['redirects','x'],deps)).status,400);assert.equal(calls,1);
+ for(const bad of [{...items[0],target_path:'https://elders.example'},{...items[0],host:'elders.example'},{...items[0],target_path:'/api/geheim'},{...items[0],notitie:'intern'},{...items[1],target_path:'/nieuws'}])assert.equal((await handlePublicWebsiteRequest(request('redirects'),['redirects'],{...deps,rpc:async()=>[bad]})).status,503);
+ const sync={channel_id:id,expected_version:1,kind:'page',reason:'TESTFIXTURE'};assert(publicWebsiteOperations['grant.sync'].safeParse(sync).success);assert(!publicWebsiteOperations['grant.sync'].safeParse({...sync,kind:'redirect'}).success);assert(!publicWebsiteOperations['grant.sync'].safeParse({...sync,entry_id:id}).success);
+});
