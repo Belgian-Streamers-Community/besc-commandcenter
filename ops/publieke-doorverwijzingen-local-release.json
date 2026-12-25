@@ -1,0 +1,25 @@
+{
+  "work_item": "publieke-doorverwijzingen",
+  "base_commit": "2c7cb15",
+  "date": "2026-12-25",
+  "decision": "Linda 25/12/2026: de vrijgegeven doorverwijzingen van de oude site en blog werken op de publieke website, en de voorzitter kan alle geldige versies van één soort in één handeling toelaten.",
+  "migration": {
+    "file": "20261225160000_publieke_doorverwijzingen.sql",
+    "sha256_lf": "8e578883f49a1d75183b20be4ac1aebfa5a633f0b3609306d6d0141c3b15cb4f"
+  },
+  "new_functions": [
+    "private.f6_public_sources",
+    "public.f6_public_redirects"
+  ],
+  "changed_functions": [
+    "public.f6_public_workflow",
+    "public.f6_public_status"
+  ],
+  "new_tables": [],
+  "access_effect": false,
+  "historical_rows_backfilled": false,
+  "required_history_before_separate_apply": 191,
+  "expected_history_after_separate_apply": 192,
+  "cloud_apply_authorized": false,
+  "server_deploy_authorized": false
+}

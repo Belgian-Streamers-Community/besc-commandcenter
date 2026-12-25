@@ -6,5 +6,6 @@ export const publicWebsiteOperations={
  'channel.state':z.object({...channel,enabled:z.boolean()}).strict(),
  'channel.key':z.object({...channel,key_sha256:z.string().regex(/^[a-f0-9]{64}$/)}).strict(),
  'grant.add':z.object({...channel,kind:z.enum(['news','event','page','creator']),entry_id:uuid,revision_id:uuid,entry_epoch:version}).strict(),
+ 'grant.sync':z.object({...channel,kind:z.enum(['news','event','page','creator'])}).strict(),
  'grant.withdraw':z.object({...channel,grant_id:uuid}).strict()
 };

@@ -1,14 +1,17 @@
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID,timingSafeEqual} from 'node:crypto';
 import {z} from 'zod';
 import {handleF2Request,f2Headers} from './f2-api.ts';
 import {handleSiteContentRequest} from './f4-content-api.ts';
 import {handleCreatorRequest} from './f4-api.ts';
+import {legacyHosts,safeContentTarget,safeLegacyPath,safeLegacyQuery} from './site-content-contract.ts';
 
 const mediaSchema=z.object({path:z.string().regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.(png|webp)$/),sha256:z.string().regex(/^[a-f0-9]{64}$/),mime:z.enum(['image/png','image/webp']),bytes:z.number().int().min(1).max(2097152)}).strict();
 type Media=z.infer<typeof mediaSchema>;
+const redirectsSchema=z.array(z.object({host:z.enum(legacyHosts),path:z.string().refine(safeLegacyPath),query:z.string().refine(safeLegacyQuery),status:z.union([z.literal(307),z.literal(410)]),target_path:z.string().refine(safeContentTarget).nullable()}).strict().refine(x=>(x.status===410)===(x.target_path===null))).max(1000);
 type Config={enabled:boolean;channelId:string;keyHash:string};
-type Deps={config:Config;rpc:(name:'f6_public_read'|'f6_public_media',args:Record<string,unknown>)=>Promise<unknown>;bytes:(path:string)=>Promise<Uint8Array>;rateLimit:()=>boolean};
+type Deps={config:Config;rpc:(name:'f6_public_read'|'f6_public_media'|'f6_public_redirects',args:Record<string,unknown>)=>Promise<unknown>;bytes:(path:string)=>Promise<Uint8Array>;rateLimit:()=>boolean};
 const internalToken='f6-server-public-channel';
+const equalHash=(key:string,hash:string)=>key.length>=32&&key.length<=256&&timingSafeEqual(createHash('sha256').update(key).digest(),Buffer.from(hash,'hex'));
 const failure=(status:number)=>Response.json({code:'not_available',request_id:randomUUID()},{status,headers:f2Headers});
 
 // This is a distinct read-only boundary. A server key selects an explicitly
@@ -18,10 +21,18 @@ export async function handlePublicWebsiteRequest(request:Request,path:string[],d
   if(!deps.config.enabled)return failure(404);
   if(request.method!=='GET')return failure(405);
   if(!z.string().uuid().safeParse(deps.config.channelId).success||!/^[a-f0-9]{64}$/.test(deps.config.keyHash))return failure(503);
-  if(!['news','events','pages','creators','media'].includes(path[0])||path.length>2)return failure(404);
+  if(!['news','events','pages','creators','media','redirects'].includes(path[0])||path.length>2)return failure(404);
   if(new URL(request.url).searchParams.has('search'))return failure(400);
   if(!deps.rateLimit())return failure(429);
   const key=request.headers.get('X-BESC-Publication-Key')??'';
+  // Doorverwijzingen van de oude site en blog: één lijst, zodat de website niet bij elk bezoek hoeft te vragen.
+  if(path[0]==='redirects'){
+   if(path.length!==1||new URL(request.url).search)return failure(400);
+   if(!equalHash(key,deps.config.keyHash))return failure(401);
+   const parsed=redirectsSchema.safeParse(await deps.rpc('f6_public_redirects',{p_channel_id:deps.config.channelId,p_server_key:key}));
+   if(!parsed.success)return failure(503);
+   return Response.json({schema_version:'besc-public-redirects-v1',items:parsed.data},{headers:f2Headers});
+  }
   const headers=new Headers(request.headers);headers.set('Authorization','Bearer '+internalToken);
   const internal=new Request(request.url,{method:'GET',headers});
   const config={enabled:true,siteId:deps.config.channelId,keyHash:deps.config.keyHash};

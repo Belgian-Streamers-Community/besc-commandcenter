@@ -15,5 +15,6 @@ export async function GET(request:Request,{params}:{params:Promise<{path:string[
    async rpc(name,args){const r=await db.rpc(name,args);if(r.error){if(r.error.code==='42501')throw Error('not_available');throw Error('public_read_unavailable');}return r.data;},
    async bytes(path){const r=await db.storage.from('website-staging-media').download(path);if(r.error||!r.data||r.data.size>2097152)throw Error('media_unavailable');return new Uint8Array(await r.data.arrayBuffer());}
   });
- },{signal:request.signal});}catch{return Response.json({code:'not_available',request_id:randomUUID()},{status:503,headers:f2Headers});}
+ // De lijst met doorverwijzingen controleert elk doel en mag iets langer duren; de website bewaart ze.
+ },{signal:request.signal,...((await params).path[0]==='redirects'?{timeoutMs:12000}:{})});}catch{return Response.json({code:'not_available',request_id:randomUUID()},{status:503,headers:f2Headers});}
 }

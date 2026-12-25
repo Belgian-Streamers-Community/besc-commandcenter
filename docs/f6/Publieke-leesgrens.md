@@ -39,3 +39,12 @@ TypeScript, gerichte lint en de geoptimaliseerde CC-build slagen. Er is geen bre
 ## Uitvoering blijft afzonderlijk
 
 De migratie is alleen lokaal uitgevoerd. Cloud DEV blijft volgens het laatst bevestigde bewijs op 135 registraties. Een eventuele toepassing van `20261025092249_f6_explicit_public_read_channels.sql`, een serverdeploy, nieuwe sleutels, kanaalregistratie, publieke toelatingen en activering vragen hun eigen concrete vrijgave. Het lezen van de nieuwe publieke route door de website is de volgende afzonderlijke bouwstap. Geen bestaande service of dienst wordt overgenomen of opgezegd.
+
+## Doorverwijzingen en alles toelaten (25/12/2026)
+
+Migratie `20261225160000_publieke_doorverwijzingen.sql` voegt twee zaken toe, zonder tabellen, rijen, rollen of schakelaars te wijzigen:
+
+- **`GET /api/v1/public-website/redirects`** geeft de website één lijst met de vrijgegeven doorverwijzingen van de oude site en blog. Een doorverwijzing staat er alleen in als doorverwijzingen voor de site aan staan (Website › Pagina's), de bron geldig is én het doel zelf publiek is toegelaten. De website bewaart de lijst tien minuten, zodat niet elk bezoek een vraag kost.
+- **Alle vrijgegeven versies van één soort toelaten** (`grant.sync`): de voorzitter laat per soort (pagina's, nieuws, events, creators) in één handeling alles toe wat nu vrijgegeven en geldig is. Toelatingen waarvan de bronversie vervallen of vervangen is, worden meteen ingetrokken. Een latere nieuwe versie krijgt nog altijd geen automatische toelating. Onderbouwing, request-ID, kanaalversie en audit blijven verplicht.
+
+Het overzicht toont voortaan alleen actieve toelatingen (maximaal 1000).
