@@ -8,6 +8,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import * as messages from "../src/lib/workspace-archive.ts";
+import * as websiteLinks from "../src/lib/website-link.ts";
 
 const require = createRequire(import.meta.url);
 const id = "20000000-0000-4000-8000-000000000001", org = "10000000-0000-4000-8000-000000000001";
@@ -35,6 +36,7 @@ test("Document register keeps attachment links, escapes labels and retains archi
       "@/lib/permissions": { hasPermission: () => true },
       "@/app/app/documenten/actions": { addRegistryDocument: () => {} },
       "@/lib/workspace-archive": messages,
+      "@/lib/website-link": websiteLinks,
       "@/components/workspace-archive-form": { WorkspaceArchiveForm: ({ archived, version }: { archived: boolean; version: number }) => React.createElement("button", { "data-archived": String(archived), "data-version": version }, "Archive") },
       "next/link": { default: ({ children, ...props }: { children: React.ReactNode; href: string }) => React.createElement("a", props, children) },
     });
@@ -43,6 +45,7 @@ test("Document register keeps attachment links, escapes labels and retains archi
     const dom = new JSDOM(html);
     assert.ok(!html.includes("<script>TESTFIXTURE</script>"));
     assert.ok(html.includes("&lt;script&gt;TESTFIXTURE&lt;/script&gt;"));
+    assert.ok(dom.window.document.querySelector('a[href="https://example.invalid/proof"]'));
     assert.ok(dom.window.document.querySelector('a[href="/app/materialen?bewerken=asset"]'));
     assert.equal(dom.window.document.querySelector("button[data-version]")?.getAttribute("data-version"), "4");
     assert.equal(dom.window.document.querySelector("button[data-archived]")?.getAttribute("data-archived"), String(archived));

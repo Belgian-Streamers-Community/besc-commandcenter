@@ -9,6 +9,7 @@ import { RecordLifecyclePanel } from "@/components/record-lifecycle-panel";
 import { RecordConnectionsPanel } from "@/components/record-connections-panel";
 import { requireActiveMembership } from "@/lib/auth-context";
 import { formatDateTime } from "@/lib/format";
+import { websiteLink } from "@/lib/website-link";
 import { approvalStatuses, contentStatuses, contentTypes } from "../constants";
 import { hasPermission } from "@/lib/permissions";
 import { loadDossierConnections, loadRelationOptions } from "@/lib/dossier-relations";
@@ -93,7 +94,7 @@ export default async function ContentDetail({
           <div className="content-meta">
             <div><span>Hoofdkanaal</span><strong>{item.primary_channel ?? "Niet bepaald"}</strong></div>
             <div><span>Kanalen</span><strong>{item.channels.length ? item.channels.join(", ") : "Geen kanalen gekozen"}</strong></div>
-            <div><span>Publicatielink</span>{item.publication_url ? <a href={item.publication_url} target="_blank" rel="noreferrer">Open publicatie</a> : <strong>Nog niet gepubliceerd</strong>}</div>
+            <div><span>Publicatielink</span>{item.publication_url ? <a href={websiteLink(item.publication_url)!} target="_blank" rel="noreferrer">Open publicatie</a> : <strong>Nog niet gepubliceerd</strong>}</div>
           </div>
         </section>
         {item.content_type === "livestream" && <GiveawayAwardsPanel supabase={supabase} org={membership.organization_id} field="content_id" id={id} editHref={canManage ? "?tab=planning&bewerken=1" : undefined}/>}
