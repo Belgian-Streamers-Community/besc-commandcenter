@@ -4,6 +4,7 @@ import {ArticleEditor,type ArticleMedia} from "@/components/article-editor";
 import {editorFromArticle,type ArticleImage} from "@/lib/article-html";
 import {formatDateTime,formatDateTimeLocal} from "@/lib/format";
 import {websiteImagePreviews} from "@/lib/website-image";
+import {websiteOrigin} from "@/lib/website-link";
 import {saveArticle,uploadArticleImage} from "./article-actions";
 
 type Revision={id:string;revision:number;status:string;payload:{title?:string;summary?:string;slug?:string;body?:{value?:string};media?:ArticleImage[]};created_at:string;media_rights_document_id:string|null};
@@ -37,7 +38,7 @@ export async function ArticleTab({supabase,org,item,canManage}:{supabase:Supabas
  const cover=media[0]?{url:media[0].url,alt:media[0].alt,credit:media[0].credit??""}:null;
  const body=editorFromArticle(String(payload.body?.value??""),media,previewOf);
  const documentId=working?.media_rights_document_id??library[0]?.documentId??"";
- const liveUrl=entry?`https://${site.host}/nieuws/${entry.slug}`:null;
+ const liveUrl=entry?`${websiteOrigin(site.host)}/nieuws/${entry.slug}`:null;
  const pendingNewer=working&&live&&working.id!==live.id;
  const scheduled=entry?Date.parse(entry.published_at)>new Date().getTime():false;
  const canEdit=canManage&&Boolean(caps?.publication_editor);
@@ -48,7 +49,7 @@ export async function ArticleTab({supabase,org,item,canManage}:{supabase:Supabas
    <div><span>Werkversie</span><strong>{working?`Versie ${working.revision} · ${statusLabel[working.status]??working.status}`:"Nog geen tekst"}</strong>{pendingNewer&&<small>Nieuwer dan wat online staat: nog publiceren.</small>}</div>
    {liveUrl&&<a href={liveUrl} target="_blank" rel="noreferrer"><ExternalLink size={15}/> Bekijk op de website</a>}
   </div>
-  {canEdit?<ArticleEditor contentId={item.id} sites={siteList} siteId={site.id} documents={(documents??[]) as {id:string;label:string}[]} documentId={documentId} library={library}
+  {canEdit?<ArticleEditor contentId={item.id} sites={siteList.map(s=>({id:s.id,host:new URL(websiteOrigin(s.host)).host}))} siteId={site.id} documents={(documents??[]) as {id:string;label:string}[]} documentId={documentId} library={library}
    initial={{title:String(payload.title??item.title),summary:String(payload.summary??""),slug:String(payload.slug??entry?.slug??""),publishedAt:entry?formatDateTimeLocal(entry.published_at):"",body,cover}}
    slugLocked={Boolean(entry)} canPublish={canPublish} publishLabel={entry?"Wijzigingen publiceren":"Publiceren"} save={saveArticle} upload={uploadArticleImage}/>
   :<article className="form-card"><h2>{String(payload.title??item.title)}</h2><p>{String(payload.summary??"")}</p><p className="muted">Je kan dit artikel lezen maar niet bewerken. Vraag de rol publicatie-editor aan een beheerder.</p></article>}

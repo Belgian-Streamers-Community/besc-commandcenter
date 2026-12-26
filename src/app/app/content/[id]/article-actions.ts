@@ -7,6 +7,7 @@ import {articleFromEditor,type ArticleImage} from "@/lib/article-html";
 import {f1PublicPayloadValid,f1Feedback} from "@/lib/f1-workflows";
 import {f2Feedback} from "@/lib/f2-contract";
 import {localDateTimeToIso,formatDateTimeLocal} from "@/lib/format";
+import {websiteOrigin} from "@/lib/website-link";
 import {registerWebsiteImage,websiteImagePreviews} from "@/lib/website-image";
 
 export type ArticleState={ok?:string;error?:string;at?:number};
@@ -93,7 +94,7 @@ export async function saveArticle(_prev:ArticleState,form:FormData):Promise<Arti
  if(chosen){const stamp=localDateTimeToIso(chosen);if(!stamp||formatDateTimeLocal(stamp)!==chosen)return fail("Deze publicatiedatum bestaat niet in de Belgische tijdzone.");publishedAt=stamp;}
  const release=await supabase.rpc("f2_workflow",{p_organization_id:org,p_operation:"release",p_data:{site_id:site.id,revision_id:current.id,expected_hash:current.payload_sha256,expected_epoch:Number(entry?.epoch??0),published_at:publishedAt,valid_until:null,reason:"Gepubliceerd vanuit het contentdossier"},p_request_id:randomUUID()});
  if(release.error)return fail(f2Feedback(release.error));
- const url=`https://${site.host}/nieuws/${slug}`;
+ const url=`${websiteOrigin(site.host)}/nieuws/${slug}`;
  await supabase.from("content_items").update({status:"published",publication_at:publishedAt,publication_url:url}).eq("organization_id",org).eq("id",item.id);
  revalidatePath(`/app/content/${item.id}`);
  return {ok:Date.parse(publishedAt)>Date.now()?`Gepland: het artikel verschijnt op ${formatDateTimeLocal(publishedAt).replace("T"," om ")}.`:"Gepubliceerd op de website.",at:Date.now()};
